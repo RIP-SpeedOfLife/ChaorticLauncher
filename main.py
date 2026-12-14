@@ -12,6 +12,9 @@ from tkinter import filedialog, messagebox
 
 import customtkinter as ctk
 
+from core import i18n
+i18n.install()            # idioma (pt/en/es): traduz os textos na hora de mostrar
+
 from core import (auth, fabric, horizon, instances, launch, linuxopt, modrinth, mojang, util,
                   winopt)
 from ui.theme import *  # noqa: F401,F403  (cores, apply_theme, image)
@@ -1233,6 +1236,9 @@ class OptimizePage(ctk.CTkFrame):
         ctk.CTkLabel(sc, text=sub, text_color=MUTED, wraplength=760, justify="left").pack(
             anchor="w", padx=8)
 
+        if util.os_name() == "osx":
+            self._mac(sc)
+            return
         card = ctk.CTkFrame(sc, fg_color=CARD, corner_radius=14)
         card.pack(fill="x", padx=8, pady=14)
         self.switches = {}
@@ -1321,7 +1327,32 @@ class OptimizePage(ctk.CTkFrame):
     def _log(self, s):
         self.app.ui(lambda: (self.log.insert("end", s + "\n"), self.log.see("end")))
 
+    def _mac(self, sc):
+        """No Mac não mexemos no sistema: só dicas (o macOS já cuida bem da GPU)."""
+        card = ctk.CTkFrame(sc, fg_color=CARD, corner_radius=14)
+        card.pack(fill="x", padx=8, pady=14)
+        tips = [
+            ("🔋", "Na tomada e sem 'Modo de Pouca Energia' (Ajustes do Sistema → Bateria)."),
+            ("🍎", "Mac com chip Apple (M1/M2/M3/M4): o launcher já usa o Java nativo ARM — "
+                  "versões 1.19+ rodam muito melhor que as antigas."),
+            ("🧩", "Fabric + Pacote FPS (Sodium etc.) é o que mais aumenta o FPS no Mac."),
+            ("🪟", "Feche abas do navegador e apps pesados antes de jogar (Monitor de "
+                  "Atividade mostra quem usa memória)."),
+            ("🎮", "No macOS 14+, jogue em tela cheia: o Modo Jogo liga sozinho."),
+        ]
+        for ico, t in tips:
+            row = ctk.CTkFrame(card, fg_color="transparent")
+            row.pack(fill="x", padx=14, pady=6)
+            ctk.CTkLabel(row, text=ico, width=30).pack(side="left")
+            ctk.CTkLabel(row, text=t, wraplength=700, justify="left", anchor="w").pack(
+                side="left", fill="x", expand=True)
+        ctk.CTkLabel(sc, text="O macOS não deixa (nem precisa) mudar plano de energia ou GPU "
+                              "por aplicativo, então aqui não há nada para aplicar ou desfazer.",
+                     text_color=MUTED, wraplength=760, justify="left").pack(anchor="w", padx=8)
+
     def on_show(self):
+        if util.os_name() == "osx":
+            return
         if not self.opt.available():
             self.log.delete("1.0", "end")
             self.log.insert("end", "O otimizador funciona no Windows e no Linux.\n")
@@ -1473,6 +1504,16 @@ class SettingsPage(ctk.CTkFrame):
         f = ctk.CTkFrame(self, fg_color=CARD, corner_radius=14)
         f.pack(fill="x", padx=24, pady=6)
         st = auth.settings()
+        lang = ctk.CTkFrame(f, fg_color="transparent")
+        lang.pack(fill="x", padx=14, pady=(12, 4))
+        ctk.CTkLabel(lang, text="🌐 Idioma / Language / Idioma").pack(side="left")
+        self.lang_names = {"auto": "Automático", "pt": "Português", "en": "English",
+                           "es": "Español"}
+        self.lang = ctk.CTkOptionMenu(lang, values=list(self.lang_names.values()), width=180,
+                                      fg_color=CARD_H, button_color=CARD_H,
+                                      button_hover_color=ACCENT, command=self._lang_changed)
+        self.lang.set(self.lang_names.get(st.get("language") or "auto", "Automático"))
+        self.lang.pack(side="left", padx=12)
         self.close = ctk.CTkSwitch(f, text="Minimizar o launcher quando o jogo abrir",
                                    progress_color=ACCENT)
         self.high = ctk.CTkSwitch(f, text="Rodar o jogo com prioridade alta (mais FPS)",
@@ -1491,6 +1532,8 @@ class SettingsPage(ctk.CTkFrame):
         for sw, key in ((self.icon_alt, "icon_alt"), (self.native, "native_frame")):
             if st.get(key, False):
                 sw.select()
+            if sw is self.native and util.os_name() != "windows":
+                continue                      # moldura própria só existe no Windows
             sw.pack(anchor="w", padx=14, pady=8)
 
         h = ctk.CTkFrame(self, fg_color=CARD, corner_radius=14)
@@ -1549,6 +1592,21 @@ class SettingsPage(ctk.CTkFrame):
         if p:
             self.mcdir.delete(0, "end")
             self.mcdir.insert(0, os.path.normpath(p))
+
+    def _lang_changed(self, name):
+        code = next(k for k, v in self.lang_names.items() if v == name)
+        st = auth.settings()
+        if (st.get("language") or "auto") == code:
+            return
+        st["language"] = code
+        auth.save_settings(st)
+        new = i18n.system_lang() if code == "auto" else code
+        msg = {"pt": "Reiniciar o launcher agora para trocar o idioma?",
+               "en": "Restart the launcher now to change the language?",
+               "es": "¿Reiniciar el launcher ahora para cambiar el idioma?"}[new]
+        if messagebox.askyesno("🌐", msg, parent=self):
+            self.app.restart_after_close = True     # main() abre de novo depois de fechar
+            self.app.on_close()
 
     def save(self):
         st = auth.settings()
@@ -1920,8 +1978,13 @@ HELP = [
     ]),
     ("📁 Onde ficam as coisas", [
         "Instâncias, Java e arquivos do jogo ficam na pasta de dados (botão abaixo).",
-        "Desinstalar (versão instalada): Configurações do Windows → Aplicativos → Chaortic "
-        "Launcher. Ele pergunta antes de apagar os seus mundos.",
+        {"windows": "Desinstalar (versão instalada): Configurações do Windows → Aplicativos → "
+                    "Chaortic Launcher. Ele pergunta antes de apagar os seus mundos.",
+         "osx": "Desinstalar no Mac: rode no Terminal \"~/Applications/Chaortic Launcher.app/"
+                "Contents/MacOS/chaortic-launcher\" --desinstalar. Ele pergunta antes de apagar "
+                "os seus mundos.",
+         "linux": "Desinstalar no Linux: rode chaortic-launcher --desinstalar. Ele pergunta "
+                  "antes de apagar os seus mundos."}[util.os_name()],
     ]),
 ]
 
@@ -2022,6 +2085,8 @@ def main():
         return
     app = App()
     app.mainloop()
+    if getattr(app, "restart_after_close", False):
+        i18n.restart()
 
 
 if __name__ == "__main__":

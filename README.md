@@ -1,6 +1,7 @@
 # Chaortic Launcher
 
-> Caos (vermelho) e celestial (dourado). Launcher de Minecraft para Windows e Linux, de código aberto.
+> Caos (vermelho) e celestial (dourado). Launcher de Minecraft para Windows, macOS e Linux, de código aberto.
+> Em português, English e español.
 
 **Destaques:** instâncias com Fabric/Forge/NeoForge/OptiFine e as versões da sua `.minecraft`,
 login Microsoft, gerenciador de mods com dependências inteligentes, servidores Paper/Fabric/Vanilla
@@ -27,12 +28,24 @@ na pasta `dados/` ao lado do código e **nunca** vão para o repositório.
   Configurações → Aplicativos para desinstalar. Os dados dele ficam em `%APPDATA%\Chaortic Launcher`.
   Como o programa não tem assinatura digital paga, o Windows pode mostrar "O Windows protegeu o
   computador": é só clicar em *Mais informações → Executar assim mesmo*.
-- **Linux:** mande `ChaorticLauncher-linux.tar.gz` (veja `LEIA-ME-LINUX.txt` dentro dele).
+- **Mac (chip Apple e Intel):** mande `ChaorticLauncher-mac.zip`. Extraia e abra o
+  `instalar.command` com o botão direito → Abrir (veja `LEIA-ME-MAC.txt`). Não precisa de senha.
+- **Linux (qualquer distro):** mande `ChaorticLauncher-linux.tar.gz` e rode `bash instalar.sh`
+  (veja `LEIA-ME-LINUX.txt`). Distros imutáveis (SteamOS, Silverblue, Bazzite...) e
+  desconhecidas usam um Python portátil, sem sudo.
 
 ## Gerar de novo
-- `criar_exe.bat` → `ChaorticLauncher.exe` (portátil, usa a pasta `dados` ao lado) e
-  `Instalar Chaortic Launcher.exe`.
-- `py -3 tools/empacotar_linux.py` → `ChaorticLauncher-linux.tar.gz`.
+Tudo fica na pasta `installers/`, uma subpasta por sistema:
+
+| Sistema | Comando | Gera |
+|---|---|---|
+| Windows | `installers\windows\criar_exe.bat` | `ChaorticLauncher.exe` (portátil) e `installers/windows/Instalar Chaortic Launcher.exe` |
+| Linux | `py -3 tools/empacotar_linux.py` | `installers/linux/ChaorticLauncher-linux.tar.gz` |
+| Mac | `py -3 tools/empacotar_mac.py` | `installers/mac/ChaorticLauncher-mac.zip` |
+
+O GitHub Actions (`.github/workflows/instaladores.yml`) instala e abre o launcher de verdade em
+Mac (chip Apple e Intel) e em Ubuntu, Debian, Fedora, Arch, openSUSE, Alpine e Void, e gera um
+`.dmg` para Mac.
 - `py -3 tools/gerar_assets.py <pasta com img1..img9>` → refaz logo, ícone e banner (`assets/`).
 
 
@@ -58,7 +71,7 @@ Launcher de Minecraft para Windows 11 com:
 4. Em **Instâncias → Nova instância**, escolha o motor e a versão, e clique em **JOGAR**.
 5. Vá em **Otimizar PC → Aplicar otimizações** uma vez.
 
-Quer um `.exe`? Rode **`criar_exe.bat`**: ele gera o `ChaorticLauncher.exe` e o instalador na própria pasta.
+Quer um `.exe`? Rode **`installers\windows\criar_exe.bat`**: ele gera o `ChaorticLauncher.exe` e o instalador.
 
 ## Usar as versões e mundos do meu Minecraft
 

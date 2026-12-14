@@ -27,6 +27,8 @@ def install_dir() -> str:
     if is_windows():
         root = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
         return os.path.join(root, "Programs", "Chaortic Launcher")
+    if util.os_name() == "osx":
+        return os.path.expanduser("~/Library/Application Support/Chaortic Launcher App")
     return os.path.join(os.path.expanduser("~"), ".local", "share", "chaortic-launcher-app")
 
 
@@ -142,11 +144,23 @@ def uninstall_linux(remove_data: bool):
         os.remove(link)
 
 
+# ---------------------------------------------------------------- Mac
+MAC_APP = os.path.expanduser("~/Applications/Chaortic Launcher.app")
+
+
+def uninstall_mac(remove_data: bool):
+    for t in [MAC_APP, install_dir()] + ([installed_data_dir()] if remove_data else []):
+        if _safe_target(t) and os.path.isdir(t):
+            shutil.rmtree(t, ignore_errors=True)
+
+
 # ---------------------------------------------------------------- comum
 def installed_data_dir() -> str:
     if is_windows():
         root = os.environ.get("APPDATA") or os.path.expanduser("~")
         return os.path.join(root, "Chaortic Launcher")
+    if util.os_name() == "osx":
+        return os.path.expanduser("~/Library/Application Support/Chaortic Launcher")
     root = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
     return os.path.join(root, "chaortic-launcher")
 
@@ -163,6 +177,8 @@ def _safe_target(path: str) -> bool:
 def uninstall(remove_data: bool):
     if is_windows():
         uninstall_windows(remove_data)
+    elif util.os_name() == "osx":
+        uninstall_mac(remove_data)
     else:
         uninstall_linux(remove_data)
 

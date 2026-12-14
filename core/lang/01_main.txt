@@ -1,0 +1,1216 @@
+# Traduções do Chaortic Launcher: blocos de 3 linhas (português / English / español),
+# separados por uma linha em branco. {0}, {1}... = partes variáveis. \n = quebra de linha.
+# Para achar textos novos sem tradução: py -3 tools/i18n_extrair.py
+
+Java + Fabric (mods de FPS)
+Java + Fabric (FPS mods)
+Java + Fabric (mods de FPS)
+
+Minhas versões (.minecraft)
+My versions (.minecraft)
+Mis versiones (.minecraft)
+
+Java com conta Microsoft (via Horizon)
+Java with Microsoft account (via Horizon)
+Java con cuenta Microsoft (vía Horizon)
+
+Horizon (Rust) — FPS máximo
+Horizon (Rust) — max FPS
+Horizon (Rust) — FPS máximo
+
+Plano de energia atual: {0}\nModo de Jogo: {1}\nGravação Game Bar: {2}\nAgendamento de GPU: {3}\n
+Current power plan: {0}\nGame Mode: {1}\nGame Bar recording: {2}\nGPU scheduling: {3}\n
+Plan de energía actual: {0}\nModo Juego: {1}\nGrabación de Game Bar: {2}\nProgramación de GPU: {3}\n
+
+Notas de versão
+Release notes
+Notas de la versión
+
+Otimizar PC
+Optimize PC
+Optimizar PC
+
+🚀 Primeiros passos
+🚀 Getting started
+🚀 Primeros pasos
+
+👤 Contas
+👤 Accounts
+👤 Cuentas
+
+🗂 Usar o meu Minecraft
+🗂 Use my Minecraft
+🗂 Usar mi Minecraft
+
+🧩 Mods e Packs
+🧩 Mods & Packs
+🧩 Mods y Packs
+
+⚡ Mais FPS
+⚡ More FPS
+⚡ Más FPS
+
+🛠 Problemas comuns
+🛠 Common problems
+🛠 Problemas comunes
+
+📁 Onde ficam as coisas
+📁 Where things are
+📁 Dónde están las cosas
+
+Não foi possível ligar o servidor
+Couldn't start the server
+No se pudo iniciar el servidor
+
+Não foi possível iniciar
+Couldn't start
+No se pudo iniciar
+
+Sem conexão com a internet (ou o servidor não respondeu).\n\n
+No internet connection (or the server didn't respond).\n\n
+Sin conexión a internet (o el servidor no respondió).\n\n
+
+Nova instância
+New instance
+Nueva instancia
+
+Importar do Minecraft
+Import from Minecraft
+Importar de Minecraft
+
+Editar — {0}
+Edit — {0}
+Editar — {0}
+
+Remover '{0}' do launcher?\n\nA pasta do jogo ({1}) NÃO será apagada: seus mundos e mods continuam lá.
+Remove '{0}' from the launcher?\n\nThe game folder ({1}) will NOT be deleted: your worlds and mods stay there.
+¿Quitar '{0}' del launcher?\n\nLa carpeta del juego ({1}) NO se borrará: tus mundos y mods siguen ahí.
+
+Excluir '{0}' com TODOS os mundos e mods?\nIsso não pode ser desfeito.
+Delete '{0}' with ALL its worlds and mods?\nThis can't be undone.
+¿Eliminar '{0}' con TODOS sus mundos y mods?\nNo se puede deshacer.
+
+Importar mundos
+Import worlds
+Importar mundos
+
+Entrar com Microsoft
+Sign in with Microsoft
+Iniciar sesión con Microsoft
+
+Ajustes seguros para Linux, sem sudo. Quase tudo vale só para o Minecraft; tudo pode ser desfeito em 'Restaurar padrões'.
+Safe tweaks for Linux, no sudo. Almost everything applies only to Minecraft; everything can be undone with 'Restore defaults'.
+Ajustes seguros para Linux, sin sudo. Casi todo aplica solo a Minecraft; todo se puede deshacer en 'Restaurar valores'.
+
+Ajustes seguros do Windows 11. Tudo é salvo em backup e pode ser desfeito em 'Restaurar padrões'.
+Safe Windows 11 tweaks. Everything is backed up and can be undone with 'Restore defaults'.
+Ajustes seguros de Windows 11. Todo se guarda en una copia y se puede deshacer en 'Restaurar valores'.
+
+Placas de vídeo: {0}{1}\nGameMode: {2}{3}\nPerfil de energia: {4}\nAjustes ativos no jogo: {5}\n
+Graphics cards: {0}{1}\nGameMode: {2}{3}\nPower profile: {4}\nTweaks active in game: {5}\n
+Tarjetas gráficas: {0}{1}\nGameMode: {2}{3}\nPerfil de energía: {4}\nAjustes activos en el juego: {5}\n
+
+Agendamento de GPU acelerado por hardware
+Hardware-accelerated GPU scheduling
+Programación de GPU acelerada por hardware
+
+Isso pede permissão de administrador e só vale depois de reiniciar.\nAjuda em muitas placas NVIDIA/AMD recentes. Continuar?
+This needs administrator permission and only takes effect after a restart.\nIt helps on many recent NVIDIA/AMD cards. Continue?
+Esto pide permiso de administrador y solo funciona tras reiniciar.\nAyuda en muchas tarjetas NVIDIA/AMD recientes. ¿Continuar?
+
+Em Contas, digite o seu nick e clique em Adicionar (conta offline: singleplayer e LAN).
+In Accounts, type your nickname and click Add (offline account: singleplayer and LAN).
+En Cuentas, escribe tu nick y haz clic en Añadir (cuenta offline: un jugador y LAN).
+
+Em Instâncias, clique em ＋ Nova instância, escolha o motor e a versão e depois em JOGAR.
+In Instances, click ＋ New instance, pick the engine and version, then PLAY.
+En Instancias, haz clic en ＋ Nueva instancia, elige el motor y la versión y luego JUGAR.
+
+Já tem Minecraft? Use ⬇ Importar do Minecraft para jogar as versões, mundos e mods de lá.
+Already have Minecraft? Use ⬇ Import from Minecraft to play its versions, worlds and mods.
+¿Ya tienes Minecraft? Usa ⬇ Importar de Minecraft para jugar sus versiones, mundos y mods.
+
+Rode uma vez Otimizar PC → Aplicar otimizações (Windows e Linux; dá para desfazer em Restaurar padrões).
+Run Optimize PC → Apply optimizations once (Windows and Linux; undo it with Restore defaults).
+Ejecuta una vez Optimizar PC → Aplicar optimizaciones (Windows y Linux; se deshace en Restaurar valores).
+
+Offline: só o nick. Funciona em singleplayer, LAN e servidores sem verificação de conta.
+Offline: just a nickname. Works in singleplayer, LAN and servers without account verification.
+Offline: solo el nick. Funciona en un jugador, LAN y servidores sin verificación de cuenta.
+
+Conta Microsoft original (skin, servidores premium, Realms): crie a instância com o motor "Java com conta Microsoft (via Horizon)" e, no ⚙ → aba Horizon, clique em "Entrar com conta Microsoft no Horizon". Aparece um código: cole em microsoft.com/link.
+Original Microsoft account (skin, premium servers, Realms): create the instance with the "Java with Microsoft account (via Horizon)" engine and, in ⚙ → Horizon tab, click "Sign in to Horizon with Microsoft". A code appears: paste it at microsoft.com/link.
+Cuenta Microsoft original (skin, servidores premium, Realms): crea la instancia con el motor "Java con cuenta Microsoft (vía Horizon)" y, en ⚙ → pestaña Horizon, haz clic en "Iniciar sesión con Microsoft en Horizon". Aparece un código: pégalo en microsoft.com/link.
+
+O launcher nunca pede nem guarda a sua senha: o login é feito no site da Microsoft.
+The launcher never asks for or stores your password: you sign in on Microsoft's website.
+El launcher nunca pide ni guarda tu contraseña: el inicio de sesión se hace en la web de Microsoft.
+
+⬇ Importar do Minecraft lista os perfis do launcher oficial e todas as versões da .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine).
+⬇ Import from Minecraft lists the official launcher's profiles and every version in .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine).
+⬇ Importar de Minecraft muestra los perfiles del launcher oficial y todas las versiones de .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine).
+
+Marcado "Jogar na pasta .minecraft": usa os mesmos mundos, mods e configs do oficial.
+With "Play in the .minecraft folder" checked, it uses the same worlds, mods and configs as the official launcher.
+Con "Jugar en la carpeta .minecraft" marcado, usa los mismos mundos, mods y configs que el oficial.
+
+A pasta mods é uma só para todas as versões, como no launcher oficial: mods de uma versão podem não abrir em outra. Nesse caso, importe com pasta separada.
+There's a single mods folder for all versions, like in the official launcher: mods for one version may not load in another. In that case, import with a separate folder.
+La carpeta mods es una sola para todas las versiones, como en el launcher oficial: los mods de una versión pueden no abrir en otra. En ese caso, importa con carpeta separada.
+
+Remover uma instância daqui NUNCA apaga a sua .minecraft.
+Removing an instance here NEVER deletes your .minecraft.
+Quitar una instancia aquí NUNCA borra tu .minecraft.
+
+Em Mods e Packs, escolha a instância, busque e clique em Instalar: as dependências (ex.: Fabric API) vêm junto.
+In Mods & Packs, pick the instance, search and click Install: dependencies (e.g. Fabric API) come along.
+En Mods y Packs, elige la instancia, busca y haz clic en Instalar: las dependencias (ej.: Fabric API) vienen incluidas.
+
+No ⚙ da instância → Mods você liga/desliga cada mod. Remover manda o arquivo para dados/lixeira (dá para recuperar).
+In the instance's ⚙ → Mods you turn each mod on/off. Removing sends the file to dados/lixeira (recoverable).
+En el ⚙ de la instancia → Mods activas/desactivas cada mod. Quitar manda el archivo a dados/lixeira (se puede recuperar).
+
+🚀 Pacote FPS: Sodium, Lithium, FerriteCore, EntityCulling e outros, em 1 clique (Fabric).
+🚀 FPS Pack: Sodium, Lithium, FerriteCore, EntityCulling and more, in 1 click (Fabric).
+🚀 Pack FPS: Sodium, Lithium, FerriteCore, EntityCulling y otros, en 1 clic (Fabric).
+
+Notebook: jogue na tomada e aplique "Usar a placa de vídeo dedicada" em Otimizar PC.
+Laptop: play plugged in and apply "Use the dedicated graphics card" in Optimize PC.
+Portátil: juega enchufado y aplica "Usar la tarjeta gráfica dedicada" en Optimizar PC.
+
+Fabric + Pacote FPS rende muito mais que o vanilla. Distância de renderização 8–12 basta.
+Fabric + FPS Pack runs much better than vanilla. Render distance 8–12 is enough.
+Fabric + Pack FPS rinde mucho más que vanilla. Distancia de renderizado 8–12 es suficiente.
+
+RAM: 3–4 GB é o ideal com mods leves. Mais RAM não dá mais FPS. Ajuste no ⚙ da instância.
+RAM: 3–4 GB is ideal with light mods. More RAM doesn't mean more FPS. Adjust it in the instance's ⚙.
+RAM: 3–4 GB es lo ideal con mods ligeros. Más RAM no da más FPS. Ajústala en el ⚙ de la instancia.
+
+Atualize o driver de vídeo (NVIDIA App, AMD Adrenalin ou Intel).
+Update your graphics driver (NVIDIA App, AMD Adrenalin or Intel).
+Actualiza el driver de vídeo (NVIDIA App, AMD Adrenalin o Intel).
+
+O jogo fecha ao abrir: o launcher oferece abrir o log. Quase sempre é um mod incompatível: desligue-o no ⚙ → Mods.
+The game closes on start: the launcher offers to open the log. It's almost always an incompatible mod: turn it off in ⚙ → Mods.
+El juego se cierra al abrir: el launcher ofrece abrir el log. Casi siempre es un mod incompatible: desactívalo en ⚙ → Mods.
+
+"O Windows protegeu o computador": o launcher não tem assinatura digital paga. Clique em Mais informações → Executar assim mesmo (só se você recebeu de alguém de confiança).
+"Windows protected your PC": the launcher has no paid digital signature. Click More info → Run anyway (only if you got it from someone you trust).
+"Windows protegió su PC": el launcher no tiene firma digital de pago. Haz clic en Más información → Ejecutar de todas formas (solo si lo recibiste de alguien de confianza).
+
+Sem internet: a primeira vez de cada versão precisa baixar o jogo; depois abre offline.
+No internet: the first time for each version needs to download the game; after that it opens offline.
+Sin internet: la primera vez de cada versión hay que descargar el juego; después abre offline.
+
+Login Microsoft não vai: confira a data/hora do PC e tente de novo pelo botão do Horizon.
+Microsoft login fails: check the PC's date/time and try again with the Horizon button.
+El inicio de sesión de Microsoft falla: revisa la fecha/hora del PC e inténtalo de nuevo con el botón de Horizon.
+
+Erro do launcher: ele grava dados/erro.txt. Mande esse arquivo para quem te ajuda.
+Launcher error: it writes dados/erro.txt. Send that file to whoever is helping you.
+Error del launcher: guarda dados/erro.txt. Manda ese archivo a quien te ayude.
+
+Instâncias, Java e arquivos do jogo ficam na pasta de dados (botão abaixo).
+Instances, Java and game files live in the data folder (button below).
+Instancias, Java y archivos del juego están en la carpeta de datos (botón de abajo).
+
+Sistema: {0} ({1})
+System: {0} ({1})
+Sistema: {0} ({1})
+
+Informações copiadas (sem senhas nem contas).\nCole numa mensagem com Ctrl+V.
+Info copied (no passwords or accounts).\nPaste it in a message with Ctrl+V.
+Información copiada (sin contraseñas ni cuentas).\nPégala en un mensaje con Ctrl+V.
+
+Já tem uma tarefa em andamento.
+A task is already running.
+Ya hay una tarea en curso.
+
+Ajustes e otimização
+Settings & optimization
+Ajustes y optimización
+
+Parando os servidores (salvando os mundos)...
+Stopping the servers (saving the worlds)...
+Deteniendo los servidores (guardando los mundos)...
+
+Parando {0} (salvando o mundo)...
+Stopping {0} (saving the world)...
+Deteniendo {0} (guardando el mundo)...
+
+Já aberto
+Already open
+Ya abierto
+
+'{0}' já está rodando.
+'{0}' is already running.
+'{0}' ya se está ejecutando.
+
+O jogo fechou com erro
+The game closed with an error
+El juego se cerró con un error
+
+O Minecraft fechou com código {0}.\nAbrir o log?
+Minecraft closed with code {0}.\nOpen the log?
+Minecraft se cerró con código {0}.\n¿Abrir el log?
+
+Motor Horizon (Rust)
+Horizon engine (Rust)
+Motor Horizon (Rust)
+
+FPS máximo
+Max FPS
+FPS máximo
+
+Ex.: Sobrevivência 1.21
+E.g.: Survival 1.21
+Ej.: Supervivencia 1.21
+
+Versão do Minecraft
+Minecraft version
+Versión de Minecraft
+
+Mostrar snapshots
+Show snapshots
+Mostrar snapshots
+
+Antigas e perdidas (alpha, classic, indev…)
+Old and lost (alpha, classic, indev…)
+Antiguas y perdidas (alpha, classic, indev…)
+
+Jogar na pasta .minecraft (mesmos mundos e mods do oficial)
+Play in the .minecraft folder (same worlds and mods as the official launcher)
+Jugar en la carpeta .minecraft (mismos mundos y mods que el oficial)
+
+Instalar Pacote FPS (Sodium, Lithium, C2ME...)
+Install FPS Pack (Sodium, Lithium, C2ME...)
+Instalar Pack FPS (Sodium, Lithium, C2ME...)
+
+Distant Horizons (ver muito longe — usa mais RAM)
+Distant Horizons (see very far — uses more RAM)
+Distant Horizons (ver muy lejos — usa más RAM)
+
+Iris Shaders (suporte a shaders)
+Iris Shaders (shader support)
+Iris Shaders (soporte de shaders)
+
+Gráficos leves no primeiro início (options.txt)
+Light graphics on first launch (options.txt)
+Gráficos ligeros en el primer inicio (options.txt)
+
+Recomendado. Minecraft Java original + Fabric + mods de otimização. Funciona com quase todos os mods e servidores.
+Recommended. Original Minecraft Java + Fabric + optimization mods. Works with almost every mod and server.
+Recomendado. Minecraft Java original + Fabric + mods de optimización. Funciona con casi todos los mods y servidores.
+
+Minecraft puro, sem mods. Qualquer versão: releases, snapshots, beta e alpha.
+Plain Minecraft, no mods. Any version: releases, snapshots, beta and alpha.
+Minecraft puro, sin mods. Cualquier versión: releases, snapshots, beta y alpha.
+
+Minecraft Java + Fabric aberto pelo Horizon, com a sua conta Microsoft original (a mesma do launcher oficial: entre uma vez no Horizon). Marque abaixo para copiar os mods e configs da sua .minecraft.
+Minecraft Java + Fabric opened through Horizon, with your original Microsoft account (the same as the official launcher: sign in to Horizon once). Check below to copy the mods and configs from your .minecraft.
+Minecraft Java + Fabric abierto con Horizon, con tu cuenta Microsoft original (la misma del launcher oficial: inicia sesión una vez en Horizon). Marca abajo para copiar los mods y configs de tu .minecraft.
+
+Qualquer versão que já está na sua .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine...), sem baixar de novo.
+Any version already in your .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine...), without downloading again.
+Cualquier versión que ya esté en tu .minecraft (vanilla, snapshots, Fabric, Forge, NeoForge, OptiFine...), sin descargar de nuevo.
+
+Minecraft reescrito em Rust (playhorizon.dev). Maior FPS, mas só na versão que o Horizon suporta, precisa de conta Microsoft original e não usa mods Fabric. O Horizon precisa estar instalado.
+Minecraft rewritten in Rust (playhorizon.dev). Highest FPS, but only on the version Horizon supports, needs an original Microsoft account and doesn't use Fabric mods. Horizon must be installed.
+Minecraft reescrito en Rust (playhorizon.dev). Más FPS, pero solo en la versión que soporta Horizon, necesita cuenta Microsoft original y no usa mods Fabric. Horizon debe estar instalado.
+
+Escolha uma versão válida.
+Pick a valid version.
+Elige una versión válida.
+
+Horizon não encontrado
+Horizon not found
+Horizon no encontrado
+
+O Horizon não está instalado (ou não achei o horizon-launcher.exe).\n\nAbrir a página de instalação? Depois indique o arquivo em Configurações.
+Horizon isn't installed (or I couldn't find horizon-launcher.exe).\n\nOpen the install page? Then point to the file in Settings.
+Horizon no está instalado (o no encontré horizon-launcher.exe).\n\n¿Abrir la página de instalación? Después indica el archivo en Configuración.
+
+Jogar na pasta .minecraft (mundos, mods, configs e prints de lá, igual ao launcher oficial)
+Play in the .minecraft folder (its worlds, mods, configs and screenshots, like the official launcher)
+Jugar en la carpeta .minecraft (sus mundos, mods, configs y capturas, igual que el launcher oficial)
+
+{0} instância(s) importada(s) do Minecraft
+{0} instance(s) imported from Minecraft
+{0} instancia(s) importada(s) de Minecraft
+
+Memória RAM: {0} GB
+RAM: {0} GB
+Memoria RAM: {0} GB
+
+Remover mod
+Remove mod
+Quitar mod
+
+Remover {0}?\n(vai para dados\lixeira, dá para recuperar)
+Remove {0}?\n(goes to dados\lixeira, recoverable)
+¿Quitar {0}?\n(va a dados\lixeira, se puede recuperar)
+
+Não achei mundos na pasta .minecraft.
+No worlds found in the .minecraft folder.
+No encontré mundos en la carpeta .minecraft.
+
+Pedindo o código ao Horizon...
+Asking Horizon for the code...
+Pidiendo el código a Horizon...
+
+Esperando você confirmar...
+Waiting for you to confirm...
+Esperando a que confirmes...
+
+NVIDIA: use o driver proprietário (no Ubuntu/Mint: app 'Drivers adicionais'). O driver nouveau é bem mais lento.
+NVIDIA: use the proprietary driver (on Ubuntu/Mint: 'Additional Drivers' app). The nouveau driver is much slower.
+NVIDIA: usa el driver propietario (en Ubuntu/Mint: app 'Controladores adicionales'). El driver nouveau es mucho más lento.
+
+AMD/Intel: mantenha o sistema atualizado; o Mesa novo traz mais FPS.
+AMD/Intel: keep your system updated; newer Mesa brings more FPS.
+AMD/Intel: mantén el sistema actualizado; el Mesa nuevo da más FPS.
+
+Sessão X11 costuma rodar o Minecraft um pouco melhor que Wayland em placas NVIDIA.
+An X11 session usually runs Minecraft a bit better than Wayland on NVIDIA cards.
+Una sesión X11 suele correr Minecraft un poco mejor que Wayland en tarjetas NVIDIA.
+
+No jogo: distância de renderização 8–12 e simulação 6 já ficam ótimas com Sodium.
+In game: render distance 8–12 and simulation 6 already look great with Sodium.
+En el juego: distancia de renderizado 8–12 y simulación 6 ya van genial con Sodium.
+
+Fabric + Pacote FPS é o que mais aumenta o FPS, em qualquer sistema.
+Fabric + FPS Pack is what boosts FPS the most, on any system.
+Fabric + Pack FPS es lo que más aumenta los FPS, en cualquier sistema.
+
+Atualize o driver de vídeo (NVIDIA App / AMD Adrenalin / Intel Arc Control).
+Update your graphics driver (NVIDIA App / AMD Adrenalin / Intel Arc Control).
+Actualiza el driver de vídeo (NVIDIA App / AMD Adrenalin / Intel Arc Control).
+
+Notebook: jogue na tomada — na bateria a GPU fica limitada.
+Laptop: play plugged in — on battery the GPU is throttled.
+Portátil: juega enchufado — con batería la GPU se limita.
+
+Use o motor Horizon para o máximo de FPS no vanilla, ou Fabric + Pacote FPS para jogar com mods.
+Use the Horizon engine for max FPS in vanilla, or Fabric + FPS Pack to play with mods.
+Usa el motor Horizon para el máximo de FPS en vanilla, o Fabric + Pack FPS para jugar con mods.
+
+Na tomada e sem 'Modo de Pouca Energia' (Ajustes do Sistema → Bateria).
+Plugged in and without 'Low Power Mode' (System Settings → Battery).
+Enchufado y sin 'Modo de bajo consumo' (Ajustes del Sistema → Batería).
+
+Mac com chip Apple (M1/M2/M3/M4): o launcher já usa o Java nativo ARM — versões 1.19+ rodam muito melhor que as antigas.
+Mac with Apple chip (M1/M2/M3/M4): the launcher already uses native ARM Java — versions 1.19+ run much better than older ones.
+Mac con chip Apple (M1/M2/M3/M4): el launcher ya usa Java nativo ARM — las versiones 1.19+ van mucho mejor que las antiguas.
+
+Fabric + Pacote FPS (Sodium etc.) é o que mais aumenta o FPS no Mac.
+Fabric + FPS Pack (Sodium etc.) is what boosts FPS the most on Mac.
+Fabric + Pack FPS (Sodium etc.) es lo que más aumenta los FPS en Mac.
+
+Feche abas do navegador e apps pesados antes de jogar (Monitor de Atividade mostra quem usa memória).
+Close browser tabs and heavy apps before playing (Activity Monitor shows who uses memory).
+Cierra pestañas del navegador y apps pesadas antes de jugar (el Monitor de Actividad muestra quién usa memoria).
+
+No macOS 14+, jogue em tela cheia: o Modo Jogo liga sozinho.
+On macOS 14+, play in full screen: Game Mode turns on by itself.
+En macOS 14+, juega en pantalla completa: el Modo Juego se activa solo.
+
+O otimizador funciona no Windows e no Linux.\n
+The optimizer works on Windows and Linux.\n
+El optimizador funciona en Windows y Linux.\n
+
+não detectada
+not detected
+no detectada
+
+Seu nick
+Your nickname
+Tu nick
+
+Minimizar o launcher quando o jogo abrir
+Minimize the launcher when the game opens
+Minimizar el launcher cuando se abra el juego
+
+Rodar o jogo com prioridade alta (mais FPS)
+Run the game at high priority (more FPS)
+Ejecutar el juego con prioridad alta (más FPS)
+
+Forçar GPU dedicada automaticamente a cada jogo
+Force the dedicated GPU automatically for every game
+Forzar la GPU dedicada automáticamente en cada juego
+
+Ícone alternativo (a arte no lugar do creeper)
+Alternative icon (the artwork instead of the creeper)
+Icono alternativo (el arte en lugar del creeper)
+
+Usar a moldura padrão do Windows (reinicie o launcher)
+Use the standard Windows frame (restart the launcher)
+Usar el marco estándar de Windows (reinicia el launcher)
+
+Configurações salvas
+Settings saved
+Configuración guardada
+
+▶  JOGAR
+▶  PLAY
+▶  JUGAR
+
+Nenhuma instância
+No instances
+Ninguna instancia
+
+qualquer versão
+any version
+cualquier versión
+
+Meu Minecraft
+My Minecraft
+Mi Minecraft
+
+versões e mundos da .minecraft
+versions and worlds from .minecraft
+versiones y mundos de .minecraft
+
+Criar servidor
+Create server
+Crear servidor
+
+jogue com os amigos
+play with friends
+juega con amigos
+
+guia e problemas comuns
+guide and common problems
+guía y problemas comunes
+
+Olá, {0}!
+Hi, {0}!
+¡Hola, {0}!
+
+{0} instância(s)   •   {1} jogados   •   {2} {3}
+{0} instance(s)   •   {1} played   •   {2} {3}
+{0} instancia(s)   •   {1} jugados   •   {2} {3}
+
+Nenhum jogo foi aberto ainda.
+No game has been opened yet.
+Todavía no se abrió ningún juego.
+
+Essa instância ainda não tem log.
+This instance has no log yet.
+Esta instancia aún no tiene log.
+
+Erro — veja a mensagem
+Error — see the message
+Error — mira el mensaje
+
+Sem conta
+No account
+Sin cuenta
+
+clique para entrar
+click to sign in
+haz clic para entrar
+
+Conta Microsoft ✔
+Microsoft account ✔
+Cuenta Microsoft ✔
+
+Offline • vincular Microsoft
+Offline • link Microsoft
+Offline • vincular Microsoft
+
+Servidores ligados
+Servers running
+Servidores encendidos
+
+Servidor {0} iniciando...
+Server {0} starting...
+Servidor {0} iniciando...
+
+{0} em execução
+{0} running
+{0} en ejecución
+
+conta Microsoft (Horizon)
+Microsoft account (Horizon)
+cuenta Microsoft (Horizon)
+
+Copiar mods e configs da .minecraft (cópia; os mundos não)
+Copy mods and configs from .minecraft (a copy; not the worlds)
+Copiar mods y configs de .minecraft (copia; los mundos no)
+
+(nenhuma versão na .minecraft)
+(no versions in .minecraft)
+(ninguna versión en .minecraft)
+
+Instale o Horizon primeiro (Configurações → Baixar Horizon).
+Install Horizon first (Settings → Download Horizon).
+Instala Horizon primero (Configuración → Descargar Horizon).
+
+Criando a instância no Horizon...
+Creating the instance in Horizon...
+Creando la instancia en Horizon...
+
+Pacote FPS
+FPS Pack
+Pack FPS
+
+Abrir em tela cheia
+Open in full screen
+Abrir en pantalla completa
+
+Nenhuma conta Microsoft no Horizon ainda.
+No Microsoft account in Horizon yet.
+Aún no hay cuenta Microsoft en Horizon.
+
+Pronto! Conta conectada. Agora é só clicar em ▶ JOGAR.
+Done! Account connected. Now just click ▶ PLAY.
+¡Listo! Cuenta conectada. Ahora solo haz clic en ▶ JUGAR.
+
+O jogo abre com gamemoderun: CPU no máximo e mais prioridade enquanto você joga. É o ajuste que mais ajuda no Linux.
+The game opens with gamemoderun: max CPU and higher priority while you play. It's the tweak that helps most on Linux.
+El juego abre con gamemoderun: CPU al máximo y más prioridad mientras juegas. Es el ajuste que más ayuda en Linux.
+
+Usar a placa de vídeo dedicada no Minecraft
+Use the dedicated graphics card for Minecraft
+Usar la tarjeta gráfica dedicada en Minecraft
+
+Em notebook com duas placas, faz só o jogo rodar na dedicada (PRIME).
+On laptops with two GPUs, only the game runs on the dedicated one (PRIME).
+En portátiles con dos tarjetas, solo el juego corre en la dedicada (PRIME).
+
+OpenGL em várias threads (AMD/Intel)
+Multi-threaded OpenGL (AMD/Intel)
+OpenGL en varios hilos (AMD/Intel)
+
+Liga o mesa_glthread só no Minecraft: costuma dar bem mais FPS com Mesa.
+Turns on mesa_glthread only for Minecraft: usually gives a lot more FPS with Mesa.
+Activa mesa_glthread solo en Minecraft: suele dar bastantes más FPS con Mesa.
+
+Perfil de energia Desempenho
+Performance power profile
+Perfil de energía Rendimiento
+
+Troca o perfil para 'performance' (o anterior volta no Restaurar). Em notebook, use na tomada.
+Switches the profile to 'performance' (Restore brings the old one back). On laptops, use it plugged in.
+Cambia el perfil a 'performance' (Restaurar devuelve el anterior). En portátiles, úsalo enchufado.
+
+O mais importante em notebook: sem isso o jogo pode rodar na Intel integrada e perder MUITO FPS.
+The most important one on laptops: without it the game may run on the integrated Intel and lose a LOT of FPS.
+Lo más importante en portátiles: sin esto el juego puede correr en la Intel integrada y perder MUCHOS FPS.
+
+Plano de energia Desempenho Máximo
+Ultimate Performance power plan
+Plan de energía Máximo rendimiento
+
+A CPU para de economizar energia. Em notebook, use na tomada (esquenta e gasta mais bateria).
+The CPU stops saving power. On laptops, use it plugged in (it gets hotter and drains the battery).
+La CPU deja de ahorrar energía. En portátiles, úsalo enchufado (calienta y gasta más batería).
+
+Modo de Jogo do Windows
+Windows Game Mode
+Modo Juego de Windows
+
+O Windows dá prioridade ao jogo e segura atualizações.
+Windows prioritizes the game and holds back updates.
+Windows da prioridad al juego y retiene actualizaciones.
+
+Desligar gravação do Xbox Game Bar
+Turn off Xbox Game Bar recording
+Desactivar la grabación de Xbox Game Bar
+
+A gravação em segundo plano rouba FPS e pode dar travadinhas.
+Background recording steals FPS and can cause stutters.
+La grabación en segundo plano roba FPS y puede dar tirones.
+
+Nick inválido
+Invalid nickname
+Nick no válido
+
+👤 Entrar na conta
+👤 Sign in
+👤 Iniciar sesión
+
+RODANDO…
+RUNNING…
+EJECUTANDO…
+
+Entre o caos e a luz, escolha o seu mundo.
+Between chaos and light, choose your world.
+Entre el caos y la luz, elige tu mundo.
+
+Comece adicionando o seu nick em Contas.
+Start by adding your nickname in Accounts.
+Empieza añadiendo tu nick en Cuentas.
+
+Desinstalar (versão instalada): Configurações do Windows → Aplicativos → Chaortic Launcher. Ele pergunta antes de apagar os seus mundos.
+Uninstall (installed version): Windows Settings → Apps → Chaortic Launcher. It asks before deleting your worlds.
+Desinstalar (versión instalada): Configuración de Windows → Aplicaciones → Chaortic Launcher. Pregunta antes de borrar tus mundos.
+
+Desinstalar no Mac: rode no Terminal "~/Applications/Chaortic Launcher.app/Contents/MacOS/chaortic-launcher" --desinstalar. Ele pergunta antes de apagar os seus mundos.
+Uninstall on Mac: run in Terminal "~/Applications/Chaortic Launcher.app/Contents/MacOS/chaortic-launcher" --desinstalar. It asks before deleting your worlds.
+Desinstalar en Mac: ejecuta en la Terminal "~/Applications/Chaortic Launcher.app/Contents/MacOS/chaortic-launcher" --desinstalar. Pregunta antes de borrar tus mundos.
+
+Desinstalar no Linux: rode chaortic-launcher --desinstalar. Ele pergunta antes de apagar os seus mundos.
+Uninstall on Linux: run chaortic-launcher --desinstalar. It asks before deleting your worlds.
+Desinstalar en Linux: ejecuta chaortic-launcher --desinstalar. Pregunta antes de borrar tus mundos.
+
+\n\nParar (salvando os mundos) e sair?
+\n\nStop them (saving the worlds) and quit?
+\n\n¿Detenerlos (guardando los mundos) y salir?
+
+Entre com a conta Microsoft ou adicione um nick offline antes de jogar.
+Sign in with a Microsoft account or add an offline nickname before playing.
+Inicia sesión con una cuenta Microsoft o añade un nick offline antes de jugar.
+
+Suas instâncias
+Your instances
+Tus instancias
+
+＋ Nova instância
+＋ New instance
+＋ Nueva instancia
+
+⬇ Importar do Minecraft
+⬇ Import from Minecraft
+⬇ Importar de Minecraft
+
+📁 Pasta
+📁 Folder
+📁 Carpeta
+
+Criar instância
+Create instance
+Crear instancia
+
+Instalados: {0}.\nSem versão para {1}:
+Installed: {0}.\nNo version for {1}:
+Instalados: {0}.\nSin versión para {1}:
+
+Usar o meu Minecraft
+Use my Minecraft
+Usar mi Minecraft
+
+Desmarcado: cada instância ganha uma pasta separada (vazia). Os arquivos do jogo são reaproveitados da .minecraft nos dois casos, sem baixar de novo.
+Unchecked: each instance gets its own (empty) folder. Game files are reused from .minecraft either way, without downloading again.
+Desmarcado: cada instancia tiene su propia carpeta (vacía). Los archivos del juego se reutilizan de .minecraft en ambos casos, sin descargar de nuevo.
+
+Marcar perfis
+Select profiles
+Marcar perfiles
+
+Importar selecionadas
+Import selected
+Importar seleccionadas
+
+Não consegui passar a RAM ao Horizon: {0}
+Couldn't pass the RAM setting to Horizon: {0}
+No pude pasar la RAM a Horizon: {0}
+
+Não foi possível renomear: {0}
+Couldn't rename: {0}
+No se pudo renombrar: {0}
+
+🔎 Buscar mods
+🔎 Find mods
+🔎 Buscar mods
+
+＋ Arquivo .jar
+＋ .jar file
+＋ Archivo .jar
+
+⬇ Importar do .minecraft / TLauncher
+⬇ Import from .minecraft / TLauncher
+⬇ Importar de .minecraft / TLauncher
+
+📁 Abrir pasta de mundos
+📁 Open worlds folder
+📁 Abrir carpeta de mundos
+
+Escolha os mundos (serão COPIADOS, o original fica intacto)
+Choose the worlds (they'll be COPIED, the original stays untouched)
+Elige los mundos (se COPIARÁN, el original queda intacto)
+
+Importar selecionados
+Import selected
+Importar seleccionados
+
+Entrar com conta Microsoft no Horizon
+Sign in to Horizon with Microsoft
+Iniciar sesión con Microsoft en Horizon
+
+Ver log do último jogo
+View last game log
+Ver log de la última partida
+
+✔ Conta no Horizon:
+✔ Horizon account:
+✔ Cuenta en Horizon:
+
+1. No navegador que abriu, digite o código:
+1. In the browser that opened, type the code:
+1. En el navegador que se abrió, escribe el código:
+
+(já está copiado: é só colar com Ctrl+V)
+(already copied: just paste with Ctrl+V)
+(ya está copiado: solo pega con Ctrl+V)
+
+2. Entre com a mesma conta do launcher oficial.\nSe o navegador não abriu: {0}
+2. Sign in with the same account as the official launcher.\nIf the browser didn't open: {0}
+2. Inicia sesión con la misma cuenta del launcher oficial.\nSi el navegador no se abrió: {0}
+
+Otimizar o PC para jogar
+Optimize the PC for gaming
+Optimizar el PC para jugar
+
+🚀 Aplicar otimizações
+🚀 Apply optimizations
+🚀 Aplicar optimizaciones
+
+↩ Restaurar padrões
+↩ Restore defaults
+↩ Restaurar valores
+
+Programas usando mais memória agora
+Programs using the most memory now
+Programas que más memoria usan ahora
+
+Feche o que não precisar antes de jogar (navegador com muitas abas é o vilão mais comum).
+Close what you don't need before playing (a browser with many tabs is the usual villain).
+Cierra lo que no necesites antes de jugar (el navegador con muchas pestañas es el villano más común).
+
+Dicas que fazem diferença
+Tips that make a difference
+Consejos que marcan la diferencia
+
+O macOS não deixa (nem precisa) mudar plano de energia ou GPU por aplicativo, então aqui não há nada para aplicar ou desfazer.
+macOS doesn't allow (or need) changing the power plan or GPU per app, so there's nothing to apply or undo here.
+macOS no permite (ni necesita) cambiar el plan de energía o la GPU por app, así que aquí no hay nada que aplicar o deshacer.
+
+ (notebook híbrido)
+ (hybrid laptop)
+ (portátil híbrido)
+
+ • ligado no jogo
+ • on in game
+ • activo en el juego
+
+sem power-profiles-daemon
+no power-profiles-daemon
+sin power-profiles-daemon
+
+Conta offline
+Offline account
+Cuenta offline
+
+Para singleplayer, LAN e servidores em modo offline.
+For singleplayer, LAN and offline-mode servers.
+Para un jugador, LAN y servidores en modo offline.
+
+Conta Microsoft (original)
+Microsoft account (original)
+Cuenta Microsoft (original)
+
+Vale para TODAS as instâncias: sua skin, servidores premium e Realms. Você entra uma vez com um código no site da Microsoft (a senha não passa pelo launcher).
+Applies to ALL instances: your skin, premium servers and Realms. You sign in once with a code on Microsoft's website (your password never goes through the launcher).
+Vale para TODAS las instancias: tu skin, servidores premium y Realms. Inicias sesión una vez con un código en la web de Microsoft (la contraseña no pasa por el launcher).
+
+Contas salvas
+Saved accounts
+Cuentas guardadas
+
+Baixar Horizon
+Download Horizon
+Descargar Horizon
+
+Pasta do Minecraft (.minecraft)
+Minecraft folder (.minecraft)
+Carpeta de Minecraft (.minecraft)
+
+📁 Abrir pasta de dados
+📁 Open data folder
+📁 Abrir carpeta de datos
+
+{0} {1} • dados em {2}
+{0} {1} • data in {2}
+{0} {1} • datos en {2}
+
+Novidades do Minecraft
+Minecraft news
+Novedades de Minecraft
+
+Precisa de ajuda?
+Need help?
+¿Necesitas ayuda?
+
+Clique num tópico para abrir. Se nada resolver, use os botões no fim da página e mande as informações para quem te ajuda.
+Click a topic to open it. If nothing works, use the buttons at the bottom and send the info to whoever is helping you.
+Haz clic en un tema para abrirlo. Si nada funciona, usa los botones del final y manda la información a quien te ayude.
+
+📄 Abrir último log do jogo
+📄 Open last game log
+📄 Abrir el último log del juego
+
+📋 Copiar informações do sistema
+📋 Copy system info
+📋 Copiar información del sistema
+
+Último erro:\n
+Last error:\n
+Último error:\n
+
+Estes servidores estão ligados:\n
+These servers are running:\n
+Estos servidores están encendidos:\n
+
+Servidor {0} parado
+Server {0} stopped
+Servidor {0} detenido
+
+Nenhuma instância ainda
+No instances yet
+Aún no hay instancias
+
+Crie uma: cada instância tem os próprios mundos, mods e configurações, numa pasta separada.
+Create one: each instance has its own worlds, mods and settings, in a separate folder.
+Crea una: cada instancia tiene sus propios mundos, mods y ajustes, en una carpeta separada.
+
+Criar minha primeira instância
+Create my first instance
+Crear mi primera instancia
+
+⬇ Usar as versões e mundos do meu Minecraft
+⬇ Use the versions and worlds of my Minecraft
+⬇ Usar las versiones y mundos de mi Minecraft
+
+pasta .minecraft
+.minecraft folder
+carpeta .minecraft
+
+pasta externa
+external folder
+carpeta externa
+
+Perfis do launcher oficial
+Official launcher profiles
+Perfiles del launcher oficial
+
+Todas as versões instaladas
+All installed versions
+Todas las versiones instaladas
+
+Nenhuma versão encontrada nessa pasta.\nTroque a pasta em Configurações.
+No versions found in that folder.\nChange the folder in Settings.
+No se encontró ninguna versión en esa carpeta.\nCambia la carpeta en Configuración.
+
+Seu PC tem {0} GB. Mais RAM nem sempre é mais FPS: 3–4 GB é o ideal com o pacote FPS; 6 GB+ com Distant Horizons.
+Your PC has {0} GB. More RAM isn't always more FPS: 3–4 GB is ideal with the FPS pack; 6 GB+ with Distant Horizons.
+Tu PC tiene {0} GB. Más RAM no siempre es más FPS: 3–4 GB es lo ideal con el pack FPS; 6 GB+ con Distant Horizons.
+
+Argumentos extras do Java (avançado)
+Extra Java arguments (advanced)
+Argumentos extra de Java (avanzado)
+
+🚀 Pacote FPS
+🚀 FPS Pack
+🚀 Pack FPS
+
+Nenhum mod instalado.
+No mods installed.
+Ningún mod instalado.
+
+Nenhum mundo ainda. Crie um no jogo ou importe.
+No worlds yet. Create one in the game or import one.
+Aún no hay mundos. Crea uno en el juego o importa.
+
+Minecraft Java aberto pelo Horizon, com a sua conta Microsoft.
+Minecraft Java opened through Horizon, with your Microsoft account.
+Minecraft Java abierto con Horizon, con tu cuenta Microsoft.
+
+Esta instância usa o motor Horizon (Rust).
+This instance uses the Horizon (Rust) engine.
+Esta instancia usa el motor Horizon (Rust).
+
+Pasta do jogo: {0}\nEntre uma vez com a mesma conta do launcher oficial; o Horizon lembra depois.
+Game folder: {0}\nSign in once with the same account as the official launcher; Horizon remembers it.
+Carpeta del juego: {0}\nInicia sesión una vez con la misma cuenta del launcher oficial; Horizon lo recuerda.
+
+Mundos, opções e packs ficam na instância do próprio Horizon, com o mesmo nome. Mods Fabric não funcionam aqui; use a aba 'Mods e Packs' com a origem Horizon.
+Worlds, options and packs live in Horizon's own instance, with the same name. Fabric mods don't work here; use the 'Mods & Packs' tab with the Horizon source.
+Mundos, opciones y packs están en la instancia del propio Horizon, con el mismo nombre. Los mods Fabric no funcionan aquí; usa la pestaña 'Mods y Packs' con el origen Horizon.
+
+O login não terminou.\n\n
+The sign-in didn't finish.\n\n
+El inicio de sesión no terminó.\n\n
+
+Agendamento de GPU (admin)
+GPU scheduling (admin)
+Programación de GPU (admin)
+
+não instalado —
+not installed —
+no instalado —
+
+Crie uma nova ou traga as versões do seu Minecraft.
+Create a new one or bring in your Minecraft versions.
+Crea una nueva o trae las versiones de tu Minecraft.
+
+CONTINUAR JOGANDO
+KEEP PLAYING
+SEGUIR JUGANDO
+
+sem internet?
+no internet?
+¿sin internet?
+
+\nSem versão para {0}: {1}
+\nNo version for {0}: {1}
+\nSin versión para {0}: {1}
+
+Ler notas
+Read notes
+Leer notas
+
+💾 Salvar
+💾 Save
+💾 Guardar
+
+✨ Templates
+✨ Templates
+✨ Plantillas
+
+📦 Importar do Minecraft
+📦 Import from Minecraft
+📦 Importar de Minecraft
+
+✔ Verificar
+✔ Check
+✔ Verificar
+
+🔄 Recarregar no jogo
+🔄 Reload in game
+🔄 Recargar en el juego
+
+Dados da versão
+Version data
+Datos de la versión
+
+Nenhum datapack aqui ainda.\nClique em ＋ Novo pack para começar\n(depois use ✨ Templates para ganhar tempo).
+No datapacks here yet.\nClick ＋ New pack to start\n(then use ✨ Templates to save time).
+Aún no hay datapacks aquí.\nHaz clic en ＋ Nuevo pack para empezar\n(después usa ✨ Plantillas para ahorrar tiempo).
+
+Abra um arquivo na árvore à esquerda.\n\nCtrl+S salvar · Ctrl+Espaço sugestões · Ctrl+F procurar\nCtrl+/ comentar · Ctrl+D duplicar linha · Ctrl+Shift+F formatar JSON
+Open a file in the tree on the left.\n\nCtrl+S save · Ctrl+Space suggestions · Ctrl+F find\nCtrl+/ comment · Ctrl+D duplicate line · Ctrl+Shift+F format JSON
+Abre un archivo en el árbol de la izquierda.\n\nCtrl+S guardar · Ctrl+Espacio sugerencias · Ctrl+F buscar\nCtrl+/ comentar · Ctrl+D duplicar línea · Ctrl+Shift+F formatear JSON
+
+Nome (minúsculas, sem espaço):
+Name (lowercase, no spaces):
+Nombre (minúsculas, sin espacios):
+
+Novo arquivo
+New file
+Nuevo archivo
+
+Nova pasta
+New folder
+Nueva carpeta
+
+Salvar?
+Save?
+¿Guardar?
+
+{0} arquivo(s) com mudanças não salvas. Salvar agora?
+{0} file(s) with unsaved changes. Save now?
+{0} archivo(s) con cambios sin guardar. ¿Guardar ahora?
+
+Testar num mundo
+Test in a world
+Probar en un mundo
+
+O pack do workspace vai ser copiado para o mundo escolhido, e toda vez que você salvar (aqui ou em outro programa) ele é atualizado lá.
+The workspace pack will be copied to the chosen world, and every time you save (here or in another program) it gets updated there.
+El pack del workspace se copiará al mundo elegido, y cada vez que guardes (aquí o en otro programa) se actualiza allí.
+
+Parar de sincronizar
+Stop syncing
+Dejar de sincronizar
+
+Copiar para
+Copy to
+Copiar a
+
+Copiar este pack para qual mundo?
+Copy this pack to which world?
+¿Copiar este pack a qué mundo?
+
+Excluir pack
+Delete pack
+Eliminar pack
+
+Mandar o pack '{0}' inteiro para a lixeira do launcher?
+Send the whole pack '{0}' to the launcher's trash?
+¿Mandar el pack '{0}' entero a la papelera del launcher?
+
+Novo datapack
+New datapack
+Nuevo datapack
+
+Nome do pack (pasta)
+Pack name (folder)
+Nombre del pack (carpeta)
+
+Meu Pack
+My Pack
+Mi Pack
+
+Namespace (o 'meupack' de meupack:funcao)
+Namespace (the 'mypack' in mypack:function)
+Namespace (el 'mipack' de mipack:funcion)
+
+Item que a receita faz
+Item the recipe makes
+Ítem que hace la receta
+
+Qual bloco?
+Which block?
+¿Qué bloque?
+
+Qual receita oficial?
+Which official recipe?
+¿Qué receta oficial?
+
+Importar do Minecraft oficial
+Import from official Minecraft
+Importar del Minecraft oficial
+
+(arquivo binário — não dá para editar como texto)
+(binary file — can't be edited as text)
+(archivo binario — no se puede editar como texto)
+
+⬇ Baixar dados da versão
+⬇ Download version data
+⬇ Descargar datos de la versión
+
+🔗 Testar num mundo…
+🔗 Test in a world…
+🔗 Probar en un mundo…
+
+🔧 Corrigir
+🔧 Fix
+🔧 Corregir
+
+Abra um arquivo e eu explico cada linha.
+Open a file and I'll explain each line.
+Abre un archivo y te explico cada línea.
+
+ex.: como contar mortes?
+e.g.: how do I count deaths?
+ej.: ¿cómo contar muertes?
+
+Não achei nada sobre isso. Tente palavras como: placar, item, mensagem, teleportar, receita, drop, repetir, reload.
+I found nothing about that. Try words like: scoreboard, item, message, teleport, recipe, drop, repeat, reload.
+No encontré nada sobre eso. Prueba palabras como: marcador, ítem, mensaje, teletransportar, receta, drop, repetir, reload.
+
+Abra um arquivo .mcfunction para inserir o trecho.
+Open a .mcfunction file to insert the snippet.
+Abre un archivo .mcfunction para insertar el fragmento.
+
+Linha vazia. Comece digitando um comando (Ctrl+Espaço mostra as opções).
+Empty line. Start typing a command (Ctrl+Space shows the options).
+Línea vacía. Empieza escribiendo un comando (Ctrl+Espacio muestra las opciones).
+
+Pack compactado
+Zipped pack
+Pack comprimido
+
+'{0}' está em .zip. Descompactar para editar? (o .zip vai para a lixeira)
+'{0}' is a .zip. Unzip it to edit? (the .zip goes to the trash)
+'{0}' está en .zip. ¿Descomprimir para editar? (el .zip va a la papelera)
+
+Pack {0} criado
+Pack {0} created
+Pack {0} creado
+
+Nova função (.mcfunction)
+New function (.mcfunction)
+Nueva función (.mcfunction)
+
+Novo JSON
+New JSON
+Nuevo JSON
+
+Mostrar na pasta
+Show in folder
+Mostrar en la carpeta
+
+Use só a-z, 0-9, _ - . /
+Use only a-z, 0-9, _ - . /
+Usa solo a-z, 0-9, _ - . /
+
+Já existe.
+Already exists.
+Ya existe.
+
+Já existe um arquivo com esse nome.
+A file with that name already exists.
+Ya existe un archivo con ese nombre.
+
+Mandar '{0}' para a lixeira do launcher? (dá para recuperar em dados/lixeira)
+Send '{0}' to the launcher's trash? (recoverable in dados/lixeira)
+¿Mandar '{0}' a la papelera del launcher? (se puede recuperar en dados/lixeira)
+
+Esse arquivo não é texto (estrutura/imagem). Use 📁 Pasta para abrir com outro programa.
+That file isn't text (structure/image). Use 📁 Folder to open it with another program.
+Ese archivo no es texto (estructura/imagen). Usa 📁 Carpeta para abrirlo con otro programa.
+
+Salvar '{0}' antes de fechar?
+Save '{0}' before closing?
+¿Guardar '{0}' antes de cerrar?
+
+trocar por
+replace with
+cambiar por
+
+Corrigido ✔
+Fixed ✔
+Corregido ✔
+
+Crie ou escolha um pack primeiro (＋ Novo pack).
+Create or pick a pack first (＋ New pack).
+Crea o elige un pack primero (＋ Nuevo pack).
+
+Template criado: {0} arquivo(s)
+Template created: {0} file(s)
+Plantilla creada: {0} archivo(s)
+
+Preciso baixar os dados oficiais desta versão primeiro (só uma vez). Baixar agora?
+I need to download this version's official data first (only once). Download now?
+Necesito descargar los datos oficiales de esta versión primero (solo una vez). ¿Descargar ahora?
+
+Nenhum mundo encontrado. Crie um mundo no jogo primeiro.
+No worlds found. Create a world in the game first.
+No se encontró ningún mundo. Crea un mundo en el juego primero.
+
+Pack sincronizado com {0}
+Pack synced with {0}
+Pack sincronizado con {0}
+
+Não achei o VS Code. Abrir a pasta no Explorador? (você pode usar qualquer editor — o launcher percebe as mudanças sozinho)
+VS Code not found. Open the folder in the file manager? (you can use any editor — the launcher notices the changes by itself)
+No encontré VS Code. ¿Abrir la carpeta en el Explorador? (puedes usar cualquier editor — el launcher detecta los cambios solo)
+
+Abrindo no VS Code (instale a extensão sugerida: Datapack Helper/Spyglass)
+Opening in VS Code (install the suggested extension: Datapack Helper/Spyglass)
+Abriendo en VS Code (instala la extensión sugerida: Datapack Helper/Spyglass)
+
+Exportar pack em .zip…
+Export pack as .zip…
+Exportar pack en .zip…
+
+Copiar pack para outro mundo…
+Copy pack to another world…
+Copiar pack a otro mundo…
+
+Atualizar formato do pack.mcmeta para esta versão
+Update pack.mcmeta format for this version
+Actualizar el formato de pack.mcmeta para esta versión
+

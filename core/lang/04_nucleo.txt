@@ -1,0 +1,1990 @@
+# Assistente, verificador, downloads e mensagens do núcleo (pt / en / es)
+
+Dá ou tira conquistas de jogadores (grant/revoke).
+Gives or removes player advancements (grant/revoke).
+Da o quita logros a los jugadores (grant/revoke).
+
+Lê ou muda atributos (vida máxima, velocidade, tamanho…) de uma entidade.
+Reads or changes an entity's attributes (max health, speed, scale…).
+Lee o cambia atributos (vida máxima, velocidad, tamaño…) de una entidad.
+
+Cria e controla barras de chefe no topo da tela (ótimo para timers).
+Creates and controls boss bars at the top of the screen (great for timers).
+Crea y controla barras de jefe arriba de la pantalla (genial para temporizadores).
+
+Tira itens do inventário de jogadores.
+Removes items from players' inventories.
+Quita ítems del inventario de los jugadores.
+
+Copia uma área de blocos para outro lugar.
+Copies an area of blocks somewhere else.
+Copia un área de bloques a otro lugar.
+
+Causa dano numa entidade, com tipo de dano e quem causou.
+Damages an entity, with a damage type and who caused it.
+Hace daño a una entidad, con tipo de daño y quién lo causó.
+
+Lê ou muda NBT de entidades, blocos (baú, placa…) ou storage.
+Reads or changes NBT of entities, blocks (chest, sign…) or storage.
+Lee o cambia NBT de entidades, bloques (cofre, cartel…) o storage.
+
+Liga/desliga datapacks do mundo (datapack enable/disable/list).
+Enables/disables the world's datapacks (datapack enable/disable/list).
+Activa/desactiva datapacks del mundo (datapack enable/disable/list).
+
+Muda a dificuldade.
+Changes the difficulty.
+Cambia la dificultad.
+
+Dá ou tira efeitos de poção (effect give <alvo> <efeito> [segundos] [nível]).
+Gives or clears potion effects (effect give <target> <effect> [seconds] [level]).
+Da o quita efectos de poción (effect give <objetivo> <efecto> [segundos] [nivel]).
+
+Encanta o item na mão (respeita os limites normais).
+Enchants the held item (respects the normal limits).
+Encanta el ítem de la mano (respeta los límites normales).
+
+O comando mais poderoso: muda QUEM roda (as), ONDE roda (at/positioned), testa condições (if/unless) e guarda resultados (store). Termina com run <comando>.
+The most powerful command: changes WHO runs (as), WHERE it runs (at/positioned), tests conditions (if/unless) and stores results (store). Ends with run <command>.
+El comando más poderoso: cambia QUIÉN ejecuta (as), DÓNDE se ejecuta (at/positioned), prueba condiciones (if/unless) y guarda resultados (store). Termina con run <comando>.
+
+Dá/tira XP ou níveis (xp é o mesmo comando).
+Gives/takes XP or levels (xp is the same command).
+Da/quita XP o niveles (xp es el mismo comando).
+
+Preenche uma área com um bloco (máx. 32768 blocos por vez).
+Fills an area with a block (max 32768 blocks at a time).
+Rellena un área con un bloque (máx. 32768 bloques por vez).
+
+Muda o bioma de uma área.
+Changes an area's biome.
+Cambia el bioma de un área.
+
+Mantém chunks sempre carregados (cuidado com o lag).
+Keeps chunks always loaded (watch out for lag).
+Mantiene chunks siempre cargados (cuidado con el lag).
+
+Roda outra função do datapack (function ns:nome). Com # roda uma tag de funções.
+Runs another datapack function (function ns:name). With # it runs a function tag.
+Ejecuta otra función del datapack (function ns:nombre). Con # ejecuta un tag de funciones.
+
+Muda o modo de jogo: survival, creative, adventure, spectator.
+Changes the game mode: survival, creative, adventure, spectator.
+Cambia el modo de juego: survival, creative, adventure, spectator.
+
+Muda regras do mundo (keepInventory, doDaylightCycle…).
+Changes world rules (keepInventory, doDaylightCycle…).
+Cambia reglas del mundo (keepInventory, doDaylightCycle…).
+
+Dá itens: give <alvo> <item>[componentes] [quantidade].
+Gives items: give <target> <item>[components] [count].
+Da ítems: give <objetivo> <ítem>[componentes] [cantidad].
+
+Coloca/modifica um item num slot (item replace entity @s armor.head with …).
+Puts/modifies an item in a slot (item replace entity @s armor.head with …).
+Pone/modifica un ítem en un slot (item replace entity @s armor.head with …).
+
+Mata entidades (sem argumento, mata quem roda).
+Kills entities (with no argument, kills whoever runs it).
+Mata entidades (sin argumento, mata a quien lo ejecuta).
+
+Acha a estrutura/bioma mais perto.
+Finds the nearest structure/biome.
+Encuentra la estructura/bioma más cercano.
+
+Gera itens de uma loot table (dar, dropar, colocar num baú).
+Generates items from a loot table (give, drop, put in a chest).
+Genera ítems de una loot table (dar, soltar, poner en un cofre).
+
+Mostra partículas.
+Shows particles.
+Muestra partículas.
+
+Coloca uma feature/estrutura/template como se o mundo tivesse gerado.
+Places a feature/structure/template as if the world had generated it.
+Coloca una feature/estructura/plantilla como si el mundo la hubiera generado.
+
+Toca um som para jogadores.
+Plays a sound for players.
+Reproduce un sonido para jugadores.
+
+Sorteia um número (random value 1..6).
+Rolls a number (random value 1..6).
+Sortea un número (random value 1..6).
+
+Libera ou tira receitas do livro de receitas.
+Unlocks or removes recipes from the recipe book.
+Desbloquea o quita recetas del libro de recetas.
+
+Sai da função atual (opcionalmente devolvendo um valor).
+Leaves the current function (optionally returning a value).
+Sale de la función actual (opcionalmente devolviendo un valor).
+
+Faz uma entidade montar em outra.
+Makes an entity ride another.
+Hace que una entidad monte a otra.
+
+Gira uma entidade.
+Rotates an entity.
+Gira una entidad.
+
+Manda uma mensagem simples no chat com o nome de quem rodou.
+Sends a simple chat message with the name of whoever ran it.
+Manda un mensaje simple en el chat con el nombre de quien lo ejecutó.
+
+Agenda uma função para rodar daqui a um tempo (schedule function ns:x 5s).
+Schedules a function to run later (schedule function ns:x 5s).
+Programa una función para ejecutarse dentro de un tiempo (schedule function ns:x 5s).
+
+Placares: cria objetivos e soma/compara pontos — a 'variável' dos datapacks.
+Scoreboards: create objectives and add/compare points — the datapack 'variable'.
+Marcadores: crea objetivos y suma/compara puntos — la 'variable' de los datapacks.
+
+Coloca um bloco numa posição.
+Places a block at a position.
+Coloca un bloque en una posición.
+
+Define onde o jogador renasce.
+Sets where the player respawns.
+Define dónde reaparece el jugador.
+
+Espalha jogadores aleatoriamente numa área.
+Spreads players randomly over an area.
+Esparce jugadores al azar en un área.
+
+Cria uma entidade: summon <tipo> [x y z] [NBT].
+Creates an entity: summon <type> [x y z] [NBT].
+Crea una entidad: summon <tipo> [x y z] [NBT].
+
+Põe/tira 'etiquetas' em entidades para achar elas depois (@e[tag=x]).
+Adds/removes 'tags' on entities to find them later (@e[tag=x]).
+Pone/quita 'etiquetas' en entidades para encontrarlas después (@e[tag=x]).
+
+Times: cor do nome, fogo amigo, visibilidade.
+Teams: name color, friendly fire, visibility.
+Equipos: color del nombre, fuego amigo, visibilidad.
+
+Teleporta entidades (tp é o mesmo comando).
+Teleports entities (tp is the same command).
+Teletransporta entidades (tp es el mismo comando).
+
+Teleporta entidades.
+Teleports entities.
+Teletransporta entidades.
+
+Mensagem colorida/clicável no chat (texto JSON).
+Colored/clickable chat message (JSON text).
+Mensaje de color/clicable en el chat (texto JSON).
+
+Controla a velocidade do jogo (tick rate, freeze, step).
+Controls the game speed (tick rate, freeze, step).
+Controla la velocidad del juego (tick rate, freeze, step).
+
+Muda/consulta o horário do mundo.
+Changes/queries the world time.
+Cambia/consulta la hora del mundo.
+
+Texto grande no meio da tela (title/subtitle/actionbar).
+Big text in the middle of the screen (title/subtitle/actionbar).
+Texto grande en el centro de la pantalla (title/subtitle/actionbar).
+
+Deixa jogadores sem OP mexerem num placar (para botões e menus).
+Lets non-OP players change a scoreboard (for buttons and menus).
+Deja que jugadores sin OP cambien un marcador (para botones y menús).
+
+Muda o clima (clear/rain/thunder).
+Changes the weather (clear/rain/thunder).
+Cambia el clima (clear/rain/thunder).
+
+Controla a borda do mundo.
+Controls the world border.
+Controla el borde del mundo.
+
+Dá/tira XP ou níveis.
+Gives/takes XP or levels.
+Da/quita XP o niveles.
+
+Arquivo de função: um comando por linha, sem a / . Linhas com # são comentários. Ligue em minecraft:tags/function/load.json (ao carregar) ou tick.json (todo tick).
+Function file: one command per line, without the / . Lines with # are comments. Hook it in minecraft:tags/function/load.json (on load) or tick.json (every tick).
+Archivo de función: un comando por línea, sin la / . Las líneas con # son comentarios. Conéctalo en minecraft:tags/function/load.json (al cargar) o tick.json (cada tick).
+
+Receita. Tipos: crafting_shaped (com formato), crafting_shapeless (sem formato), smelting/blasting/smoking/campfire_cooking, stonecutting, smithing_transform. Mesmo nome de uma receita minecraft: substitui a oficial.
+Recipe. Types: crafting_shaped (with a shape), crafting_shapeless (no shape), smelting/blasting/smoking/campfire_cooking, stonecutting, smithing_transform. Using the name of a minecraft: recipe replaces the official one.
+Receta. Tipos: crafting_shaped (con forma), crafting_shapeless (sin forma), smelting/blasting/smoking/campfire_cooking, stonecutting, smithing_transform. El mismo nombre que una receta minecraft: reemplaza la oficial.
+
+Conquista. 'criteria' diz como ganhar (trigger), 'rewards' dá XP, itens, receitas ou roda uma função. Sem 'display' ela fica invisível — truque comum para detectar coisas e rodar funções.
+Advancement. 'criteria' says how to earn it (trigger), 'rewards' gives XP, items, recipes or runs a function. Without 'display' it's invisible — a common trick to detect things and run functions.
+Logro. 'criteria' dice cómo conseguirlo (trigger), 'rewards' da XP, ítems, recetas o ejecuta una función. Sin 'display' queda invisible — truco común para detectar cosas y ejecutar funciones.
+
+Loot table: o que um bloco/mob/baú dropa. 'pools' sorteiam 'entries'; 'rolls' é quantas vezes sorteia; 'conditions' e 'functions' ajustam.
+Loot table: what a block/mob/chest drops. 'pools' roll 'entries'; 'rolls' is how many times it rolls; 'conditions' and 'functions' tweak it.
+Loot table: lo que suelta un bloque/mob/cofre. Los 'pools' sortean 'entries'; 'rolls' es cuántas veces sortea; 'conditions' y 'functions' ajustan.
+
+Tag: uma lista com nome. values pode ter ids e outras #tags. 'replace': true apaga o que os outros packs colocaram.
+Tag: a named list. values can have ids and other #tags. 'replace': true wipes what other packs added.
+Tag: una lista con nombre. values puede tener ids y otros #tags. 'replace': true borra lo que pusieron otros packs.
+
+Predicado: uma condição reutilizável (if predicate ns:x).
+Predicate: a reusable condition (if predicate ns:x).
+Predicado: una condición reutilizable (if predicate ns:x).
+
+Modificador de item: muda itens com /item modify.
+Item modifier: changes items with /item modify.
+Modificador de ítem: cambia ítems con /item modify.
+
+Geração de mundo. Cuidado: mudanças só afetam chunks NOVOS (que ainda não foram gerados). Teste num mundo novo.
+World generation. Careful: changes only affect NEW chunks (not generated yet). Test in a new world.
+Generación de mundo. Cuidado: los cambios solo afectan chunks NUEVOS (aún no generados). Prueba en un mundo nuevo.
+
+Encantamento personalizado (1.21+): efeitos, nível máximo, itens que aceitam.
+Custom enchantment (1.21+): effects, max level, items that accept it.
+Encantamiento personalizado (1.21+): efectos, nivel máximo, ítems que lo aceptan.
+
+Dimensão nova (precisa de dimension_type e gerador). Só carrega ao reabrir o mundo, não no /reload.
+New dimension (needs a dimension_type and generator). Only loads when reopening the world, not on /reload.
+Dimensión nueva (necesita dimension_type y generador). Solo carga al reabrir el mundo, no con /reload.
+
+Estrutura .nbt (salva com o bloco de estrutura). Não dá para editar aqui como texto.
+.nbt structure (saved with the structure block). Can't be edited here as text.
+Estructura .nbt (guardada con el bloque de estructura). No se puede editar aquí como texto.
+
+Dar item a todos
+Give an item to everyone
+Dar ítem a todos
+
+Item com nome e encantamento
+Item with name and enchantment
+Ítem con nombre y encantamiento
+
+Mensagem colorida
+Colored message
+Mensaje de color
+
+Título na tela
+Title on screen
+Título en pantalla
+
+Texto acima da hotbar
+Text above the hotbar
+Texto encima de la hotbar
+
+Rodar em cada jogador, na posição dele
+Run on each player, at their position
+Ejecutar en cada jugador, en su posición
+
+Se estiver em cima de um bloco
+If standing on a block
+Si está encima de un bloque
+
+Se segurar um item
+If holding an item
+Si sostiene un ítem
+
+Criar placar (variável)
+Create scoreboard (variable)
+Crear marcador (variable)
+
+Somar pontos
+Add points
+Sumar puntos
+
+Se pontos >= X
+If points >= X
+Si puntos >= X
+
+Contar mortes
+Count deaths
+Contar muertes
+
+Detectar clique com cenoura no graveto
+Detect carrot-on-a-stick clicks
+Detectar clic con caña con zanahoria
+
+Invocar mob parado
+Summon a still mob
+Invocar mob quieto
+
+Etiquetar entidade
+Tag an entity
+Etiquetar entidad
+
+Teleportar para frente
+Teleport forward
+Teletransportar hacia adelante
+
+Efeito sem partículas
+Effect without particles
+Efecto sin partículas
+
+Repetir a cada X segundos
+Repeat every X seconds
+Repetir cada X segundos
+
+Tocar som
+Play sound
+Reproducir sonido
+
+Partículas em volta
+Particles around
+Partículas alrededor
+
+Encher área
+Fill area
+Rellenar área
+
+Guardar resultado num placar
+Store result in a scoreboard
+Guardar resultado en un marcador
+
+Gamerule manter inventário
+Gamerule keep inventory
+Gamerule mantener inventario
+
+Bossbar (barra de chefe)
+Bossbar (boss bar)
+Bossbar (barra de jefe)
+
+Matar itens no chão
+Kill items on the ground
+Matar ítems del suelo
+
+Para rodar algo quando o mundo carrega: crie data/<ns>/function/load.mcfunction e coloque "<ns>:load" em data/minecraft/tags/function/load.json. O template ⚙ Básico faz isso pronto.
+To run something when the world loads: create data/<ns>/function/load.mcfunction and put "<ns>:load" in data/minecraft/tags/function/load.json. The ⚙ Basic template does it for you.
+Para ejecutar algo cuando carga el mundo: crea data/<ns>/function/load.mcfunction y pon "<ns>:load" en data/minecraft/tags/function/load.json. La plantilla ⚙ Básico lo hace lista.
+
+Para rodar sempre: tag minecraft:tick (20x por segundo — mantenha leve) ou, melhor, schedule function ns:x 1s dentro da própria função para repetir sem pesar.
+To run all the time: the minecraft:tick tag (20x per second — keep it light) or, better, schedule function ns:x 1s inside the function itself to repeat without lag.
+Para ejecutar siempre: tag minecraft:tick (20 veces por segundo — mantenlo ligero) o, mejor, schedule function ns:x 1s dentro de la propia función para repetir sin cargar.
+
+Depois de salvar, use 🔄 Recarregar no jogo (ou /reload no chat). Dimensões e worldgen só mudam ao reabrir o mundo. Se nada muda, veja ✔ Verificar: pasta no plural (1.21+) ou nome com maiúscula fazem o jogo ignorar arquivos.
+After saving, use 🔄 Reload in game (or /reload in chat). Dimensions and worldgen only change when reopening the world. If nothing changes, see ✔ Check: plural folders (1.21+) or uppercase names make the game ignore files.
+Después de guardar, usa 🔄 Recargar en el juego (o /reload en el chat). Dimensiones y worldgen solo cambian al reabrir el mundo. Si nada cambia, mira ✔ Verificar: carpetas en plural (1.21+) o nombres con mayúscula hacen que el juego ignore archivos.
+
+Datapacks usam placares como variáveis: scoreboard objectives add nome dummy, depois scoreboard players add/set/operation e execute if score … matches.
+Datapacks use scoreboards as variables: scoreboard objectives add name dummy, then scoreboard players add/set/operation and execute if score … matches.
+Los datapacks usan marcadores como variables: scoreboard objectives add nombre dummy, después scoreboard players add/set/operation y execute if score … matches.
+
+Para detectar clique direito: dê um item com o componente consumable ou use carrot_on_a_stick + placar minecraft.used:minecraft.carrot_on_a_stick, e verifique no tick com execute as @a[scores={clique=1..}].
+To detect right-clicks: give an item with the consumable component or use carrot_on_a_stick + the minecraft.used:minecraft.carrot_on_a_stick scoreboard, and check on tick with execute as @a[scores={click=1..}].
+Para detectar clic derecho: da un ítem con el componente consumable o usa carrot_on_a_stick + marcador minecraft.used:minecraft.carrot_on_a_stick, y verifica en el tick con execute as @a[scores={clic=1..}].
+
+Use o template 🛠 Receita (nova) ou 📜 Mudar uma receita oficial. Para tirar uma receita oficial do livro: recipe take @a minecraft:x (não dá para apagar de verdade).
+Use the 🛠 Recipe (new) or 📜 Change an official recipe template. To remove an official recipe from the book: recipe take @a minecraft:x (it can't really be deleted).
+Usa la plantilla 🛠 Receta (nueva) o 📜 Cambiar una receta oficial. Para quitar una receta oficial del libro: recipe take @a minecraft:x (no se puede borrar de verdad).
+
+Use 💎 Bloco dropa algo a mais: copia a loot table oficial do bloco para você editar.
+Use 💎 Block drops something extra: it copies the block's official loot table for you to edit.
+Usa 💎 Bloque suelta algo más: copia la loot table oficial del bloque para que la edites.
+
+Macros (1.20.2+): linhas começando com $ podem usar $(nome). Chame com function ns:x {nome:"valor"}.
+Macros (1.20.2+): lines starting with $ can use $(name). Call with function ns:x {name:"value"}.
+Macros (1.20.2+): las líneas que empiezan con $ pueden usar $(nombre). Llama con function ns:x {nombre:"valor"}.
+
+Evite @e sem filtro no tick, use tags e type=, troque tick por schedule e limite fill/clone. execute if entity é mais leve que comparar NBT.
+Avoid unfiltered @e on tick, use tags and type=, swap tick for schedule and limit fill/clone. execute if entity is lighter than comparing NBT.
+Evita @e sin filtro en el tick, usa tags y type=, cambia tick por schedule y limita fill/clone. execute if entity es más ligero que comparar NBT.
+
+Comentário (o jogo ignora).
+Comment (the game ignores it).
+Comentario (el juego lo ignora).
+
+Linha de macro: $(nome) é trocado pelo valor passado em function … {nome:…}.
+Macro line: $(name) is replaced by the value passed in function … {name:…}.
+Línea de macro: $(nombre) se cambia por el valor pasado en function … {nombre:…}.
+
+roda COMO cada entidade (muda o @s)
+runs AS each entity (changes @s)
+se ejecuta COMO cada entidad (cambia el @s)
+
+roda NA POSIÇÃO de cada entidade (muda o ~ ~ ~)
+runs AT each entity's position (changes ~ ~ ~)
+se ejecuta EN LA POSICIÓN de cada entidad (cambia el ~ ~ ~)
+
+só continua SE a condição for verdadeira
+only continues IF the condition is true
+solo sigue SI la condición es verdadera
+
+só continua se a condição for FALSA
+only continues if the condition is FALSE
+solo sigue si la condición es FALSA
+
+muda a posição
+changes the position
+cambia la posición
+
+muda para onde olha
+changes where it looks
+cambia hacia dónde mira
+
+guarda o resultado num placar/NBT
+stores the result in a scoreboard/NBT
+guarda el resultado en un marcador/NBT
+
+muda a dimensão
+changes the dimension
+cambia la dimensión
+
+olhos ou pés como origem
+eyes or feet as the origin
+ojos o pies como origen
+
+pula para uma entidade ligada (montaria, dono, alvo…)
+jumps to a related entity (mount, owner, target…)
+salta a una entidad vinculada (montura, dueño, objetivo…)
+
+cria uma entidade e roda como ela
+creates an entity and runs as it
+crea una entidad y se ejecuta como ella
+
+arredonda a posição
+rounds the position
+redondea la posición
+
+^ ^ ^ = relativo para onde a entidade OLHA (esquerda, cima, frente).
+^ ^ ^ = relative to where the entity LOOKS (left, up, forward).
+^ ^ ^ = relativo a hacia dónde MIRA la entidad (izquierda, arriba, adelante).
+
+~ = relativo à posição atual (~ ~1 ~ = 1 bloco acima).
+~ = relative to the current position (~ ~1 ~ = 1 block up).
+~ = relativo a la posición actual (~ ~1 ~ = 1 bloque arriba).
+
+todos os jogadores
+all players
+todos los jugadores
+
+jogador mais perto
+nearest player
+jugador más cercano
+
+quem está rodando o comando
+whoever is running the command
+quien ejecuta el comando
+
+jogador aleatório
+random player
+jugador aleatorio
+
+todas as entidades (use filtros!)
+all entities (use filters!)
+todas las entidades (¡usa filtros!)
+
+entidade mais perto
+nearest entity
+entidad más cercana
+
+Falta o pack.mcmeta — sem ele o Minecraft não vê o pack.
+pack.mcmeta is missing — without it Minecraft doesn't see the pack.
+Falta el pack.mcmeta — sin él Minecraft no ve el pack.
+
+O pack.mcmeta precisa ter um objeto "pack".
+pack.mcmeta needs a "pack" object.
+El pack.mcmeta necesita un objeto "pack".
+
+Falta "description" no pack.mcmeta.
+"description" is missing in pack.mcmeta.
+Falta "description" en el pack.mcmeta.
+
+Falta o formato do pack (pack_format ou min_format/max_format).
+The pack format is missing (pack_format or min_format/max_format).
+Falta el formato del pack (pack_format o min_format/max_format).
+
+No {0} o pack.mcmeta usa min_format/max_format ({1}). Com só pack_format o jogo pode recusar.
+In {0} pack.mcmeta uses min_format/max_format ({1}). With only pack_format the game may reject it.
+En {0} el pack.mcmeta usa min_format/max_format ({1}). Solo con pack_format el juego puede rechazarlo.
+
+falta uma vírgula
+a comma is missing
+falta una coma
+
+falta os dois-pontos (:)
+the colon (:) is missing
+faltan los dos puntos (:)
+
+valor esperado (sobrou vírgula ou falta algo?)
+value expected (extra comma or something missing?)
+se esperaba un valor (¿sobra una coma o falta algo?)
+
+nome entre aspas duplas esperado (vírgula sobrando antes do }?)
+name in double quotes expected (extra comma before }?)
+se esperaba un nombre entre comillas dobles (¿coma de más antes de }?)
+
+texto sem fechar aspas
+unclosed quotes in text
+texto sin cerrar comillas
+
+tem coisa depois do fim do JSON
+there's something after the end of the JSON
+hay algo después del final del JSON
+
+vírgula sobrando antes do }
+extra comma before }
+coma de más antes de }
+
+vírgula sobrando antes do ]
+extra comma before ]
+coma de más antes de ]
+
+caractere inválido (quebra de linha no texto?)
+invalid character (line break in text?)
+carácter no válido (¿salto de línea en el texto?)
+
+{0} '{1}' não existe.
+{0} '{1}' doesn't exist.
+{0} '{1}' no existe.
+
+Uma tag precisa de "values": [ ... ].
+A tag needs "values": [ ... ].
+Un tag necesita "values": [ ... ].
+
+Falta a pasta data/ — o pack não faz nada.
+The data/ folder is missing — the pack does nothing.
+Falta la carpeta data/ — el pack no hace nada.
+
+Nome inválido '{0}': o jogo só aceita minúsculas, números, _ - . (sem espaço/acento). Esse arquivo é ignorado!
+Invalid name '{0}': the game only accepts lowercase, numbers, _ - . (no spaces/accents). This file is ignored!
+Nombre no válido '{0}': el juego solo acepta minúsculas, números, _ - . (sin espacios/tildes). ¡Ese archivo se ignora!
+
+JSON inválido: {0}
+Invalid JSON: {0}
+JSON no válido: {0}
+
+Formato do pack inválido.
+Invalid pack format.
+Formato del pack no válido.
+
+Namespace inválido '{0}' (só minúsculas, números, _ - .).
+Invalid namespace '{0}' (only lowercase, numbers, _ - .).
+Namespace no válido '{0}' (solo minúsculas, números, _ - .).
+
+A função '{0}' não existe neste mundo.
+The function '{0}' doesn't exist in this world.
+La función '{0}' no existe en este mundo.
+
+Arquivo .mcfunction fora da pasta {0}/ — o jogo ignora.
+.mcfunction file outside the {0}/ folder — the game ignores it.
+Archivo .mcfunction fuera de la carpeta {0}/ — el juego lo ignora.
+
+, mas o {0} usa o {1}. O jogo avisa que é incompatível e algumas coisas podem quebrar.
+, but {0} uses {1}. The game warns that it's incompatible and some things may break.
+, pero {0} usa el {1}. El juego avisa que es incompatible y algunas cosas pueden romperse.
+
+A função de recompensa '{0}' não existe.
+The reward function '{0}' doesn't exist.
+La función de recompensa '{0}' no existe.
+
+A conquista precisa de "criteria".
+The advancement needs "criteria".
+El logro necesita "criteria".
+
+O arquivo não está em UTF-8.
+The file isn't UTF-8.
+El archivo no está en UTF-8.
+
+O pack é para o formato {0}
+The pack is for format {0}
+El pack es para el formato {0}
+
+Desde o 1.21 a pasta '{0}' se chama '{1}' (sem o s). Do jeito que está, o jogo ignora tudo aí dentro!
+Since 1.21 the folder '{0}' is called '{1}' (without the s). As it is, the game ignores everything inside!
+Desde la 1.21 la carpeta '{0}' se llama '{1}' (sin la s). Tal como está, ¡el juego ignora todo lo de dentro!
+
+A conquista pai '{0}' não existe.
+The parent advancement '{0}' doesn't exist.
+El logro padre '{0}' no existe.
+
+Nesta versão a pasta '{0}' se chama '{1}' (com s).
+In this version the folder '{0}' is called '{1}' (with s).
+En esta versión la carpeta '{0}' se llama '{1}' (con s).
+
+'{0}' não existe — a tag inteira falha ao carregar!
+'{0}' doesn't exist — the whole tag fails to load!
+'{0}' no existe — ¡todo el tag falla al cargar!
+
+'{0}' não existe.
+'{0}' doesn't exist.
+'{0}' no existe.
+
+O símbolo '{0}' do pattern não está no "key".
+The symbol '{0}' in the pattern isn't in "key".
+El símbolo '{0}' del pattern no está en "key".
+
+As linhas do pattern precisam ter o mesmo tamanho.
+The pattern rows must have the same length.
+Las líneas del pattern tienen que tener el mismo largo.
+
+Pasta '{0}' não é usada pelo Minecraft nesta versão (o jogo ignora).
+Folder '{0}' isn't used by Minecraft in this version (the game ignores it).
+La carpeta '{0}' no la usa Minecraft en esta versión (el juego la ignora).
+
+Instalando Fabric {0}...
+Installing Fabric {0}...
+Instalando Fabric {0}...
+
+O Fabric ainda não suporta o Minecraft {0}.
+Fabric doesn't support Minecraft {0} yet.
+Fabric aún no soporta Minecraft {0}.
+
+Verificando o Horizon...
+Checking Horizon...
+Comprobando Horizon...
+
+Horizon não encontrado. Instale em playhorizon.dev ou indique o arquivo horizon-launcher.exe nas Configurações.
+Horizon not found. Install it from playhorizon.dev or point to horizon-launcher.exe in Settings.
+Horizon no encontrado. Instálalo desde playhorizon.dev o indica el archivo horizon-launcher.exe en Configuración.
+
+Baixando o Horizon (primeira vez)...
+Downloading Horizon (first time)...
+Descargando Horizon (primera vez)...
+
+Preparando os arquivos do jogo a partir do seu Minecraft...
+Preparing the game files from your Minecraft...
+Preparando los archivos del juego a partir de tu Minecraft...
+
+O Horizon não renovou a sessão. Entre de novo na conta Microsoft (Contas → Entrar com Microsoft).
+Horizon didn't renew the session. Sign in to your Microsoft account again (Accounts → Sign in with Microsoft).
+Horizon no renovó la sesión. Inicia sesión de nuevo con Microsoft (Cuentas → Iniciar sesión con Microsoft).
+
+Sessão Microsoft inválida. Entre de novo na conta.
+Invalid Microsoft session. Sign in again.
+Sesión de Microsoft no válida. Inicia sesión de nuevo.
+
+Falta entrar com a conta Microsoft (a mesma do launcher oficial).\n\nAbra ⚙ da instância → "Entrar com conta Microsoft no Horizon".
+You still need to sign in with the Microsoft account (the same as the official launcher).\n\nOpen the instance's ⚙ → "Sign in to Horizon with Microsoft".
+Falta iniciar sesión con la cuenta Microsoft (la misma del launcher oficial).\n\nAbre el ⚙ de la instancia → "Iniciar sesión con Microsoft en Horizon".
+
+Iniciando o Minecraft pelo Horizon...
+Starting Minecraft through Horizon...
+Iniciando Minecraft con Horizon...
+
+Iniciando o Horizon...
+Starting Horizon...
+Iniciando Horizon...
+
+O Horizon não mostrou o código de login.\n\n
+Horizon didn't show the sign-in code.\n\n
+Horizon no mostró el código de inicio de sesión.\n\n
+
+A instância '{0}' não existe mais no Horizon.
+The instance '{0}' no longer exists in Horizon.
+La instancia '{0}' ya no existe en Horizon.
+
+Copiando o launcher...
+Copying the launcher...
+Copiando el launcher...
+
+Criando atalhos...
+Creating shortcuts...
+Creando accesos directos...
+
+Remover o {0} deste computador?\n\nA sua pasta .minecraft não é mexida.
+Remove {0} from this computer?\n\nYour .minecraft folder isn't touched.
+¿Quitar {0} de este ordenador?\n\nTu carpeta .minecraft no se toca.
+
+Apagar também os DADOS do launcher?\n\nIsso inclui instâncias, MUNDOS salvos nelas, contas e configurações:\n{0}\n\nEscolha Não para guardar (recomendado).
+Also delete the launcher's DATA?\n\nThis includes instances, WORLDS saved in them, accounts and settings:\n{0}\n\nChoose No to keep them (recommended).
+¿Borrar también los DATOS del launcher?\n\nIncluye instancias, MUNDOS guardados en ellas, cuentas y configuración:\n{0}\n\nElige No para guardarlos (recomendado).
+
+Pronto, o launcher foi removido.
+Done, the launcher was removed.
+Listo, el launcher se quitó.
+
+O Chaortic Launcher está aberto. Feche-o e tente de novo.
+Chaortic Launcher is open. Close it and try again.
+Chaortic Launcher está abierto. Ciérralo e inténtalo de nuevo.
+
+Tem certeza? Os mundos das instâncias serão apagados para sempre.\n(Mundos da pasta .minecraft não são apagados.)
+Are you sure? The instances' worlds will be deleted forever.\n(Worlds in the .minecraft folder aren't deleted.)
+¿Seguro? Los mundos de las instancias se borrarán para siempre.\n(Los mundos de la carpeta .minecraft no se borran.)
+
+\nOs seus dados ficaram em:\n{0}
+\nYour data was kept in:\n{0}
+\nTus datos quedaron en:\n{0}
+
+Nome de instância inválido.
+Invalid instance name.
+Nombre de instancia no válido.
+
+Iniciando o Minecraft...
+Starting Minecraft...
+Iniciando Minecraft...
+
+Adicione uma conta primeiro (canto superior direito).
+Add an account first (top-right corner).
+Añade una cuenta primero (esquina superior derecha).
+
+instale o pacote '{0}' pela loja de aplicativos da sua distro
+install the '{0}' package from your distro's app store
+instala el paquete '{0}' desde la tienda de aplicaciones de tu distro
+
+Pronto! Tudo pode ser desfeito no botão 'Restaurar padrões'.
+Done! Everything can be undone with the 'Restore defaults' button.
+¡Listo! Todo se puede deshacer con el botón 'Restaurar valores'.
+
+✔ Ajustes do jogo desligados. O sistema está como antes.
+✔ Game tweaks turned off. The system is back as it was.
+✔ Ajustes del juego desactivados. El sistema está como antes.
+
+Este otimizador é só para Linux.
+This optimizer is for Linux only.
+Este optimizador es solo para Linux.
+
+✔ GameMode: o jogo vai abrir com gamemoderun
+✔ GameMode: the game will open with gamemoderun
+✔ GameMode: el juego abrirá con gamemoderun
+
+✖ GameMode não está instalado. Para instalar: {0}
+✖ GameMode isn't installed. To install: {0}
+✖ GameMode no está instalado. Para instalarlo: {0}
+
+✔ Placa de vídeo dedicada no Minecraft via {0}
+✔ Dedicated graphics card for Minecraft via {0}
+✔ Tarjeta gráfica dedicada en Minecraft vía {0}
+
+• Só há uma placa de vídeo: nada para trocar (tudo certo).
+• There's only one graphics card: nothing to switch (all good).
+• Solo hay una tarjeta gráfica: nada que cambiar (todo bien).
+
+• OpenGL em threads: é para AMD/Intel (Mesa). Com NVIDIA não precisa.
+• Threaded OpenGL: it's for AMD/Intel (Mesa). Not needed with NVIDIA.
+• OpenGL en hilos: es para AMD/Intel (Mesa). Con NVIDIA no hace falta.
+
+✔ OpenGL em várias threads (mesa_glthread) no Minecraft
+✔ Multi-threaded OpenGL (mesa_glthread) in Minecraft
+✔ OpenGL en varios hilos (mesa_glthread) en Minecraft
+
+• Perfil de energia: o power-profiles-daemon não está instalado (pulado).
+• Power profile: power-profiles-daemon isn't installed (skipped).
+• Perfil de energía: power-profiles-daemon no está instalado (omitido).
+
+✔ Perfil de energia de volta para: {0}
+✔ Power profile back to: {0}
+✔ Perfil de energía de vuelta a: {0}
+
+✖ Não foi possível voltar o perfil de energia
+✖ Couldn't restore the power profile
+✖ No se pudo restaurar el perfil de energía
+
+• Perfil de energia 'performance' não existe neste PC (pulado).
+• The 'performance' power profile doesn't exist on this PC (skipped).
+• El perfil de energía 'performance' no existe en este PC (omitido).
+
+✔ Perfil de energia já está em performance
+✔ Power profile is already on performance
+✔ El perfil de energía ya está en performance
+
+✔ Perfil de energia: performance
+✔ Power profile: performance
+✔ Perfil de energía: performance
+
+✖ Não foi possível trocar o perfil de energia
+✖ Couldn't change the power profile
+✖ No se pudo cambiar el perfil de energía
+
+número inteiro
+whole number
+número entero
+
+entidade (@a, @p, @s, @e, nome)
+entity (@a, @p, @s, @e, name)
+entidad (@a, @p, @s, @e, nombre)
+
+posição x y z
+x y z position
+posición x y z
+
+texto JSON/SNBT
+JSON/SNBT text
+texto JSON/SNBT
+
+quem tem pontos
+score holder
+quién tiene puntos
+
+caminho NBT
+NBT path
+ruta NBT
+
+função (ns:nome)
+function (ns:name)
+función (ns:nombre)
+
+id (ns:nome)
+id (ns:name)
+id (ns:nombre)
+
+tempo (20t, 1s, 1d)
+time (20t, 1s, 1d)
+tiempo (20t, 1s, 1d)
+
+bloco ou #tag
+block or #tag
+bloque o #tag
+
+item ou #tag
+item or #tag
+ítem o #tag
+
+faixa (1..5)
+range (1..5)
+rango (1..5)
+
+modo de jogo
+game mode
+modo de juego
+
+tipo de dano
+damage type
+tipo de daño
+
+mais coisa
+more stuff
+más cosas
+
+Falta o alvo.
+The target is missing.
+Falta el objetivo.
+
+Falta o {0}.
+The {0} is missing.
+Falta el {0}.
+
+Aqui não aceita #tag, só um {0}.
+No #tag here, only a {0}.
+Aquí no se acepta #tag, solo un {0}.
+
+caracteres inválidos
+invalid characters
+caracteres no válidos
+
+Id inválido '{0}' ({1}; use a-z, 0-9, _ - . /).
+Invalid id '{0}' ({1}; use a-z, 0-9, _ - . /).
+Id no válido '{0}' ({1}; usa a-z, 0-9, _ - . /).
+
+Falta fechar {, [ ou aspas.
+Missing a closing {, [ or quote.
+Falta cerrar {, [ o comillas.
+
+Falta um argumento.
+An argument is missing.
+Falta un argumento.
+
+quem roda
+who runs it
+quién lo ejecuta
+
+todas as entidades
+all entities
+todas las entidades
+
+Não dá para misturar ^ com ~ ou números nas coordenadas.
+You can't mix ^ with ~ or numbers in coordinates.
+No se puede mezclar ^ con ~ o números en las coordenadas.
+
+Seletor inválido: {0} (use {1})
+Invalid selector: {0} (use {1})
+Selector no válido: {0} (usa {1})
+
+Espaço esperado depois do seletor.
+Space expected after the selector.
+Se esperaba un espacio después del selector.
+
+Aqui só pode UMA entidade: use @s/@p/@n/@r ou {0}[limit=1].
+Only ONE entity allowed here: use @s/@p/@n/@r or {0}[limit=1].
+Aquí solo puede haber UNA entidad: usa @s/@p/@n/@r o {0}[limit=1].
+
+Aqui só pode jogador: use @a/@p/@s/@r ou {0}[type=player].
+Only players allowed here: use @a/@p/@s/@r or {0}[type=player].
+Aquí solo puede ser jugador: usa @a/@p/@s/@r o {0}[type=player].
+
+Nome de jogador inválido: '{0}'
+Invalid player name: '{0}'
+Nombre de jugador no válido: '{0}'
+
+Falta fechar o ] das propriedades do bloco.
+Missing the closing ] of the block properties.
+Falta cerrar el ] de las propiedades del bloque.
+
+Falta fechar o } do NBT.
+Missing the closing } of the NBT.
+Falta cerrar el } del NBT.
+
+Esperava um número inteiro, veio '{0}'.
+Expected a whole number, got '{0}'.
+Se esperaba un número entero, llegó '{0}'.
+
+{0} fora do limite ({1} a {2}).
+{0} out of range ({1} to {2}).
+{0} fuera del límite ({1} a {2}).
+
+Esperava um número, veio '{0}'.
+Expected a number, got '{0}'.
+Se esperaba un número, llegó '{0}'.
+
+Esperava true ou false, veio '{0}'.
+Expected true or false, got '{0}'.
+Se esperaba true o false, llegó '{0}'.
+
+Falta o texto.
+The text is missing.
+Falta el texto.
+
+Tempo inválido '{0}' (ex.: 20, 20t, 5s, 1d).
+Invalid time '{0}' (e.g. 20, 20t, 5s, 1d).
+Tiempo no válido '{0}' (ej.: 20, 20t, 5s, 1d).
+
+Esperava um NBT começando com {.
+Expected an NBT starting with {.
+Se esperaba un NBT que empiece con {.
+
+Use uma combinação de x, y, z (ex.: xz).
+Use a combination of x, y, z (e.g. xz).
+Usa una combinación de x, y, z (ej.: xz).
+
+Em .mcfunction os comandos vão sem a barra /.
+In .mcfunction, commands go without the / slash.
+En .mcfunction los comandos van sin la barra /.
+
+Espaço esperado.
+Space expected.
+Se esperaba un espacio.
+
+1 bloco à frente
+1 block ahead
+1 bloque adelante
+
+1 segundo
+1 second
+1 segundo
+
+1 dia do jogo
+1 game day
+1 día del juego
+
+do pack
+from the pack
+del pack
+
+Faltam coordenadas (precisa de {0}).
+Coordinates missing (needs {0}).
+Faltan coordenadas (necesita {0}).
+
+Coordenada inválida: '{0}'
+Invalid coordinate: '{0}'
+Coordenada no válida: '{0}'
+
+Falta fechar o ] do seletor.
+Missing the closing ] of the selector.
+Falta cerrar el ] del selector.
+
+ Você quis dizer {0}?
+ Did you mean {0}?
+ ¿Quisiste decir {0}?
+
+{0} '{1}' não existe.{2}
+{0} '{1}' doesn't exist.{2}
+{0} '{1}' no existe.{2}
+
+Falta fechar o {0}.
+Missing the closing {0}.
+Falta cerrar el {0}.
+
+Falta fechar as aspas.
+Missing the closing quote.
+Falta cerrar las comillas.
+
+Falta fechar o }.
+Missing the closing }.
+Falta cerrar el }.
+
+Texto JSON sem fechar ({, [ ou aspas).
+Unclosed JSON text ({, [ or quotes).
+Texto JSON sin cerrar ({, [ o comillas).
+
+'{0}' não vale: use {1}
+'{0}' isn't valid: use {1}
+'{0}' no vale: usa {1}
+
+Comando incompleto: falta
+Incomplete command: missing
+Comando incompleto: falta
+
+Espaço a mais.
+Extra space.
+Espacio de más.
+
+Espaço sobrando no fim.
+Extra space at the end.
+Espacio de más al final.
+
+Comando desconhecido: '{0}'
+Unknown command: '{0}'
+Comando desconocido: '{0}'
+
+Argumento de seletor sem '=': {0}
+Selector argument without '=': {0}
+Argumento de selector sin '=': {0}
+
+Argumento de seletor desconhecido: {0}
+Unknown selector argument: {0}
+Argumento de selector desconocido: {0}
+
+ (quis dizer {0}?)
+ (did you mean {0}?)
+ (¿quisiste decir {0}?)
+
+'{0}' não vale aqui. Opções: {1}
+'{0}' isn't valid here. Options: {1}
+'{0}' no vale aquí. Opciones: {1}
+
+ — quis dizer {0}?
+ — did you mean {0}?
+ — ¿quisiste decir {0}?
+
+'{0}' não aceita '{1}' (aceita: {2})
+'{0}' doesn't accept '{1}' (accepts: {2})
+'{0}' no acepta '{1}' (acepta: {2})
+
+O bloco {0} não tem a propriedade '{1}'
+The block {0} doesn't have the property '{1}'
+El bloque {0} no tiene la propiedad '{1}'
+
+ (tem: {0})
+ (has: {0})
+ (tiene: {0})
+
+ (não tem propriedades)
+ (has no properties)
+ (no tiene propiedades)
+
+Atualizando {0}...
+Updating {0}...
+Actualizando {0}...
+
+Versão trocada
+Version changed
+Versión cambiada
+
+Conferindo {0}...
+Checking {0}...
+Revisando {0}...
+
+{0} está corrompido.
+{0} is corrupted.
+{0} está corrupto.
+
+{0} está duas vezes ({1} e {2}).
+{0} is there twice ({1} and {2}).
+{0} está dos veces ({1} y {2}).
+
+{0} é para outra versão do Minecraft ({1}).
+{0} is for another Minecraft version ({1}).
+{0} es para otra versión de Minecraft ({1}).
+
+{0} precisa de {1} {2} (instalado: {3}).
+{0} needs {1} {2} (installed: {3}).
+{0} necesita {1} {2} (instalado: {3}).
+
+{0} não funciona junto com '{1}' {2}.
+{0} doesn't work together with '{1}' {2}.
+{0} no funciona junto con '{1}' {2}.
+
+{0} precisa de '{1}'
+{0} needs '{1}'
+{0} necesita '{1}'
+
+ (está desligado)
+ (is turned off)
+ (está desactivado)
+
+ (não instalado)
+ (not installed)
+ (no instalado)
+
+Iris — shaders compatíveis com o Sodium
+Iris — shaders compatible with Sodium
+Iris — shaders compatibles con Sodium
+
+Distant Horizons — enxerga muito longe com LOD, sem matar o FPS
+Distant Horizons — see very far with LOD, without killing FPS
+Distant Horizons — ve muy lejos con LOD, sin matar los FPS
+
+Sodium — motor de renderização muito mais rápido
+Sodium — a much faster rendering engine
+Sodium — motor de renderizado mucho más rápido
+
+Lithium — otimiza física, IA e lógica do mundo
+Lithium — optimizes physics, AI and world logic
+Lithium — optimiza física, IA y lógica del mundo
+
+FerriteCore — reduz o uso de memória RAM
+FerriteCore — reduces RAM usage
+FerriteCore — reduce el uso de memoria RAM
+
+EntityCulling — não desenha entidades escondidas
+EntityCulling — doesn't draw hidden entities
+EntityCulling — no dibuja entidades ocultas
+
+ImmediatelyFast — acelera HUD, textos e itens
+ImmediatelyFast — speeds up HUD, text and items
+ImmediatelyFast — acelera HUD, textos e ítems
+
+ModernFix — carrega mais rápido e usa menos RAM
+ModernFix — loads faster and uses less RAM
+ModernFix — carga más rápido y usa menos RAM
+
+Dynamic FPS — reduz o FPS quando o jogo está minimizado
+Dynamic FPS — lowers FPS when the game is minimized
+Dynamic FPS — reduce los FPS cuando el juego está minimizado
+
+Krypton — otimiza a parte de rede
+Krypton — optimizes networking
+Krypton — optimiza la parte de red
+
+More Culling — esconde faces de blocos que não aparecem
+More Culling — hides block faces you can't see
+More Culling — oculta caras de bloques que no se ven
+
+C2ME — gera e carrega chunks usando todos os núcleos
+C2ME — generates and loads chunks using all cores
+C2ME — genera y carga chunks usando todos los núcleos
+
+Baixando {0}...
+Downloading {0}...
+Descargando {0}...
+
+Pacote FPS instalado
+FPS Pack installed
+Pack FPS instalado
+
+'{0}' não tem versão para {1} {2}.
+'{0}' has no version for {1} {2}.
+'{0}' no tiene versión para {1} {2}.
+
+Pacote FPS: {0}
+FPS Pack: {0}
+Pack FPS: {0}
+
+Sem versão compatível.
+No compatible version.
+Sin versión compatible.
+
+snapshot arquivada
+archived snapshot
+snapshot archivada
+
+1º de abril
+April Fools
+1 de abril
+
+Buscando informações da versão {0}...
+Fetching info for version {0}...
+Buscando información de la versión {0}...
+
+Baixando bibliotecas
+Downloading libraries
+Descargando bibliotecas
+
+Baixando sons e texturas
+Downloading sounds and textures
+Descargando sonidos y texturas
+
+Baixando Java ({0})...
+Downloading Java ({0})...
+Descargando Java ({0})...
+
+Baixando Java
+Downloading Java
+Descargando Java
+
+Versão {0} não encontrada nem na pasta, nem na Mojang, nem no arquivo de versões perdidas.
+Version {0} not found in the folder, at Mojang or in the lost versions archive.
+Versión {0} no encontrada ni en la carpeta, ni en Mojang, ni en el archivo de versiones perdidas.
+
+Baixando o jogo...
+Downloading the game...
+Descargando el juego...
+
+Este Linux ({0}) precisa do Java {1} da sua distro. Instale o OpenJDK {2} (ex.: sudo apk add openjdk{3} / sudo apt install openjdk-{4}-jre) e tente de novo.
+This Linux ({0}) needs Java {1} from your distro. Install OpenJDK {2} (e.g. sudo apk add openjdk{3} / sudo apt install openjdk-{4}-jre) and try again.
+Este Linux ({0}) necesita el Java {1} de tu distro. Instala OpenJDK {2} (ej.: sudo apk add openjdk{3} / sudo apt install openjdk-{4}-jre) e inténtalo de nuevo.
+
+A Mojang não oferece o Java '{0}' para este sistema.
+Mojang doesn't offer Java '{0}' for this system.
+Mojang no ofrece Java '{0}' para este sistema.
+
+Faltam bibliotecas que não podem ser baixadas automaticamente (OptiFine/Forge). Abra essa versão uma vez pelo launcher oficial ou rode o instalador de novo.\n\n
+Some libraries can't be downloaded automatically (OptiFine/Forge). Open this version once in the official launcher or run its installer again.\n\n
+Faltan bibliotecas que no se pueden descargar automáticamente (OptiFine/Forge). Abre esa versión una vez con el launcher oficial o ejecuta el instalador de nuevo.\n\n
+
+O jogo ({0}) não existe e não pode ser baixado.
+The game ({0}) doesn't exist and can't be downloaded.
+El juego ({0}) no existe y no se puede descargar.
+
+Esse tipo não se edita direto (é uma pasta de valores).
+This type can't be edited directly (it's a value folder).
+Este tipo no se edita directamente (es una carpeta de valores).
+
+Tipo NBT desconhecido: {0}
+Unknown NBT type: {0}
+Tipo NBT desconocido: {0}
+
+Isso não parece um arquivo NBT.
+This doesn't look like an NBT file.
+Esto no parece un archivo NBT.
+
+Arquivo NBT cortado/corrompido.
+Truncated/corrupted NBT file.
+Archivo NBT cortado/corrupto.
+
+NBT aninhado demais.
+NBT nested too deep.
+NBT demasiado anidado.
+
+Para {0} o valor vai de {1} a {2}.
+For {0} the value goes from {1} to {2}.
+Para {0} el valor va de {1} a {2}.
+
+Cada número precisa ficar entre {0} e {1}.
+Each number must be between {0} and {1}.
+Cada número tiene que estar entre {0} y {1}.
+
+Digite um número inteiro.
+Type a whole number.
+Escribe un número entero.
+
+Digite um número (ex.: 20.5).
+Type a number (e.g. 20.5).
+Escribe un número (ej.: 20.5).
+
+Digite números separados por vírgula.
+Type numbers separated by commas.
+Escribe números separados por comas.
+
+Baixando o playit.gg {0}...
+Downloading playit.gg {0}...
+Descargando playit.gg {0}...
+
+O roteador não tem o serviço de abrir portas (UPnP).
+The router has no port-opening service (UPnP).
+El router no tiene el servicio de abrir puertos (UPnP).
+
+Servidor de amigo
+Friend's server
+Servidor de amigo
+
+Porta inválida.
+Invalid port.
+Puerto no válido.
+
+Túnel automático só no Windows e Linux x64.
+Automatic tunnel only on Windows and Linux x64.
+Túnel automático solo en Windows y Linux x64.
+
+Não achei o programa do playit.gg para este sistema.
+I couldn't find the playit.gg program for this system.
+No encontré el programa de playit.gg para este sistema.
+
+O arquivo do playit.gg não tem a assinatura oficial. Não vou usar.
+The playit.gg file doesn't have the official signature. I won't use it.
+El archivo de playit.gg no tiene la firma oficial. No lo voy a usar.
+
+O roteador não respondeu ao UPnP (está desligado nele?).
+The router didn't respond to UPnP (is it turned off there?).
+El router no respondió al UPnP (¿está desactivado en él?).
+
+Paper (mais rápido, aceita plugins)
+Paper (fastest, accepts plugins)
+Paper (más rápido, acepta plugins)
+
+Fabric (aceita mods)
+Fabric (accepts mods)
+Fabric (acepta mods)
+
+Vanilla (oficial da Mojang)
+Vanilla (official from Mojang)
+Vanilla (oficial de Mojang)
+
+Lithium — lógica do jogo
+Lithium — game logic
+Lithium — lógica del juego
+
+FerriteCore — menos RAM
+FerriteCore — less RAM
+FerriteCore — menos RAM
+
+Krypton — rede mais leve
+Krypton — lighter networking
+Krypton — red más ligera
+
+ScalableLux — iluminação rápida
+ScalableLux — fast lighting
+ScalableLux — iluminación rápida
+
+Buscando o Paper {0}...
+Fetching Paper {0}...
+Buscando Paper {0}...
+
+Baixando Paper {0} (build {1})...
+Downloading Paper {0} (build {1})...
+Descargando Paper {0} (build {1})...
+
+Baixando o servidor oficial {0}...
+Downloading the official server {0}...
+Descargando el servidor oficial {0}...
+
+Buscando o Fabric...
+Fetching Fabric...
+Buscando Fabric...
+
+Baixando Fabric {0} para servidor...
+Downloading Fabric {0} for the server...
+Descargando Fabric {0} para servidor...
+
+Iniciando o servidor {0}...
+Starting the server {0}...
+Iniciando el servidor {0}...
+
+Dê um nome para o servidor.
+Give the server a name.
+Ponle un nombre al servidor.
+
+O Paper ainda não tem build para {0}.
+Paper has no build for {0} yet.
+Paper aún no tiene build para {0}.
+
+O arquivo do Paper veio corrompido. Tente de novo.
+The Paper file came corrupted. Try again.
+El archivo de Paper llegó corrupto. Inténtalo de nuevo.
+
+A Mojang não tem servidor oficial para a versão {0}.
+Mojang has no official server for version {0}.
+Mojang no tiene servidor oficial para la versión {0}.
+
+O Fabric não tem suporte para {0}.
+Fabric doesn't support {0}.
+Fabric no tiene soporte para {0}.
+
+Tipo de servidor inválido.
+Invalid server type.
+Tipo de servidor no válido.
+
+Servidor criado!
+Server created!
+¡Servidor creado!
+
+Pasta de servidor inválida.
+Invalid server folder.
+Carpeta de servidor no válida.
+
+Falta aceitar o EULA do Minecraft (aba Configurações do servidor).
+You still need to accept the Minecraft EULA (server Settings tab).
+Falta aceptar el EULA de Minecraft (pestaña Configuración del servidor).
+
+A porta {0} já está em uso (outro servidor aberto?). Troque a porta em Configurações do servidor ou feche o outro.
+Port {0} is already in use (another server open?). Change the port in the server Settings or close the other one.
+El puerto {0} ya está en uso (¿otro servidor abierto?). Cambia el puerto en la Configuración del servidor o cierra el otro.
+
+{0} arquivo(s) falharam. Primeiro erro: {1}
+{0} file(s) failed. First error: {1}
+{0} archivo(s) fallaron. Primer error: {1}
+
+SHA1 não confere: {0}
+SHA1 mismatch: {0}
+El SHA1 no coincide: {0}
+
+Se você aceitou o pedido de administrador, reinicie o PC para ativar.
+If you accepted the administrator prompt, restart the PC to activate it.
+Si aceptaste la solicitud de administrador, reinicia el PC para activarlo.
+
+✔ Configurações originais do Windows restauradas.
+✔ Original Windows settings restored.
+✔ Configuración original de Windows restaurada.
+
+O otimizador só funciona no Windows.
+The optimizer only works on Windows.
+El optimizador solo funciona en Windows.
+
+✔ GPU dedicada configurada para {0} executável(is) do jogo
+✔ Dedicated GPU set for {0} game executable(s)
+✔ GPU dedicada configurada para {0} ejecutable(s) del juego
+
+✔ Modo de Jogo do Windows ligado
+✔ Windows Game Mode on
+✔ Modo Juego de Windows activado
+
+✔ Gravação em segundo plano do Xbox Game Bar desligada
+✔ Xbox Game Bar background recording off
+✔ Grabación en segundo plano de Xbox Game Bar desactivada
+
+Nada para restaurar.
+Nothing to restore.
+Nada que restaurar.
+
+✔ Plano de energia: {0}
+✔ Power plan: {0}
+✔ Plan de energía: {0}
+
+✖ Não foi possível trocar o plano de energia
+✖ Couldn't change the power plan
+✖ No se pudo cambiar el plan de energía
+
+Configurações
+Settings
+Configuración
+
+Instâncias
+Instances
+Instancias
+
+Contas
+Accounts
+Cuentas
+
+Servidores
+Servers
+Servidores
+
+Ajuda
+Help
+Ayuda
+
+Início
+Home
+Inicio
+
+Jogar
+Play
+Jugar
+
+Mods
+Mods
+Mods
+
+Mundos
+Worlds
+Mundos
+
+Geral
+General
+General
+
+Jogadores
+Players
+Jugadores
+
+Arquivos
+Files
+Archivos
+
+Rede
+Network
+Red
+
+Console
+Console
+Consola
+
+Salvar
+Save
+Guardar
+
+Cancelar
+Cancel
+Cancelar
+
+Fechar
+Close
+Cerrar
+
+Excluir
+Delete
+Eliminar
+
+Remover
+Remove
+Quitar
+
+Adicionar
+Add
+Añadir
+
+Instalar
+Install
+Instalar
+
+Atualizar
+Update
+Actualizar
+
+Abrir
+Open
+Abrir
+
+Copiar
+Copy
+Copiar
+
+Voltar
+Back
+Volver
+
+Criar
+Create
+Crear
+
+Importar
+Import
+Importar
+
+Editar
+Edit
+Editar
+
+Nome
+Name
+Nombre
+
+Versão
+Version
+Versión
+
+Tipo
+Type
+Tipo
+
+Ligado
+On
+Activado
+
+Desligado
+Off
+Desactivado
+
+Erro
+Error
+Error
+
+Aviso
+Warning
+Aviso
+
+
+Sim
+Yes
+Sí
+
+Não
+No
+No
+
+Loja
+Store
+Tienda
+
+Origem
+Source
+Origen
+
+Pasta
+Folder
+Carpeta
+
+Buscar
+Search
+Buscar
+
+Procurar
+Search
+Buscar
+
+Templates
+Templates
+Plantillas
+
+Problemas
+Problems
+Problemas
+
+Idioma
+Language
+Idioma
+
+Ir para a linha
+Go to line
+Ir a la línea
+
+Mods e Packs
+Mods & Packs
+Mods y Packs
+
+Minecraft: Java
+Minecraft: Java
+Minecraft: Java
+
+Instalado em
+Installed in
+Instalado en
+
+{0}h {1}min
+{0}h {1}min
+{0}h {1}min
+
+Automático
+Automatic
+Automático
+
+Copiado
+Copied
+Copiado
+
+Aguarde
+Please wait
+Espera
+
+Novidades
+News
+Novedades
+
+Conta
+Account
+Cuenta
+
+Motor
+Engine
+Motor
+
+Duplicar
+Duplicate
+Duplicar
+
+Programa
+Program
+Programa
+
+Todos
+All
+Todos
+
+RODANDO
+RUNNING
+EJECUTANDO
+
+Outras
+Others
+Otras
+
+Usar
+Use
+Usar
+
+VERSÃO
+RELEASE
+VERSIÓN
+
+Linha:
+Line:
+Línea:
+
+Renomear
+Rename
+Renombrar
+
+Descrição
+Description
+Descripción
+
+Trecho
+Snippet
+Fragmento
+
+Arquivo
+File
+Archivo
+
+Testar
+Test
+Probar
+
+Formatar
+Format
+Formatear
+
+Corrigir
+Fix
+Corregir
+
+Recarregar
+Reload
+Recargar
+
+Onde:
+Where:
+Dónde:
+
+Próximo
+Next
+Siguiente
+
+Todas
+All
+Todas
+
+Desempenho
+Performance
+Rendimiento
+
+Utilidade
+Utility
+Utilidad
+
+Jogabilidade
+Gameplay
+Jugabilidad
+
+Mundo
+World
+Mundo
+
+Aventura
+Adventure
+Aventura
+
+Decoração
+Decoration
+Decoración
+
+Tecnologia
+Technology
+Tecnología
+
+Magia
+Magic
+Magia
+
+Armazenamento
+Storage
+Almacenamiento
+
+Equipamento
+Equipment
+Equipamiento
+
+Comida
+Food
+Comida
+
+Transporte
+Transport
+Transporte
+
+Bibliotecas
+Libraries
+Bibliotecas
+
+Amaldiçoados
+Cursed
+Malditos
+
+Relevância
+Relevance
+Relevancia
+
+Seguidores
+Followers
+Seguidores
+
+Atualizados
+Updated
+Actualizados
+
+Novos
+New
+Nuevos
+
+Atualizações
+Updates
+Actualizaciones
+
+Perfis
+Profiles
+Perfiles
+
+Desinstalar
+Uninstall
+Desinstalar
+
+Detalhes
+Details
+Detalles
+
+Baixar
+Download
+Descargar
+
+Desligar
+Turn off
+Desactivar
+
+Dependências
+Dependencies
+Dependencias
+
+Ligados
+On
+Activos
+
+Desligados
+Off
+Inactivos
+
+Ligar
+Turn on
+Activar
+
+Perfil
+Profile
+Perfil
+
+Sobrevivência
+Survival
+Supervivencia
+
+Criativo
+Creative
+Creativo
+
+Espectador
+Spectator
+Espectador
+
+Valor
+Value
+Valor
+
+Jogador
+Player
+Jugador
+
+Inventário
+Inventory
+Inventario
+
+Porta
+Port
+Puerto
+
+Convidar
+Invite
+Invitar
+
+Endereço
+Address
+Dirección
+
+Código
+Code
+Código
+
+Porta:
+Port:
+Puerto:
+
+Entrar
+Join
+Entrar
+
+Antes
+Before
+Antes
+
+Pacífico
+Peaceful
+Pacífico
+
+Fácil
+Easy
+Fácil
+
+Difícil
+Hard
+Difícil
+
+Dificuldade
+Difficulty
+Dificultad
+
+Salvo
+Saved
+Guardado
+
+Excluído
+Deleted
+Eliminado
+
+Tamanho
+Size
+Tamaño
+
+Modificado
+Modified
+Modificado
+
+Enviar
+Send
+Enviar
+
+Instalado
+Installed
+Instalado
+
+Ver
+View
+Ver
+
+ARQUIVOS
+FILES
+ARCHIVOS
+
+PROBLEMAS
+PROBLEMS
+PROBLEMAS
+
+jogador
+player
+jugador
+
+ligado
+on
+activado
+
+desligado
+off
+desactivado
+
+ligada
+on
+activada
+
+desligada
+off
+desactivada
+
+(nenhum)
+(none)
+(ninguno)
+
+(nenhuma)
+(none)
+(ninguna)
+
+Pronto
+Ready
+Listo
+
+Datapack
+Datapack
+Datapack
+
+Template
+Template
+Plantilla

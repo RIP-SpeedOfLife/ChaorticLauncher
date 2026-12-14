@@ -15,6 +15,10 @@ NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
     ("2.1.0", "Dezembro 2026", [
+        "Idiomas: português, English e español (Configurações → Idioma; o automático segue o "
+        "idioma do sistema).",
+        "Versão para Mac (chip Apple e Intel) e instalador Linux para qualquer distro, até "
+        "SteamOS, Silverblue e Alpine. Os instaladores ficam na pasta installers/.",
         "Datapacking Editor: crie e edite datapacks de qualquer mundo (ou num workspace de "
         "testes) com cores, autocompletar, verificador de erros que usa os comandos reais da "
         "versão, assistente, templates, importar arquivos oficiais do Minecraft e recarregar "

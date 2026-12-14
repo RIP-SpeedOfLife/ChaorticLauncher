@@ -1,0 +1,634 @@
+# Servidores, contas, editor de datapacks (núcleo) (pt / en / es)
+
+📋 Copiar
+📋 Copy
+📋 Copiar
+
+\nObs.: algumas correções do Paper não têm opção para desligar. Para 100% vanilla use um servidor Fabric.
+\nNote: some Paper fixes can't be turned off. For 100% vanilla use a Fabric server.
+\nNota: algunas correcciones de Paper no se pueden desactivar. Para 100% vanilla usa un servidor Fabric.
+
+⚫ desligado
+⚫ off
+⚫ apagado
+
+Ex.: Servidor dos amigos
+E.g.: Friends' server
+Ej.: Servidor de los amigos
+
+Não consegui listar as versões
+Couldn't list the versions
+No pude listar las versiones
+
+Meu servidor
+My server
+Mi servidor
+
+Não foi possível criar o servidor
+Couldn't create the server
+No se pudo crear el servidor
+
+Convite copiado
+Invite copied
+Invitación copiada
+
+Copiei o código de convite.\n\nAmigos com o Chaortic: Servidores → Entrar com código.\nOutros launchers: Multijogador → Conexão direta → {0}
+I copied the invite code.\n\nFriends with Chaortic: Servers → Join with code.\nOther launchers: Multiplayer → Direct Connection → {0}
+Copié el código de invitación.\n\nAmigos con Chaortic: Servidores → Entrar con código.\nOtros launchers: Multijugador → Conexión directa → {0}
+
+Mensagem (MOTD)
+Message (MOTD)
+Mensaje (MOTD)
+
+Máximo de jogadores
+Max players
+Máximo de jugadores
+
+Modo de jogo
+Game mode
+Modo de juego
+
+Só contas originais (online-mode)
+Original accounts only (online-mode)
+Solo cuentas originales (online-mode)
+
+Desligue só se algum amigo não tiver Minecraft original. Desligado, qualquer um entra com qualquer nick: use a lista branca.
+Turn it off only if a friend doesn't own original Minecraft. When off, anyone joins with any nickname: use the whitelist.
+Desactívalo solo si algún amigo no tiene Minecraft original. Desactivado, cualquiera entra con cualquier nick: usa la lista blanca.
+
+Lista branca (só convidados)
+Whitelist (invited only)
+Lista blanca (solo invitados)
+
+Permitir voo (evita kick em mods)
+Allow flight (avoids kicks with mods)
+Permitir vuelo (evita expulsiones con mods)
+
+Distância de visão (chunks)
+View distance (chunks)
+Distancia de visión (chunks)
+
+8–10 é o equilíbrio. Mais que 12 pesa muito no servidor.
+8–10 is the sweet spot. More than 12 is heavy on the server.
+8–10 es el equilibrio. Más de 12 pesa mucho en el servidor.
+
+Distância de simulação
+Simulation distance
+Distancia de simulación
+
+Semente do mundo
+World seed
+Semilla del mundo
+
+Só vale antes do mundo ser criado.
+Only applies before the world is created.
+Solo vale antes de que se cree el mundo.
+
+Proteção do spawn (blocos)
+Spawn protection (blocks)
+Protección del spawn (bloques)
+
+Memória (RAM)
+Memory (RAM)
+Memoria (RAM)
+
+Vanilla com plugins: TNT/tapete/trilho duper, quebrar bedrock e portal com pistão, fio duper, farms e mobs longe dos jogadores, hoppers, TNT sem limite, cristal do End, redstone VANILLA e geração de mundo vanilla.
+Vanilla with plugins: TNT/carpet/rail dupers, breaking bedrock and portals with pistons, string dupers, farms and mobs far from players, hoppers, unlimited TNT, End crystals, VANILLA redstone and vanilla world generation.
+Vanilla con plugins: dupers de TNT/alfombra/raíl, romper bedrock y portales con pistones, duper de hilo, granjas y mobs lejos de los jugadores, tolvas, TNT sin límite, cristal del End, redstone VANILLA y generación de mundo vanilla.
+
+Paper padrão: mais leve, mas sem dupes de TNT/tapete/trilho, sem quebrar bedrock e com mobs longe dos jogadores 'congelados'.
+Default Paper: lighter, but no TNT/carpet/rail dupes, no bedrock breaking and mobs far from players are 'frozen'.
+Paper por defecto: más ligero, pero sin dupes de TNT/alfombra/raíl, sin romper bedrock y con los mobs lejos de los jugadores 'congelados'.
+
+Paper padrão
+Default Paper
+Paper por defecto
+
+Pronto. Cópia das antigas em:\n{0}
+Done. Copy of the old ones in:\n{0}
+Listo. Copia de las antiguas en:\n{0}
+
+Movido para:\n{0}
+Moved to:\n{0}
+Movido a:\n{0}
+
+Pare o servidor para salvar: com ele ligado o arquivo seria sobrescrito.
+Stop the server to save: while it's running the file would be overwritten.
+Detén el servidor para guardar: con él encendido el archivo se sobrescribiría.
+
+Busca falhou
+Search failed
+La búsqueda falló
+
+Arquivo salvo (cópia anterior em .bak).
+File saved (previous copy in .bak).
+Archivo guardado (copia anterior en .bak).
+
+🟢 ligado
+🟢 on
+🟢 encendido
+
+Mostrar snapshots/testes
+Show snapshots/tests
+Mostrar snapshots/pruebas
+
+Otimizar (distâncias equilibradas e, no Fabric, Lithium/Krypton/FerriteCore)
+Optimize (balanced distances and, on Fabric, Lithium/Krypton/FerriteCore)
+Optimizar (distancias equilibradas y, en Fabric, Lithium/Krypton/FerriteCore)
+
+Paper: mecânicas 100% vanilla (duper de TNT, quebrar bedrock, farms...) com plugins
+Paper: 100% vanilla mechanics (TNT duper, bedrock breaking, farms...) with plugins
+Paper: mecánicas 100% vanilla (duper de TNT, romper bedrock, granjas...) con plugins
+
+Li e aceito o EULA do Minecraft (obrigatório para ligar o servidor)
+I have read and accept the Minecraft EULA (required to start the server)
+He leído y acepto el EULA de Minecraft (obligatorio para encender el servidor)
+
+Abrir o EULA (aka.ms/MinecraftEULA)
+Open the EULA (aka.ms/MinecraftEULA)
+Abrir el EULA (aka.ms/MinecraftEULA)
+
+Memória do servidor: {0} GB  (2 GB até ~5 amigos; 4 GB com mods)
+Server memory: {0} GB  (2 GB for up to ~5 friends; 4 GB with mods)
+Memoria del servidor: {0} GB  (2 GB hasta ~5 amigos; 4 GB con mods)
+
+Escolha uma versão.
+Pick a version.
+Elige una versión.
+
+Comando (ex.: op SeuNick, time set day)
+Command (e.g. op YourNick, time set day)
+Comando (ej.: op TuNick, time set day)
+
+💾 Salvar mundo
+💾 Save world
+💾 Guardar mundo
+
+👥 Quem está on
+👥 Who's online
+👥 Quién está conectado
+
+☀ Dia
+☀ Day
+☀ Día
+
+🌤 Sem chuva
+🌤 No rain
+🌤 Sin lluvia
+
+⏱ TPS/Desempenho
+⏱ TPS/Performance
+⏱ TPS/Rendimiento
+
+O servidor está desligado. Clique em ▶ Ligar.\n
+The server is off. Click ▶ Start.\n
+El servidor está apagado. Haz clic en ▶ Encender.\n
+
+Ligue o servidor primeiro.
+Start the server first.
+Enciende el servidor primero.
+
+Aceito o EULA do Minecraft (aka.ms/MinecraftEULA)
+I accept the Minecraft EULA (aka.ms/MinecraftEULA)
+Acepto el EULA de Minecraft (aka.ms/MinecraftEULA)
+
+Vanilla com plugins
+Vanilla with plugins
+Vanilla con plugins
+
+\n⏳ Vale a partir da 2ª vez que ligar (o Paper cria os arquivos na 1ª).
+\n⏳ Applies from the 2nd start on (Paper creates the files on the 1st).
+\n⏳ Vale a partir de la 2ª vez que se encienda (Paper crea los archivos en la 1ª).
+
+Pare o servidor antes de redefinir.
+Stop the server before resetting.
+Detén el servidor antes de restablecer.
+
+Redefinir configs do Paper
+Reset Paper configs
+Restablecer configs de Paper
+
+As configurações do Paper (paper-global.yml e paper-world-defaults.yml) voltam ao padrão na próxima vez que ligar.\nUma cópia fica em config/backup-<data>. O mundo não é tocado. Continuar?
+Paper's settings (paper-global.yml and paper-world-defaults.yml) go back to default the next time it starts.\nA copy stays in config/backup-<date>. The world isn't touched. Continue?
+La configuración de Paper (paper-global.yml y paper-world-defaults.yml) vuelve a los valores por defecto la próxima vez que se encienda.\nUna copia queda en config/backup-<fecha>. El mundo no se toca. ¿Continuar?
+
+Configurações salvas.
+Settings saved.
+Configuración guardada.
+
+Pare o servidor antes de excluir.
+Stop the server before deleting.
+Detén el servidor antes de eliminar.
+
+Excluir servidor
+Delete server
+Eliminar servidor
+
+Excluir '{0}' COM O MUNDO dele?\n\nA pasta vai para dados/lixeira (dá para recuperar de lá).
+Delete '{0}' WITH ITS WORLD?\n\nThe folder goes to dados/lixeira (recoverable from there).
+¿Eliminar '{0}' CON SU MUNDO?\n\nLa carpeta va a dados/lixeira (se puede recuperar de ahí).
+
+Tem certeza?
+Are you sure?
+¿Seguro?
+
+O mundo do servidor sai da lista. Continuar?
+The server's world leaves the list. Continue?
+El mundo del servidor sale de la lista. ¿Continuar?
+
+Remover {0}?\n(vai para dados/lixeira)
+Remove {0}?\n(goes to dados/lixeira)
+¿Quitar {0}?\n(va a dados/lixeira)
+
+O mundo ainda não foi criado. Ligue o servidor uma vez.
+The world hasn't been created yet. Start the server once.
+El mundo aún no se creó. Enciende el servidor una vez.
+
+Pare o servidor para salvar.
+Stop the server to save.
+Detén el servidor para guardar.
+
+ • {0} online
+ • {0} online
+ • {0} en línea
+
+ • iniciando…
+ • starting…
+ • iniciando…
+
+Sem aceitar o EULA o servidor é criado mas não liga.\nCriar mesmo assim? (dá para aceitar depois)
+Without accepting the EULA the server is created but won't start.\nCreate it anyway? (you can accept later)
+Sin aceptar el EULA el servidor se crea pero no enciende.\n¿Crearlo de todos modos? (se puede aceptar después)
+
+{0} endereço: aba Rede
+{0} address: Network tab
+{0} dirección: pestaña Red
+
+■ Parar
+■ Stop
+■ Detener
+
+⚫ desligado   •   {0} {1}
+⚫ off   •   {0} {1}
+⚫ apagado   •   {0} {1}
+
+▶ Ligar
+▶ Start
+▶ Encender
+
+Marque "aceito o EULA do Minecraft" em Configurações e salve, depois ligue o servidor.
+Check "I accept the Minecraft EULA" in Settings and save, then start the server.
+Marca "acepto el EULA de Minecraft" en Configuración y guarda, después enciende el servidor.
+
+\n✔ Ativo.
+\n✔ Active.
+\n✔ Activo.
+
+\n⏳ Aplica na próxima vez que ligar.
+\n⏳ Applies the next time it starts.
+\n⏳ Se aplica la próxima vez que se encienda.
+
+Para voltar tudo ao padrão do Paper use 'Redefinir configs do Paper' (com o servidor parado).
+To put everything back to Paper's defaults use 'Reset Paper configs' (with the server stopped).
+Para volver todo a los valores de Paper usa 'Restablecer configs de Paper' (con el servidor detenido).
+
+'{0}' precisa ser um número.
+'{0}' must be a number.
+'{0}' tiene que ser un número.
+
+\nReinicie o servidor para aplicar.
+\nRestart the server to apply.
+\nReinicia el servidor para aplicar.
+
+ no Modrinth…
+ on Modrinth…
+ en Modrinth…
+
+🟢 online
+🟢 online
+🟢 en línea
+
+✅ lista branca
+✅ whitelist
+✅ lista blanca
+
+⛔ banido
+⛔ banned
+⛔ baneado
+
+＋ Criar servidor
+＋ Create server
+＋ Crear servidor
+
+🌍 Abrir meu mundo
+🌍 Open my world
+🌍 Abrir mi mundo
+
+Rode um servidor neste PC para jogar com os amigos. Paper é o mais rápido; Fabric aceita mods. Tudo fica dentro do launcher.
+Run a server on this PC to play with friends. Paper is the fastest; Fabric accepts mods. Everything stays inside the launcher.
+Ejecuta un servidor en este PC para jugar con amigos. Paper es el más rápido; Fabric acepta mods. Todo queda dentro del launcher.
+
+{0}   •   {1} {2}   •   {3} GB RAM
+{0}   •   {1} {2}   •   {3} GB RAM
+{0}   •   {1} {2}   •   {3} GB RAM
+
+Novo servidor
+New server
+Nuevo servidor
+
+   •   {0} jogador(es) online   •   {1} {2}
+   •   {0} player(s) online   •   {1} {2}
+   •   {0} jugador(es) en línea   •   {1} {2}
+
+Editar server.properties completo
+Edit the full server.properties
+Editar server.properties completo
+
+🗑 Excluir servidor
+🗑 Delete server
+🗑 Eliminar servidor
+
+📝 pq vc usaria isso? ok mas vamos disponibilizar o vanilla packet então
+📝 why would you use this? ok, but let's offer the vanilla pack then
+📝 ¿por qué usarías esto? ok, pero ofrezcamos el pack vanilla entonces
+
+O Paper muda algumas mecânicas para ficar mais leve e evitar dupes. Escolha como ele deve se comportar:
+Paper changes some mechanics to be lighter and prevent dupes. Choose how it should behave:
+Paper cambia algunas mecánicas para ser más ligero y evitar dupes. Elige cómo debe comportarse:
+
+↺ Redefinir configs do Paper
+↺ Reset Paper configs
+↺ Restablecer configs de Paper
+
+📁 Abrir no Explorer
+📁 Open in file manager
+📁 Abrir en el Explorador
+
+⟳ Atualizar
+⟳ Refresh
+⟳ Actualizar
+
+Clique duas vezes: texto abre no editor, .dat abre no editor NBT
+Double-click: text opens in the editor, .dat opens in the NBT editor
+Doble clic: el texto abre en el editor, .dat abre en el editor NBT
+
+Instalados ({0})
+Installed ({0})
+Instalados ({0})
+
+Jogadores que já entraram neste mundo
+Players who have joined this world
+Jugadores que ya entraron en este mundo
+
+Nenhum servidor ainda
+No servers yet
+Aún no hay servidores
+
+Crie um em 1 minuto: o launcher baixa, otimiza e configura.
+Create one in 1 minute: the launcher downloads, optimizes and sets it up.
+Crea uno en 1 minuto: el launcher descarga, optimiza y configura.
+
+Criar meu primeiro servidor
+Create my first server
+Crear mi primer servidor
+
+🟡 iniciando…
+🟡 starting…
+🟡 iniciando…
+
+Servidor vanilla não aceita mods nem plugins.\nCrie um servidor Paper (plugins) ou Fabric (mods).
+A vanilla server doesn't accept mods or plugins.\nCreate a Paper (plugins) or Fabric (mods) server.
+Un servidor vanilla no acepta mods ni plugins.\nCrea un servidor Paper (plugins) o Fabric (mods).
+
+mods de servidor
+server mods
+mods de servidor
+
+Nenhum ainda. Busque acima.
+None yet. Search above.
+Ninguno aún. Busca arriba.
+
+Resultados para “{0}”
+Results for “{0}”
+Resultados para “{0}”
+
+Pronto! Reinicie o servidor para carregar.
+Done! Restart the server to load it.
+¡Listo! Reinicia el servidor para cargarlo.
+
+Pronto!
+Done!
+¡Listo!
+
+Ninguém entrou ainda (ou o mundo não foi criado).
+Nobody has joined yet (or the world hasn't been created).
+Nadie entró todavía (o el mundo no se creó).
+
+O servidor está ligado: mudanças só valem depois de reiniciar.
+The server is on: changes only apply after a restart.
+El servidor está encendido: los cambios solo valen tras reiniciar.
+
+O código expirou. Tente de novo.
+The code expired. Try again.
+El código caducó. Inténtalo de nuevo.
+
+O nome precisa ter de 3 a 16 caracteres (letras, números ou _).
+The name must be 3 to 16 characters (letters, numbers or _).
+El nombre debe tener de 3 a 16 caracteres (letras, números o _).
+
+Sessão Microsoft expirou. Entre na conta novamente.
+Microsoft session expired. Sign in again.
+La sesión de Microsoft caducó. Inicia sesión de nuevo.
+
+Login cancelado.
+Sign-in canceled.
+Inicio de sesión cancelado.
+
+A conta não tem perfil Xbox (ou é de menor sem permissão). Entre uma vez em minecraft.net e tente de novo.
+The account has no Xbox profile (or is a minor without permission). Sign in once at minecraft.net and try again.
+La cuenta no tiene perfil Xbox (o es de un menor sin permiso). Entra una vez en minecraft.net e inténtalo de nuevo.
+
+Essa conta Microsoft não tem o Minecraft Java comprado.
+This Microsoft account doesn't own Minecraft Java.
+Esta cuenta Microsoft no tiene Minecraft Java comprado.
+
+Falha no login Microsoft: {0}
+Microsoft sign-in failed: {0}
+Falló el inicio de sesión de Microsoft: {0}
+
+⚙ Básico: load + tick
+⚙ Basic: load + tick
+⚙ Básico: load + tick
+
+Uma função que roda ao carregar o mundo e outra a cada tick (20x por segundo).
+A function that runs when the world loads and another every tick (20x per second).
+Una función que se ejecuta al cargar el mundo y otra en cada tick (20 veces por segundo).
+
+👋 Mensagem ao entrar
+👋 Welcome message
+👋 Mensaje al entrar
+
+Mostra uma mensagem colorida para cada jogador que entra (uma vez por jogador).
+Shows a colored message to each player who joins (once per player).
+Muestra un mensaje de color a cada jugador que entra (una vez por jugador).
+
+🛠 Receita de crafting nova
+🛠 New crafting recipe
+🛠 Nueva receta de crafteo
+
+Uma receita com formato (3x3) que você pode trocar os itens.
+A shaped (3x3) recipe whose items you can change.
+Una receta con forma (3x3) en la que puedes cambiar los ítems.
+
+🔥 Receita de fornalha
+🔥 Furnace recipe
+🔥 Receta de horno
+
+Cozinhar um item em outro (fornalha), com experiência.
+Cook one item into another (furnace), with experience.
+Cocinar un ítem en otro (horno), con experiencia.
+
+🏆 Conquista com recompensa
+🏆 Advancement with reward
+🏆 Logro con recompensa
+
+Uma conquista nova que dá itens e XP quando o jogador consegue.
+A new advancement that gives items and XP when the player gets it.
+Un logro nuevo que da ítems y XP cuando el jugador lo consigue.
+
+🔢 Contador (scoreboard)
+🔢 Counter (scoreboard)
+🔢 Contador (scoreboard)
+
+Conta quantas vezes cada jogador morreu e mostra na lista de jogadores.
+Counts how many times each player died and shows it in the player list.
+Cuenta cuántas veces murió cada jugador y lo muestra en la lista de jugadores.
+
+⏱ Timer repetido (schedule)
+⏱ Repeating timer (schedule)
+⏱ Temporizador repetido (schedule)
+
+Uma função que se repete a cada X segundos, sem pesar o servidor.
+A function that repeats every X seconds, without weighing on the server.
+Una función que se repite cada X segundos, sin cargar el servidor.
+
+💎 Bloco dropa algo a mais
+💎 Block drops something extra
+💎 Bloque suelta algo más
+
+Copia a loot table oficial de um bloco para você mudar o drop (ex.: pedra dropar diamante às vezes).
+Copies a block's official loot table so you can change the drop (e.g. stone sometimes drops diamonds).
+Copia la loot table oficial de un bloque para que cambies el drop (ej.: piedra que a veces suelta diamante).
+
+📜 Mudar uma receita oficial
+📜 Change an official recipe
+📜 Cambiar una receta oficial
+
+Copia uma receita do Minecraft para o seu pack com o mesmo nome — o jogo usa a sua.
+Copies a Minecraft recipe into your pack with the same name — the game uses yours.
+Copia una receta de Minecraft a tu pack con el mismo nombre — el juego usa la tuya.
+
+🌋 Mudar a geração do mundo
+🌋 Change world generation
+🌋 Cambiar la generación del mundo
+
+Copia as configurações de geração do Overworld (altura do mar, cavernas, minérios…).
+Copies the Overworld generation settings (sea level, caves, ores…).
+Copia la configuración de generación del Overworld (nivel del mar, cuevas, minerales…).
+
+🏷 Tag de blocos
+🏷 Block tag
+🏷 Tag de bloques
+
+Uma lista de blocos com nome (ex.: #meupack:quebraveis) para usar em comandos.
+A named list of blocks (e.g. #mypack:breakable) to use in commands.
+Una lista de bloques con nombre (ej.: #mipack:rompibles) para usar en comandos.
+
+O Windows não deixou trazer o jogo para frente. Digite /reload no chat.
+Windows didn't let me bring the game to the front. Type /reload in the chat.
+Windows no dejó traer el juego al frente. Escribe /reload en el chat.
+
+Baixando dados oficiais do {0} (só na primeira vez)…
+Downloading official data for {0} (only the first time)…
+Descargando los datos oficiales de {0} (solo la primera vez)…
+
+Gerando a lista de comandos, itens e blocos…
+Generating the list of commands, items and blocks…
+Generando la lista de comandos, ítems y bloques…
+
+Dados da versão prontos!
+Version data ready!
+¡Datos de la versión listos!
+
+🧪 Workspace de testes
+🧪 Test workspace
+🧪 Workspace de pruebas
+
+Nome de pack inválido.
+Invalid pack name.
+Nombre de pack no válido.
+
+O namespace só pode ter a-z, 0-9, _ . - (e não pode ser 'minecraft').
+The namespace can only have a-z, 0-9, _ . - (and can't be 'minecraft').
+El namespace solo puede tener a-z, 0-9, _ . - (y no puede ser 'minecraft').
+
+Já existe um pack com esse nome.
+A pack with that name already exists.
+Ya existe un pack con ese nombre.
+
+O servidor está desligado — os datapacks carregam quando ele ligar.
+The server is off — the datapacks load when it starts.
+El servidor está apagado — los datapacks cargan cuando se encienda.
+
+O workspace não é um mundo. Vincule o pack a um mundo para testar.
+The workspace isn't a world. Link the pack to a world to test it.
+El workspace no es un mundo. Vincula el pack a un mundo para probarlo.
+
+O mundo não está aberto — as mudanças entram quando você abrir.
+The world isn't open — the changes apply when you open it.
+El mundo no está abierto — los cambios entran cuando lo abras.
+
+Não achei a janela do jogo. Digite /reload no chat.
+I couldn't find the game window. Type /reload in the chat.
+No encontré la ventana del juego. Escribe /reload en el chat.
+
+Abra o chat no jogo e digite /reload (instale o xdotool para o launcher fazer isso sozinho).
+Open the chat in game and type /reload (install xdotool so the launcher can do it by itself).
+Abre el chat en el juego y escribe /reload (instala xdotool para que el launcher lo haga solo).
+
+Mandei /reload no chat do jogo.
+I sent /reload in the game chat.
+Mandé /reload en el chat del juego.
+
+A Mojang não tem servidor oficial para {0}.
+Mojang has no official server for {0}.
+Mojang no tiene servidor oficial para {0}.
+
+Os dados oficiais desta versão ainda não foram baixados.
+This version's official data hasn't been downloaded yet.
+Los datos oficiales de esta versión aún no se descargaron.
+
+Mandei /reload para o console do servidor.
+I sent /reload to the server console.
+Mandé /reload a la consola del servidor.
+
+O macOS precisa deixar o launcher controlar o teclado: Ajustes do Sistema → Privacidade e Segurança → Acessibilidade → ligue o Chaortic Launcher (ou o Terminal). Enquanto isso, digite /reload no chat.
+macOS needs to let the launcher control the keyboard: System Settings → Privacy & Security → Accessibility → turn on Chaortic Launcher (or Terminal). Meanwhile, type /reload in the chat.
+macOS tiene que permitir que el launcher controle el teclado: Ajustes del Sistema → Privacidad y seguridad → Accesibilidad → activa Chaortic Launcher (o la Terminal). Mientras tanto, escribe /reload en el chat.
+
+O gerador de dados do Minecraft falhou:\n
+Minecraft's data generator failed:\n
+El generador de datos de Minecraft falló:\n
+
+Mandei /reload no jogo.
+I sent /reload in the game.
+Mandé /reload en el juego.
+
+🖧 {0}   ·   servidor {1} ({2})
+🖧 {0}   ·   server {1} ({2})
+🖧 {0}   ·   servidor {1} ({2})
+
+Template desconhecido.
+Unknown template.
+Plantilla desconocida.
+

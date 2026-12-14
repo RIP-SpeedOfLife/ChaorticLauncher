@@ -8,14 +8,19 @@ import traceback
 
 import customtkinter as ctk
 
-from core import instalacao, util
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, ROOT)                 # rodando pelo código: acha o pacote core
+
+from core import i18n, instalacao, util  # noqa: E402
+i18n.install()
 
 RED, RED_H, GOLD, GOLD_H = "#c8141e", "#a00f17", "#f5be14", "#d9a40c"
 BG, CARD, CREAM, MUTED = "#0d0809", "#241618", "#fff4c8", "#b9a79c"
 
 
 def res(*p):
-    return os.path.join(getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__))), *p)
+    return os.path.join(getattr(sys, "_MEIPASS", ROOT), *p)
 
 
 class Installer(ctk.CTk):

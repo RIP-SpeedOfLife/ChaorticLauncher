@@ -41,6 +41,8 @@ def _data_dir() -> str:
     if platform.system().lower().startswith("win"):
         root = os.environ.get("APPDATA") or os.path.expanduser("~")
         return os.path.join(root, "Chaortic Launcher", "dados")
+    if platform.system().lower() == "darwin":
+        return os.path.expanduser("~/Library/Application Support/Chaortic Launcher/dados")
     root = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
     return os.path.join(root, "chaortic-launcher")
 
@@ -107,6 +109,10 @@ def total_ram_mb() -> int:
             st.dwLength = ctypes.sizeof(MEM)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(st))
             return int(st.ullTotalPhys / 1024 / 1024)
+        if os_name() == "osx":
+            import subprocess
+            out = subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True)
+            return int(int(out.stdout.strip()) / 1024 / 1024)
         return int(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024 / 1024)
     except Exception:
         return 8192

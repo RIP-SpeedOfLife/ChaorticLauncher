@@ -1,0 +1,1282 @@
+# Editor de datapacks, jogos extras, login, mods, NBT, rede e novidades (pt / en / es)
+
+Baixar de novo os dados da versão
+Download the version data again
+Descargar de nuevo los datos de la versión
+
+Excluir este pack (lixeira)
+Delete this pack (trash)
+Eliminar este pack (papelera)
+
+Já existe um pack com esse nome no workspace.
+A pack with that name already exists in the workspace.
+Ya existe un pack con ese nombre en el workspace.
+
+Copiado para o workspace de testes
+Copied to the test workspace
+Copiado al workspace de pruebas
+
+Já criar load + tick (recomendado)
+Also create load + tick (recommended)
+Crear ya load + tick (recomendado)
+
+Namespace inválido.
+Invalid namespace.
+Namespace no válido.
+
+🔎 procurar (ex.: diamond)
+🔎 search (e.g. diamond)
+🔎 buscar (ej.: diamond)
+
+(estrutura .nbt — arquivo binário)
+(.nbt structure — binary file)
+(estructura .nbt — archivo binario)
+
+Nome do novo (vai para {0}:):
+Name of the new one (goes to {0}:):
+Nombre del nuevo (va a {0}:):
+
+Arrume o JSON primeiro (linha {0}).
+Fix the JSON first (line {0}).
+Arregla el JSON primero (línea {0}).
+
+pack.mcmeta: nome, descrição e formato do pack.
+pack.mcmeta: the pack's name, description and format.
+pack.mcmeta: nombre, descripción y formato del pack.
+
+Mundo da .minecraft
+.minecraft world
+Mundo de .minecraft
+
+Esse mundo fica na pasta .minecraft do launcher oficial. Editar os datapacks dele muda o mundo lá também.\n\nContinuar?
+This world is in the official launcher's .minecraft folder. Editing its datapacks changes the world there too.\n\nContinue?
+Este mundo está en la carpeta .minecraft del launcher oficial. Editar sus datapacks cambia el mundo allí también.\n\n¿Continuar?
+
+Minecraft {0} · formato {1} · verificador e autocompletar ligados ✔
+Minecraft {0} · format {1} · checker and autocomplete on ✔
+Minecraft {0} · formato {1} · verificador y autocompletar activos ✔
+
+Minecraft {0} · sem os dados da versão (verificação só de JSON/pastas)
+Minecraft {0} · without version data (only JSON/folder checks)
+Minecraft {0} · sin los datos de la versión (solo se verifican JSON/carpetas)
+
+Novo pack
+New pack
+Nuevo pack
+
+Renomear…
+Rename…
+Renombrar…
+
+Excluir (vai para a lixeira)
+Delete (goes to the trash)
+Eliminar (va a la papelera)
+
+{0} arquivo(s) salvos
+{0} file(s) saved
+{0} archivo(s) guardados
+
+Nada para salvar
+Nothing to save
+Nada que guardar
+
+  PROBLEMAS   ⛔ {0}   ⚠ {1}
+  PROBLEMS   ⛔ {0}   ⚠ {1}
+  PROBLEMAS   ⛔ {0}   ⚠ {1}
+
+  PROBLEMAS   ✔ nenhum problema encontrado
+  PROBLEMS   ✔ no problems found
+  PROBLEMAS   ✔ no se encontraron problemas
+
+O workspace é só um rascunho. Use 🔗 Testar num mundo… para ligar este pack a um mundo; aí o recarregar funciona.
+The workspace is just a draft. Use 🔗 Test in a world… to link this pack to a world; then reload works.
+El workspace es solo un borrador. Usa 🔗 Probar en un mundo… para vincular este pack a un mundo; entonces recargar funciona.
+
+Tem {0} erro(s) no pack. Recarregar mesmo assim?
+The pack has {0} error(s). Reload anyway?
+El pack tiene {0} error(es). ¿Recargar de todos modos?
+
+O mundo já tem um pack '{0}'. Substituir pelo do workspace? (o antigo vai para a lixeira)
+The world already has a pack '{0}'. Replace it with the workspace one? (the old one goes to the trash)
+El mundo ya tiene un pack '{0}'. ¿Reemplazarlo por el del workspace? (el antiguo va a la papelera)
+
+Erro ao sincronizar {0}: {1}
+Error syncing {0}: {1}
+Error al sincronizar {0}: {1}
+
+{0} sincronizado com o mundo ✔
+{0} synced with the world ✔
+{0} sincronizado con el mundo ✔
+
+Trazer pack para o workspace
+Bring pack into the workspace
+Traer pack al workspace
+
+Pack copiado ✔
+Pack copied ✔
+Pack copiado ✔
+
+Esse arquivo já existe no pack.
+That file already exists in the pack.
+Ese archivo ya existe en el pack.
+
+Baixe os dados da versão para autocompletar.
+Download the version data to get autocomplete.
+Descarga los datos de la versión para autocompletar.
+
+＋ Novo pack
+＋ New pack
+＋ Nuevo pack
+
+🤖 Assistente
+🤖 Assistant
+🤖 Asistente
+
+Pergunte ou procure um trecho:
+Ask or search for a snippet:
+Pregunta o busca un fragmento:
+
+Esse mundo já tem um pack com esse nome. Substituir? (o antigo vai para a lixeira)
+That world already has a pack with that name. Replace it? (the old one goes to the trash)
+Ese mundo ya tiene un pack con ese nombre. ¿Reemplazar? (el antiguo va a la papelera)
+
+Prontos para o Minecraft {0} (o formato muda conforme a versão).
+Ready for Minecraft {0} (the format changes with the version).
+Listos para Minecraft {0} (el formato cambia según la versión).
+
+✏ Modificar o oficial
+✏ Modify the official one
+✏ Modificar el oficial
+
+mesmo nome (minecraft:…) → o jogo usa a sua versão
+same name (minecraft:…) → the game uses your version
+mismo nombre (minecraft:…) → el juego usa tu versión
+
+📄 Usar como base para um novo
+📄 Use as a base for a new one
+📄 Usar como base para uno nuevo
+
+Seu namespace:
+Your namespace:
+Tu namespace:
+
+Trechos prontos (clique p/ inserir):
+Ready-made snippets (click to insert):
+Fragmentos listos (clic para insertar):
+
+Trocar todos
+Replace all
+Reemplazar todos
+
+Não consegui sincronizar: {0}
+Couldn't sync: {0}
+No pude sincronizar: {0}
+
+Não existe '{0}' no Minecraft oficial.
+'{0}' doesn't exist in official Minecraft.
+No existe '{0}' en el Minecraft oficial.
+
+Trocar por {0}
+Replace with {0}
+Cambiar por {0}
+
+JSON inválido:
+Invalid JSON:
+JSON no válido:
+
+ Quis dizer: {0}?
+ Did you mean: {0}?
+ ¿Quisiste decir: {0}?
+
+Arquivo mudou
+File changed
+El archivo cambió
+
+'{0}' foi mudado por outro programa. Carregar a versão do disco? (você perde o que não salvou aqui)
+'{0}' was changed by another program. Load the version on disk? (you lose what you didn't save here)
+'{0}' fue modificado por otro programa. ¿Cargar la versión del disco? (pierdes lo que no guardaste aquí)
+
+A versão do celular/console/Windows, com crossplay.
+The phone/console/Windows version, with crossplay.
+La versión de móvil/consola/Windows, con crossplay.
+
+Um "jogo de clube de literatura" grátis… que não é bem o que parece.\n⚠ Terror psicológico: não é para crianças nem para quem se abala fácil.
+A free "literature club game"… that isn't quite what it seems.\n⚠ Psychological horror: not for children or the easily disturbed.
+Un "juego de club de literatura" gratis… que no es lo que parece.\n⚠ Terror psicológico: no es para niños ni para gente sensible.
+
+??? — Jogos secundários
+??? — Side games
+??? — Juegos secundarios
+
+▶ Jogar
+▶ Play
+▶ Jugar
+
+Site oficial
+Official site
+Sitio oficial
+
+Já baixei…
+I already downloaded it…
+Ya lo descargué…
+
+Escolha o DDLC.exe (da pasta que você extraiu do site)
+Choose DDLC.exe (from the folder you extracted from the site)
+Elige DDLC.exe (de la carpeta que extrajiste del sitio)
+
+não existe Minecraft Bedrock para Mac (só Windows, celular e consoles)
+there's no Minecraft Bedrock for Mac (only Windows, phones and consoles)
+no existe Minecraft Bedrock para Mac (solo Windows, móviles y consolas)
+
+não instalado — é grátis
+not installed — it's free
+no instalado — es gratis
+
+Baixar na Steam
+Get it on Steam
+Descargar en Steam
+
+Abrindo o Minecraft Bedrock…
+Opening Minecraft Bedrock…
+Abriendo Minecraft Bedrock…
+
+Escolha o DDLC.app
+Choose DDLC.app
+Elige DDLC.app
+
+🕹  VOCÊ ACHOU O FLIPERAMA
+🕹  YOU FOUND THE ARCADE
+🕹  ENCONTRASTE LA ARCADE
+
+> jogos secundários do Chaortic_
+> Chaortic side games_
+> juegos secundarios de Chaortic_
+
+Como instalar
+How to install
+Cómo instalar
+
+Abrir na Store
+Open in the Store
+Abrir en la Store
+
+não instalado. No Linux usa o mcpelauncher (comunidade) e precisa ter o Minecraft na Google Play.
+not installed. On Linux it uses mcpelauncher (community) and you need Minecraft on Google Play.
+no instalado. En Linux usa mcpelauncher (comunidad) y necesitas Minecraft en Google Play.
+
+não instalado
+not installed
+no instalado
+
+✔ instalado (
+✔ installed (
+✔ instalado (
+
+✔ instalado ({0}
+✔ installed ({0}
+✔ instalado ({0}
+
+Pedindo o código de login...
+Asking for the sign-in code...
+Pidiendo el código de inicio de sesión...
+
+Esperando você entrar no site da Microsoft...
+Waiting for you to sign in on Microsoft's website...
+Esperando a que inicies sesión en la web de Microsoft...
+
+Falta um componente
+A component is missing
+Falta un componente
+
+Para entrar com a conta Microsoft o launcher usa o login do Horizon (um launcher gratuito que tem login Microsoft próprio).\n\nAbrir a página para instalar o Horizon?\nDepois de instalar, clique de novo em Entrar com Microsoft.
+To sign in with a Microsoft account the launcher uses Horizon's login (a free launcher with its own Microsoft login).\n\nOpen the page to install Horizon?\nAfter installing, click Sign in with Microsoft again.
+Para entrar con la cuenta Microsoft el launcher usa el inicio de sesión de Horizon (un launcher gratuito con su propio login de Microsoft).\n\n¿Abrir la página para instalar Horizon?\nDespués de instalarlo, haz clic de nuevo en Iniciar sesión con Microsoft.
+
+Conta Microsoft
+Microsoft account
+Cuenta Microsoft
+
+Pronto! Jogando como {0} (conta original) em todas as instâncias.
+Done! Playing as {0} (original account) in every instance.
+¡Listo! Jugando como {0} (cuenta original) en todas las instancias.
+
+A conta {0} já está conectada.\nUsar ela em todas as instâncias?\n\n(Não = entrar com outra conta)
+The account {0} is already connected.\nUse it in every instance?\n\n(No = sign in with another account)
+La cuenta {0} ya está conectada.\n¿Usarla en todas las instancias?\n\n(No = entrar con otra cuenta)
+
+Nenhuma conta foi conectada.
+No account was connected.
+No se conectó ninguna cuenta.
+
+Entrar com a conta Microsoft
+Sign in with a Microsoft account
+Iniciar sesión con la cuenta Microsoft
+
+1. No site que abriu, cole o código (Ctrl+V):
+1. On the site that opened, paste the code (Ctrl+V):
+1. En la web que se abrió, pega el código (Ctrl+V):
+
+2. Entre com a conta que tem o Minecraft (a mesma do launcher oficial).\n3. Pronto: volte aqui, a janela fecha sozinha.
+2. Sign in with the account that owns Minecraft (the same as the official launcher).\n3. Done: come back here, the window closes by itself.
+2. Inicia sesión con la cuenta que tiene Minecraft (la misma del launcher oficial).\n3. Listo: vuelve aquí, la ventana se cierra sola.
+
+Abrir o site de novo
+Open the site again
+Abrir la web de nuevo
+
+Copiar código
+Copy code
+Copiar código
+
+A senha é digitada só no site da Microsoft.
+Your password is typed only on Microsoft's website.
+La contraseña se escribe solo en la web de Microsoft.
+
+🖥 Cliente
+🖥 Client
+🖥 Cliente
+
+🗄 Servidor
+🗄 Server
+🗄 Servidor
+
+🖥 Cliente e Servidor
+🖥 Client and Server
+🖥 Cliente y Servidor
+
+Desinstalar {0} mod(s)?\nOs arquivos vão para dados/lixeira (dá para voltar).
+Uninstall {0} mod(s)?\nThe files go to dados/lixeira (can be restored).
+¿Desinstalar {0} mod(s)?\nLos archivos van a dados/lixeira (se pueden recuperar).
+
+Desinstalar {0}?\nO arquivo vai para dados/lixeira (dá para voltar).
+Uninstall {0}?\nThe file goes to dados/lixeira (can be restored).
+¿Desinstalar {0}?\nEl archivo va a dados/lixeira (se puede recuperar).
+
+Trocar versão
+Change version
+Cambiar versión
+
+Não foi possível atualizar
+Couldn't update
+No se pudo actualizar
+
+Não foi possível instalar
+Couldn't install
+No se pudo instalar
+
+Não foi possível baixar
+Couldn't download
+No se pudo descargar
+
+   ·   necessário para {0} mod(s)
+   ·   needed by {0} mod(s)
+   ·   necesario para {0} mod(s)
+
+ID: {0}\nVersão: {1}\nArquivo: {2}\nLoader: {3}\nLado: {4}\nPrecisa de: {5}\n\n{6}
+ID: {0}\nVersion: {1}\nFile: {2}\nLoader: {3}\nSide: {4}\nNeeds: {5}\n\n{6}
+ID: {0}\nVersión: {1}\nArchivo: {2}\nLoader: {3}\nLado: {4}\nNecesita: {5}\n\n{6}
+
+Quem precisa
+Who needs it
+Quién lo necesita
+
+Achar o mod quebrado
+Find the broken mod
+Encontrar el mod roto
+
+Em qual mundo?
+In which world?
+¿En qué mundo?
+
+Atualização interrompida
+Update interrupted
+Actualización interrumpida
+
+Escolha a versão e clique em 'Conferir os mods'. Eu vejo no Modrinth se cada mod ligado tem versão para ela (dá para subir ou descer de versão).\n\nAntes de trocar, os mods atuais vão para uma pasta mods_backup_<data>.
+Pick the version and click 'Check the mods'. I'll check on Modrinth whether each enabled mod has a build for it (you can go up or down in version).\n\nBefore switching, the current mods go to a mods_backup_<date> folder.
+Elige la versión y haz clic en 'Revisar los mods'. Miro en Modrinth si cada mod activo tiene versión para ella (puedes subir o bajar de versión).\n\nAntes de cambiar, los mods actuales van a una carpeta mods_backup_<fecha>.
+
+Não foi possível conferir
+Couldn't check
+No se pudo revisar
+
+Não foi possível trocar
+Couldn't switch
+No se pudo cambiar
+
+Reabrir quando eu fechar o jogo
+Reopen when I close the game
+Reabrir cuando cierre el juego
+
+{0} de {1} mods ligados
+{0} of {1} mods enabled
+{0} de {1} mods activos
+
+\n\n⚠ Estes precisam deles e serão desligados:\n
+\n\n⚠ These need them and will be turned off:\n
+\n\n⚠ Estos los necesitan y se desactivarán:\n
+
+\n\n⚠ Estes mods precisam dele e serão desligados:\n
+\n\n⚠ These mods need it and will be turned off:\n
+\n\n⚠ Estos mods lo necesitan y se desactivarán:\n
+
+🔎 Procurar nos mods…
+🔎 Search mods…
+🔎 Buscar en los mods…
+
+☑ Selecionar visíveis
+☑ Select visible
+☑ Seleccionar visibles
+
+Configurações do mod
+Mod settings
+Configuración del mod
+
+Quem precisa dele?
+Who needs it?
+¿Quién lo necesita?
+
+{0} é usado por:\n
+{0} is used by:\n
+{0} lo usan:\n
+
+Esse mod ainda não criou arquivo de configuração (abra o jogo uma vez) ou configura só dentro do jogo (Mod Menu).
+This mod hasn't created a config file yet (open the game once) or is configured only in game (Mod Menu).
+Este mod aún no creó archivo de configuración (abre el juego una vez) o se configura solo dentro del juego (Mod Menu).
+
+Precisa de pelo menos 2 mods ligados.
+You need at least 2 enabled mods.
+Necesitas al menos 2 mods activos.
+
+Feche o jogo primeiro.
+Close the game first.
+Cierra el juego primero.
+
+▶ Abrir o jogo
+▶ Open the game
+▶ Abrir el juego
+
+✔ Funcionou
+✔ It worked
+✔ Funcionó
+
+✖ Deu problema
+✖ It broke
+✖ Dio problemas
+
+Teste {0}: deixei ligada metade dos {1} mods suspeitos (e o que eles precisam).\n\n1. Abra o jogo e faça o que dava problema.\n2. Feche o jogo e diga se funcionou.
+Test {0}: I left half of the {1} suspect mods on (plus what they need).\n\n1. Open the game and do what was failing.\n2. Close the game and tell me if it worked.
+Prueba {0}: dejé activa la mitad de los {1} mods sospechosos (y lo que necesitan).\n\n1. Abre el juego y haz lo que fallaba.\n2. Cierra el juego y dime si funcionó.
+
+Feche o jogo antes de responder.
+Close the game before answering.
+Cierra el juego antes de responder.
+
+Achei! O problema vem de:\n\n   {0}\n\nVou voltar os outros mods como estavam e deixar esse desligado.
+Found it! The problem comes from:\n\n   {0}\n\nI'll put the other mods back as they were and leave this one off.
+¡Lo encontré! El problema viene de:\n\n   {0}\n\nVoy a dejar los otros mods como estaban y este desactivado.
+
+🔎 Procurar no Modrinth…
+🔎 Search Modrinth…
+🔎 Buscar en Modrinth…
+
+Esconder instalados
+Hide installed
+Ocultar instalados
+
+Mais resultados
+More results
+Más resultados
+
+Carregando…
+Loading…
+Cargando…
+
+Trocar a versão
+Change the version
+Cambiar la versión
+
+Para {0}:
+For {0}:
+Para {0}:
+
+  ✔ {0} mod(s) têm versão
+  ✔ {0} mod(s) have a version
+  ✔ {0} mod(s) tienen versión
+
+Agora a instância é {0}.\nBackup dos mods:\n{1}
+The instance is now {0}.\nMods backup:\n{1}
+Ahora la instancia es {0}.\nCopia de los mods:\n{1}
+
+⏳ O jogo está aberto: as mudanças nos mods valem quando ele abrir de novo.
+⏳ The game is open: mod changes apply the next time it opens.
+⏳ El juego está abierto: los cambios en los mods valen cuando se abra de nuevo.
+
+Não consegui mudar (o jogo está usando?):\n
+Couldn't change (is the game using it?):\n
+No pude cambiar (¿lo está usando el juego?):\n
+
+Perfil…
+Profile…
+Perfil…
+
+☐ Desmarcar visíveis
+☐ Unselect visible
+☐ Desmarcar visibles
+
+{0} selecionado(s)  ·  {1} ligado(s), {2} desligado(s)
+{0} selected  ·  {1} on, {2} off
+{0} seleccionado(s)  ·  {1} activo(s), {2} inactivo(s)
+
+Abrir no Modrinth
+Open on Modrinth
+Abrir en Modrinth
+
+ninguém (pode desligar sem quebrar outros)
+nobody (you can turn it off without breaking others)
+nadie (puedes desactivarlo sin romper otros)
+
+Nome do perfil (ex.: PvP, Técnico, Leve):
+Profile name (e.g. PvP, Technical, Light):
+Nombre del perfil (ej.: PvP, Técnico, Ligero):
+
+Salvar perfil
+Save profile
+Guardar perfil
+
+Data packs vão dentro de um mundo. Crie um mundo no jogo primeiro.
+Data packs go inside a world. Create a world in the game first.
+Los data packs van dentro de un mundo. Crea un mundo en el juego primero.
+
+Procurando atualizações no Modrinth…
+Looking for updates on Modrinth…
+Buscando actualizaciones en Modrinth…
+
+{0} mod(s) com atualização para {1}
+{0} mod(s) with an update for {1}
+{0} mod(s) con actualización para {1}
+
+Tudo atualizado ✔
+All up to date ✔
+Todo actualizado ✔
+
+Tudo certo: dá para trocar sem perder nenhum mod.
+All good: you can switch without losing any mod.
+Todo bien: puedes cambiar sin perder ningún mod.
+
+Dá para trocar mesmo assim: os que faltam ficam desligados.
+You can switch anyway: the missing ones stay off.
+Puedes cambiar de todos modos: los que faltan quedan desactivados.
+
+\n⚠ A troca automática é só para instâncias Fabric/Quilt do launcher. Para as da .minecraft, troque a versão pelo launcher oficial e use as atualizações daqui.
+\n⚠ Automatic switching is only for the launcher's Fabric/Quilt instances. For .minecraft ones, change the version in the official launcher and use the updates here.
+\n⚠ El cambio automático es solo para instancias Fabric/Quilt del launcher. Para las de .minecraft, cambia la versión en el launcher oficial y usa las actualizaciones de aquí.
+
+Trocar para {0}
+Switch to {0}
+Cambiar a {0}
+
+.\nOs mods de agora ficam guardados em mods_backup_<data>.\n\n⚠ Mundos abertos numa versão mais nova podem não abrir numa mais velha: faça backup dos mundos antes de dar downgrade.
+.\nThe current mods are kept in mods_backup_<date>.\n\n⚠ Worlds opened in a newer version may not open in an older one: back up your worlds before downgrading.
+.\nLos mods actuales se guardan en mods_backup_<fecha>.\n\n⚠ Los mundos abiertos en una versión más nueva pueden no abrir en una más vieja: haz copia de los mundos antes de bajar de versión.
+
+✔ Vai reabrir quando fechar
+✔ Will reopen when closed
+✔ Se reabrirá al cerrar
+
+{0} precisa de: {1}.\nLigar junto?
+{0} needs: {1}.\nTurn them on too?
+{0} necesita: {1}.\n¿Activarlos también?
+
+\n(não instalados). Baixar agora?
+\n(not installed). Download now?
+\n(no instalados). ¿Descargar ahora?
+
+Outros mods precisam dele
+Other mods need it
+Otros mods lo necesitan
+
+Estes mods precisam de {0}:\n{1}\n\nDesligar todos juntos? (Não = cancelar)
+These mods need {0}:\n{1}\n\nTurn them all off together? (No = cancel)
+Estos mods necesitan {0}:\n{1}\n\n¿Desactivarlos todos juntos? (No = cancelar)
+
+Outros mods precisam deles
+Other mods need them
+Otros mods los necesitan
+
+\n\nBaixar agora?
+\n\nDownload now?
+\n\n¿Descargar ahora?
+
+\nProcure na Loja pelo nome.
+\nSearch the Store by name.
+\nBusca en la Tienda por el nombre.
+
+🔍 Achar o mod quebrado
+🔍 Find the broken mod
+🔍 Encontrar el mod roto
+
+✔ Ligar
+✔ Turn on
+✔ Activar
+
+⏻ Desligar
+⏻ Turn off
+⏻ Desactivar
+
+🗑 Desinstalar
+🗑 Uninstall
+🗑 Desinstalar
+
+Limpar seleção
+Clear selection
+Limpiar selección
+
+Marque os mods para ligar/desligar vários de uma vez  ·  Shift+clique no nome marca vários seguidos
+Check mods to turn several on/off at once  ·  Shift+click a name to select a range
+Marca los mods para activar/desactivar varios a la vez  ·  Shift+clic en el nombre marca varios seguidos
+
+💾 Salvar perfil atual…
+💾 Save current profile…
+💾 Guardar perfil actual…
+
+🗑 Excluir um perfil…
+🗑 Delete a profile…
+🗑 Eliminar un perfil…
+
+Perfil '{0}' salvo
+Profile '{0}' saved
+Perfil '{0}' guardado
+
+Nome do perfil para excluir:
+Name of the profile to delete:
+Nombre del perfil a eliminar:
+
+Excluir perfil
+Delete profile
+Eliminar perfil
+
+Ligar só os mods do perfil '{0}'?
+Turn on only the mods in profile '{0}'?
+¿Activar solo los mods del perfil '{0}'?
+
+Cancelar e voltar os mods como estavam
+Cancel and put the mods back as they were
+Cancelar y dejar los mods como estaban
+
+{0} resultados para {1}
+{0} results for {1}
+{0} resultados para {1}
+
+Instalar o data pack no mundo:
+Install the data pack in the world:
+Instalar el data pack en el mundo:
+
+⬆ Atualizar todos
+⬆ Update all
+⬆ Actualizar todos
+
+⟳ Procurar de novo
+⟳ Check again
+⟳ Buscar de nuevo
+
+Conferir os mods
+Check the mods
+Revisar los mods
+
+  ✖ {0} sem versão para {1}:
+  ✖ {0} without a version for {1}:
+  ✖ {0} sin versión para {1}:
+
+  ? {0} não estão no Modrinth (confira você):
+  ? {0} aren't on Modrinth (check them yourself):
+  ? {0} no están en Modrinth (revísalos tú):
+
+Trocar {0} de {1} para {2}?\n\n{3} mods serão baixados para {4}
+Switch {0} from {1} to {2}?\n\n{3} mods will be downloaded for {4}
+¿Cambiar {0} de {1} a {2}?\n\nSe descargarán {3} mods para {4}
+
+{0} também precisa de:
+{0} also needs:
+{0} también necesita:
+
+Faltam estes mods (não instalados):\n
+These mods are missing (not installed):\n
+Faltan estos mods (no instalados):\n
+
+Não achei no Modrinth:
+Not found on Modrinth:
+No encontré en Modrinth:
+
+Crie uma instância (Minecraft: Java → Instâncias).
+Create an instance (Minecraft: Java → Instances).
+Crea una instancia (Minecraft: Java → Instancias).
+
+Nenhum mod aqui. Use a 🛒 Loja para instalar.
+No mods here. Use the 🛒 Store to install some.
+No hay mods aquí. Usa la 🛒 Tienda para instalar.
+
+⬆ Atualizar
+⬆ Update
+⬆ Actualizar
+
+⬇ Instalar
+⬇ Install
+⬇ Instalar
+
+✔ Nenhum problema de dependência encontrado.
+✔ No dependency problems found.
+✔ No se encontraron problemas de dependencias.
+
+, {0} ficam desligados
+, {0} stay off
+, {0} quedan desactivados
+
+Para funcionar, também vou ligar:\n
+To work, I'll also turn on:\n
+Para funcionar, también voy a activar:\n
+
+Estes mods ligados precisam dos que você escolheu e também vão ser desligados:\n
+These enabled mods need the ones you chose and will be turned off too:\n
+Estos mods activos necesitan los que elegiste y también se desactivarán:\n
+
+Mundo normal
+Overworld
+Mundo normal
+
+Editar valor
+Edit value
+Editar valor
+
+Valor alterado
+Value changed
+Valor cambiado
+
+Item adicionado
+Item added
+Ítem añadido
+
+Item excluído
+Item deleted
+Ítem eliminado
+
+Jogador — {0}
+Player — {0}
+Jugador — {0}
+
+✏ Editar valor
+✏ Edit value
+✏ Editar valor
+
+＋ Adicionar
+＋ Add
+＋ Añadir
+
+🗑 Excluir
+🗑 Delete
+🗑 Eliminar
+
+⟳ Recarregar
+⟳ Reload
+⟳ Recargar
+
+⊞ Expandir tudo
+⊞ Expand all
+⊞ Expandir todo
+
+Buscar chave ou valor…
+Search key or value…
+Buscar clave o valor…
+
+Clique duas vezes num valor para editar. Um backup (.bak) é criado a cada vez que você salva.
+Double-click a value to edit it. A backup (.bak) is created every time you save.
+Haz doble clic en un valor para editarlo. Se crea una copia (.bak) cada vez que guardas.
+
+Selecione uma pasta de valores ({ } ou [ ]) para adicionar algo dentro.
+Select a value folder ({ } or [ ]) to add something inside.
+Selecciona una carpeta de valores ({ } o [ ]) para añadir algo dentro.
+
+Excluir '{0}' e tudo dentro dele?
+Delete '{0}' and everything inside it?
+¿Eliminar '{0}' y todo lo que contiene?
+
+{0} resultado(s); mostrando o primeiro.
+{0} result(s); showing the first.
+{0} resultado(s); mostrando el primero.
+
+Recarregado do disco.
+Reloaded from disk.
+Recargado del disco.
+
+✔ Salvo. Backup: {0}
+✔ Saved. Backup: {0}
+✔ Guardado. Copia: {0}
+
+(posição automática)
+(automatic position)
+(posición automática)
+
+Não consegui ler o arquivo:\n{0}
+Couldn't read the file:\n{0}
+No pude leer el archivo:\n{0}
+
+ — não salvo ainda
+ — not saved yet
+ — aún sin guardar
+
+Valor inválido
+Invalid value
+Valor no válido
+
+Use um nome novo (que ainda não exista).
+Use a new name (one that doesn't exist yet).
+Usa un nombre nuevo (que aún no exista).
+
+Uma lista só aceita itens do mesmo tipo ({0}).
+A list only accepts items of the same type ({0}).
+Una lista solo acepta ítems del mismo tipo ({0}).
+
+Nada encontrado para '{0}'.
+Nothing found for '{0}'.
+No se encontró nada para '{0}'.
+
+Descartar as mudanças?
+Discard the changes?
+¿Descartar los cambios?
+
+Não foi possível salvar:\n{0}
+Couldn't save:\n{0}
+No se pudo guardar:\n{0}
+
+Sair sem salvar?
+Leave without saving?
+¿Salir sin guardar?
+
+Há mudanças não salvas. Fechar mesmo assim?
+There are unsaved changes. Close anyway?
+Hay cambios sin guardar. ¿Cerrar de todos modos?
+
+Não consegui ler os dados:\n{0}
+Couldn't read the data:\n{0}
+No pude leer los datos:\n{0}
+
+mão 2
+off hand
+mano 2
+
+🧬 Editar dados (NBT)
+🧬 Edit data (NBT)
+🧬 Editar datos (NBT)
+
+Baú do End
+Ender chest
+Cofre de Ender
+
+Item novo da lista
+New list item
+Nuevo ítem de la lista
+
+🟢 online agora
+🟢 online now
+🟢 en línea ahora
+
+⚫ offline
+⚫ offline
+⚫ desconectado
+
+🛡 Túnel (IP escondido)
+🛡 Tunnel (hidden IP)
+🛡 Túnel (IP oculta)
+
+Seu IP fica escondido e a porta NÃO abre para fora: o servidor só aceita o túnel do playit.gg rodando neste PC. Funciona em qualquer internet, sem mexer no roteador.
+Your IP stays hidden and the port does NOT open to the outside: the server only accepts the playit.gg tunnel running on this PC. Works on any internet, without touching the router.
+Tu IP queda oculta y el puerto NO se abre hacia fuera: el servidor solo acepta el túnel de playit.gg que corre en este PC. Funciona con cualquier internet, sin tocar el router.
+
+🏠 Só a minha casa (LAN)
+🏠 My home only (LAN)
+🏠 Solo mi casa (LAN)
+
+Só quem está no mesmo Wi-Fi/cabo entra. Nada é aberto na internet.
+Only people on the same Wi-Fi/cable can join. Nothing is opened to the internet.
+Solo entra quien está en el mismo Wi-Fi/cable. No se abre nada en internet.
+
+🌍 Aberto na internet
+🌍 Open to the internet
+🌍 Abierto en internet
+
+Pede para o roteador abrir a porta (UPnP) enquanto o servidor estiver ligado e fecha quando desligar. Quem entrar consegue ver o seu IP.
+Asks the router to open the port (UPnP) while the server is on and closes it when it stops. People who join can see your IP.
+Pide al router que abra el puerto (UPnP) mientras el servidor esté encendido y lo cierra al apagarlo. Quien entre puede ver tu IP.
+
+Primeira vez:\n1. Clique em 'Ligar o túnel'. Abre o site do playit.gg: entre (ou crie a conta grátis) e aprove este PC.\n2. No site, crie um túnel 'Minecraft Java' com endereço local 127.0.0.1 e porta {0}.\n3. Cole aqui o endereço que o site mostrar e salve. Pronto: das próximas vezes é só ligar o servidor.
+First time:\n1. Click 'Start the tunnel'. The playit.gg site opens: sign in (or create a free account) and approve this PC.\n2. On the site, create a 'Minecraft Java' tunnel with local address 127.0.0.1 and port {0}.\n3. Paste here the address the site shows and save. Done: next time just start the server.
+Primera vez:\n1. Haz clic en 'Encender el túnel'. Se abre la web de playit.gg: entra (o crea la cuenta gratis) y aprueba este PC.\n2. En la web, crea un túnel 'Minecraft Java' con dirección local 127.0.0.1 y puerto {0}.\n3. Pega aquí la dirección que muestre la web y guarda. Listo: las próximas veces solo enciende el servidor.
+
+\n\n➡ Aprove este PC em: {0}
+\n\n➡ Approve this PC at: {0}
+\n\n➡ Aprueba este PC en: {0}
+
+Não foi possível ligar o túnel
+Couldn't start the tunnel
+No se pudo encender el túnel
+
+Entrar no servidor de um amigo
+Join a friend's server
+Entrar al servidor de un amigo
+
+Não foi possível adicionar
+Couldn't add
+No se pudo añadir
+
+Abrir meu mundo para amigos
+Open my world to friends
+Abrir mi mundo a amigos
+
+O e4mc ainda não tem versão para essa instância
+e4mc doesn't have a version for this instance yet
+e4mc aún no tiene versión para esta instancia
+
+▶ Ligar o túnel
+▶ Start the tunnel
+▶ Encender el túnel
+
+ex.: algo.joinmc.link
+e.g.: something.joinmc.link
+ej.: algo.joinmc.link
+
+Copiar código (amigos com Chaortic)
+Copy code (friends with Chaortic)
+Copiar código (amigos con Chaortic)
+
+Copiar endereço (qualquer launcher)
+Copy address (any launcher)
+Copiar dirección (cualquier launcher)
+
+Lista branca (só convidados entram)
+Whitelist (only invited players join)
+Lista blanca (solo entran invitados)
+
+nick do amigo
+friend's nickname
+nick del amigo
+
+✔ Só contas originais (online-mode)
+✔ Original accounts only (online-mode)
+✔ Solo cuentas originales (online-mode)
+
+⚠ online-mode desligado: qualquer um entra com qualquer nick. Use a lista branca!
+⚠ online-mode off: anyone can join with any nickname. Use the whitelist!
+⚠ online-mode desactivado: cualquiera entra con cualquier nick. ¡Usa la lista blanca!
+
+✔ Lista branca ligada
+✔ Whitelist on
+✔ Lista blanca activa
+
+• Lista branca desligada: qualquer um com o endereço entra.
+• Whitelist off: anyone with the address can join.
+• Lista blanca desactivada: cualquiera con la dirección entra.
+
+✔ Porta fechada para fora (servidor só em 127.0.0.1)
+✔ Port closed to the outside (server only on 127.0.0.1)
+✔ Puerto cerrado hacia fuera (servidor solo en 127.0.0.1)
+
+Reinicie o servidor para valer.
+Restart the server for it to apply.
+Reinicia el servidor para que se aplique.
+
+Use um número entre 1024 e 65535.
+Use a number between 1024 and 65535.
+Usa un número entre 1024 y 65535.
+
+A porta {0} já está em uso neste PC.
+Port {0} is already in use on this PC.
+El puerto {0} ya está en uso en este PC.
+
+Ligue o servidor para adicionar à lista branca.
+Start the server to add to the whitelist.
+Enciende el servidor para añadir a la lista blanca.
+
+{0} adicionado à lista branca
+{0} added to the whitelist
+{0} añadido a la lista blanca
+
+Mostrar também em 'Jogos em LAN' (como se fosse da mesma casa)
+Also show in 'LAN Games' (as if it were in the same house)
+Mostrar también en 'Partidas LAN' (como si fuera de la misma casa)
+
+Endereço: {0}\nCódigo: {1}…\nQuem usa o Chaortic cola o código em Servidores → Entrar com código (aparece em Multijogador e em Jogos em LAN).
+Address: {0}\nCode: {1}…\nChaortic users paste the code in Servers → Join with code (it shows up in Multiplayer and LAN Games).
+Dirección: {0}\nCódigo: {1}…\nQuien usa Chaortic pega el código en Servidores → Entrar con código (aparece en Multijugador y Partidas LAN).
+
+O convite aparece quando o endereço estiver pronto.
+The invite shows up when the address is ready.
+La invitación aparece cuando la dirección esté lista.
+
+🟢 Túnel ligado (fica online enquanto o launcher estiver aberto)
+🟢 Tunnel on (stays online while the launcher is open)
+🟢 Túnel encendido (sigue en línea mientras el launcher esté abierto)
+
+■ Desligar o túnel
+■ Stop the tunnel
+■ Apagar el túnel
+
+⚫ Túnel desligado (liga sozinho junto com o servidor)
+⚫ Tunnel off (starts by itself with the server)
+⚫ Túnel apagado (se enciende solo con el servidor)
+
+Aberto na internet
+Open to the internet
+Abierto en internet
+
+No modo aberto quem entrar no servidor pode ver o seu IP (dá para descobrir mais ou menos a sua cidade).\n\nO modo Túnel esconde o IP. Usar o modo aberto mesmo assim?
+In open mode, anyone who joins the server can see your IP (it roughly reveals your city).\n\nTunnel mode hides the IP. Use open mode anyway?
+En modo abierto quien entre al servidor puede ver tu IP (permite saber más o menos tu ciudad).\n\nEl modo Túnel oculta la IP. ¿Usar el modo abierto de todos modos?
+
+Porta {0} salva.
+Port {0} saved.
+Puerto {0} guardado.
+
+\nNo playit.gg, ajuste o túnel para essa porta.
+\nOn playit.gg, set the tunnel to that port.
+\nEn playit.gg, ajusta el túnel a ese puerto.
+
+Endereço inválido.
+Invalid address.
+Dirección no válida.
+
+Código ou endereço inválido.
+Invalid code or address.
+Código o dirección no válidos.
+
+✔ '{0}' está no topo do Multijogador de {1}.
+✔ '{0}' is at the top of {1}'s Multiplayer list.
+✔ '{0}' está arriba en el Multijugador de {1}.
+
+✔ Também aparece em 'Jogos em LAN' enquanto o launcher estiver aberto.
+✔ It also shows in 'LAN Games' while the launcher is open.
+✔ También aparece en 'Partidas LAN' mientras el launcher esté abierto.
+
+🟢 O servidor respondeu.
+🟢 The server responded.
+🟢 El servidor respondió.
+
+⚠ O servidor não respondeu agora (está ligado?). Ficou salvo mesmo assim.
+⚠ The server didn't respond now (is it on?). It was saved anyway.
+⚠ El servidor no respondió ahora (¿está encendido?). Se guardó de todos modos.
+
+Como seus amigos entram
+How your friends join
+Cómo entran tus amigos
+
+Salvar porta
+Save port
+Guardar puerto
+
+  (1024–65535; troque se tiver outro servidor na mesma porta)
+  (1024–65535; change it if another server uses the same port)
+  (1024–65535; cámbialo si hay otro servidor en el mismo puerto)
+
+Abrir o playit.gg
+Open playit.gg
+Abrir playit.gg
+
+Endereço do túnel:
+Tunnel address:
+Dirección del túnel:
+
+🔗 Convite
+🔗 Invite
+🔗 Invitación
+
+🔒 Proteção
+🔒 Protection
+🔒 Protección
+
+\nReinicie o servidor para valer.
+\nRestart the server for it to apply.
+\nReinicia el servidor para que se aplique.
+
+código de convite
+invite code
+código de invitación
+
+🔗 Entrar com código
+🔗 Join with code
+🔗 Entrar con código
+
+Cole o código CHAOS-… (ou um endereço como mc.exemplo.com:25565)
+Paste the CHAOS-… code (or an address like mc.example.com:25565)
+Pega el código CHAOS-… (o una dirección como mc.ejemplo.com:25565)
+
+Colocar na lista de Multijogador da instância:
+Add to the instance's Multiplayer list:
+Poner en la lista de Multijugador de la instancia:
+
+🌍 Abrir meu mundo (e4mc)
+🌍 Open my world (e4mc)
+🌍 Abrir mi mundo (e4mc)
+
+O mod e4mc transforma 'Abrir para LAN' num endereço que funciona pela internet, sem abrir porta e sem mostrar o seu IP.\nNão precisa de conta.
+The e4mc mod turns 'Open to LAN' into an address that works over the internet, without opening ports or showing your IP.\nNo account needed.
+El mod e4mc convierte 'Abrir en LAN' en una dirección que funciona por internet, sin abrir puertos ni mostrar tu IP.\nNo necesita cuenta.
+
+Instância (com mods):
+Instance (with mods):
+Instancia (con mods):
+
+Nenhuma com mods
+None with mods
+Ninguna con mods
+
+Instalar o e4mc nela
+Install e4mc in it
+Instalar e4mc en ella
+
+Depois, no jogo: Esc → Abrir para LAN → Iniciar mundo em LAN.\nO chat mostra um endereço (clique para copiar). Mande para os amigos: quem usa o Chaortic cola em Servidores → Entrar com código.
+Then, in game: Esc → Open to LAN → Start LAN World.\nThe chat shows an address (click to copy). Send it to your friends: Chaortic users paste it in Servers → Join with code.
+Después, en el juego: Esc → Abrir en LAN → Iniciar mundo en LAN.\nEl chat muestra una dirección (clic para copiar). Mándala a tus amigos: quien usa Chaortic la pega en Servidores → Entrar con código.
+
+Ligue o servidor: o launcher pede ao roteador para abrir a porta e mostra o endereço aqui.
+Start the server: the launcher asks the router to open the port and shows the address here.
+Enciende el servidor: el launcher pide al router que abra el puerto y muestra la dirección aquí.
+
+Instalado em
+Installed in
+Instalado en
+
+✔ Porta aberta no roteador. Endereço: {0}:{1}\nEla fecha sozinha quando o servidor desligar.
+✔ Port opened on the router. Address: {0}:{1}\nIt closes by itself when the server stops.
+✔ Puerto abierto en el router. Dirección: {0}:{1}\nSe cierra solo cuando el servidor se apague.
+
+✖ {0}\nSem UPnP: abra a porta {1} (TCP) para o IP {2} nas configurações do roteador, ou use o modo Túnel (mais fácil e esconde o IP).
+✖ {0}\nNo UPnP: open port {1} (TCP) to IP {2} in your router settings, or use Tunnel mode (easier and hides your IP).
+✖ {0}\nSin UPnP: abre el puerto {1} (TCP) hacia la IP {2} en la configuración del router, o usa el modo Túnel (más fácil y oculta la IP).
+
+⏳ Pedindo ao roteador para abrir a porta…
+⏳ Asking the router to open the port…
+⏳ Pidiendo al router que abra el puerto…
+
+Dezembro 2026
+December 2026
+Diciembre 2026
+
+Datapacking Editor: crie e edite datapacks de qualquer mundo (ou num workspace de testes) com cores, autocompletar, verificador de erros que usa os comandos reais da versão, assistente, templates, importar arquivos oficiais do Minecraft e recarregar no jogo aberto.
+Datapacking Editor: create and edit datapacks for any world (or in a test workspace) with colors, autocomplete, an error checker that uses the version's real commands, an assistant, templates, importing official Minecraft files and reloading in the open game.
+Datapacking Editor: crea y edita datapacks de cualquier mundo (o en un workspace de pruebas) con colores, autocompletar, un verificador de errores que usa los comandos reales de la versión, asistente, plantillas, importar archivos oficiales de Minecraft y recargar en el juego abierto.
+
+Moldura própria: barra marrom com borda e botões vermelhos.
+Custom frame: brown bar with a border and red buttons.
+Marco propio: barra marrón con borde y botones rojos.
+
+Novo jeito de organizar: conta no topo, Minecraft: Java com abas (Jogar, Instâncias, Notas de versão) e barra de JOGAR com acesso rápido às instâncias e console.
+New layout: account at the top, Minecraft: Java with tabs (Play, Instances, Release notes) and a PLAY bar with quick access to instances and the console.
+Nueva organización: cuenta arriba, Minecraft: Java con pestañas (Jugar, Instancias, Notas de la versión) y barra de JUGAR con acceso rápido a instancias y consola.
+
+Login Microsoft para TODAS as instâncias: entra uma vez (código no site da Microsoft, pelo Horizon) e qualquer versão abre com a sua conta original, skin e servidores.
+Microsoft login for ALL instances: sign in once (code on Microsoft's site, through Horizon) and any version opens with your original account, skin and servers.
+Inicio de sesión Microsoft para TODAS las instancias: entras una vez (código en la web de Microsoft, vía Horizon) y cualquier versión abre con tu cuenta original, skin y servidores.
+
+Servidores: crie Paper, Fabric ou Vanilla e rode pelo launcher, com console, configurações, arquivos, mods/plugins e jogadores.
+Servers: create Paper, Fabric or Vanilla and run them from the launcher, with console, settings, files, mods/plugins and players.
+Servidores: crea Paper, Fabric o Vanilla y ejecútalos desde el launcher, con consola, ajustes, archivos, mods/plugins y jugadores.
+
+Editor NBT (estilo webNBT) e visão de inventário dos jogadores.
+NBT editor (webNBT style) and players' inventory view.
+Editor NBT (estilo webNBT) y vista del inventario de los jugadores.
+
+Versões perdidas: Classic, Indev, Infdev, pré-classic, 2.0 de 1º de abril e outras 278 versões do arquivo da comunidade (Omniarchive/BetterJSONs).
+Lost versions: Classic, Indev, Infdev, pre-classic, the April Fools 2.0 and 278 other versions from the community archive (Omniarchive/BetterJSONs).
+Versiones perdidas: Classic, Indev, Infdev, pre-classic, la 2.0 del 1 de abril y otras 278 versiones del archivo de la comunidad (Omniarchive/BetterJSONs).
+
+Otimizar PC agora também no Linux (GameMode, GPU dedicada, perfil de energia).
+Optimize PC now on Linux too (GameMode, dedicated GPU, power profile).
+Optimizar PC ahora también en Linux (GameMode, GPU dedicada, perfil de energía).
+
+Mods e Packs novo: lista com liga/desliga, dependências inteligentes (liga o que falta, avisa quem precisa), atualizar, desinstalar (vai para a lixeira), perfis, achar o mod quebrado e loja em grade (mods, resource packs, shaders e data packs).
+New Mods & Packs: list with on/off, smart dependencies (turns on what's missing, warns who needs what), update, uninstall (goes to the trash), profiles, find the broken mod and a grid store (mods, resource packs, shaders and data packs).
+Nuevo Mods y Packs: lista con activar/desactivar, dependencias inteligentes (activa lo que falta, avisa quién lo necesita), actualizar, desinstalar (va a la papelera), perfiles, encontrar el mod roto y tienda en cuadrícula (mods, resource packs, shaders y data packs).
+
+Selecionar vários mods (caixinha, Selecionar visíveis ou Shift+clique) e ligar, desligar ou desinstalar todos de uma vez, cuidando das dependências.
+Select several mods (checkbox, Select visible or Shift+click) and turn on, off or uninstall them all at once, taking care of dependencies.
+Seleccionar varios mods (casilla, Seleccionar visibles o Shift+clic) y activar, desactivar o desinstalar todos a la vez, cuidando las dependencias.
+
+Trocar a versão da instância: confere se os mods existem na versão nova (subir ou descer) e troca com backup.
+Change the instance version: checks whether the mods exist for the new version (up or down) and switches with a backup.
+Cambiar la versión de la instancia: revisa si los mods existen en la versión nueva (subir o bajar) y cambia con copia de seguridad.
+
+Paper: modo 'vanilla com plugins' (dupers, quebrar bedrock, farms, redstone vanilla) e botão para redefinir as configs do Paper.
+Paper: 'vanilla with plugins' mode (dupers, bedrock breaking, farms, vanilla redstone) and a button to reset Paper's configs.
+Paper: modo 'vanilla con plugins' (dupers, romper bedrock, granjas, redstone vanilla) y botón para restablecer las configs de Paper.
+
+Rede dos servidores: túnel playit.gg (IP escondido e porta fechada), só LAN ou aberto (UPnP), porta customizada, lista branca e código de convite. Amigos com o Chaortic colam o código e o servidor aparece no Multijogador e em Jogos em LAN.
+Server networking: playit.gg tunnel (hidden IP and closed port), LAN only or open (UPnP), custom port, whitelist and invite code. Friends with Chaortic paste the code and the server shows up in Multiplayer and LAN Games.
+Red de los servidores: túnel playit.gg (IP oculta y puerto cerrado), solo LAN o abierto (UPnP), puerto personalizado, lista blanca y código de invitación. Los amigos con Chaortic pegan el código y el servidor aparece en Multijugador y Partidas LAN.
+
+Abrir mundo singleplayer para amigos com o e4mc (sem conta, sem mostrar IP).
+Open a singleplayer world to friends with e4mc (no account, no IP shown).
+Abrir un mundo de un jugador a amigos con e4mc (sin cuenta, sin mostrar la IP).
+
+Moldura com quinas retas e o botão de restaurar com dois quadrados. Ícone novo: o creeper (a arte antiga virou o ícone alternativo, em Configurações).
+Frame with square corners and a two-squares restore button. New icon: the creeper (the old art became the alternative icon, in Settings).
+Marco con esquinas rectas y el botón de restaurar con dos cuadrados. Icono nuevo: el creeper (el arte antiguo pasó a ser el icono alternativo, en Configuración).
+
+Nasce o Chaortic Launcher: tema caos (vermelho) e celestial (dourado), sua arte.
+Chaortic Launcher is born: chaos (red) and celestial (gold) theme, with your art.
+Nace Chaortic Launcher: tema caos (rojo) y celestial (dorado), con tu arte.
+
+Página Início, seção de Ajuda e instalador para mandar aos amigos.
+Home page, Help section and an installer to send to friends.
+Página de Inicio, sección de Ayuda e instalador para mandar a los amigos.
+
+Versão Linux (.tar.gz com instalador).
+Linux version (.tar.gz with installer).
+Versión Linux (.tar.gz con instalador).
+
+Primeiras versões: instâncias, Fabric + Pacote FPS, motor Horizon, loja de mods, versões da .minecraft (Forge, NeoForge, OptiFine, snapshots) e otimizador do Windows.
+First versions: instances, Fabric + FPS Pack, Horizon engine, mod store, .minecraft versions (Forge, NeoForge, OptiFine, snapshots) and the Windows optimizer.
+Primeras versiones: instancias, Fabric + Pack FPS, motor Horizon, tienda de mods, versiones de .minecraft (Forge, NeoForge, OptiFine, snapshots) y optimizador de Windows.
+
+Carregando notas de versão…
+Loading release notes…
+Cargando notas de la versión…
+
+Sem notas de versão (offline?)
+No release notes (offline?)
+Sin notas de la versión (¿offline?)
+
+Console — {0}
+Console — {0}
+Consola — {0}
+
+Notas de versão do Minecraft ficam em Minecraft: Java → Notas de versão.
+Minecraft release notes are in Minecraft: Java → Release notes.
+Las notas de la versión de Minecraft están en Minecraft: Java → Notas de la versión.
+
+Só avisos e erros
+Warnings and errors only
+Solo avisos y errores
+
+Sem saída ainda. Abra o jogo com ▶ JOGAR.\n
+No output yet. Open the game with ▶ PLAY.\n
+Aún no hay salida. Abre el juego con ▶ JUGAR.\n
+
+🟢 rodando
+🟢 running
+🟢 en ejecución
+
+⚫ fechado
+⚫ closed
+⚫ cerrado
+
+Novidades do launcher
+Launcher news
+Novedades del launcher
+
+Idiomas: português, English e español (Configurações → Idioma; o automático segue o idioma do sistema).
+Languages: Portuguese, English and Spanish (Settings → Language; automatic follows the system language).
+Idiomas: portugués, inglés y español (Configuración → Idioma; el automático sigue el idioma del sistema).
+
+Versão para Mac (chip Apple e Intel) e instalador Linux para qualquer distro, até SteamOS, Silverblue e Alpine. Os instaladores ficam na pasta installers/.
+Mac version (Apple chip and Intel) and a Linux installer for any distro, even SteamOS, Silverblue and Alpine. The installers live in the installers/ folder.
+Versión para Mac (chip Apple e Intel) e instalador Linux para cualquier distro, incluso SteamOS, Silverblue y Alpine. Los instaladores están en la carpeta installers/.
+

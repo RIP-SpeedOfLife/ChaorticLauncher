@@ -794,6 +794,25 @@ def reload_in_game(target, apps_servers=None):
     world = target.get("world")
     if not world_open(world):
         return False, "O mundo não está aberto — as mudanças entram quando você abrir."
+    if util.os_name() == "osx":
+        gd = os.path.dirname(os.path.dirname(world))
+        esc = "key code 53\ndelay 0.4\n" if _pause_on_lost_focus(gd) else ""
+        script = ('tell application "System Events"\n'
+                  'set ps to (every process whose name is "java")\n'
+                  'if ps is {} then return "sem jogo"\n'
+                  'set frontmost of item 1 of ps to true\n'
+                  'delay 0.6\n' + esc +
+                  'keystroke "t"\ndelay 0.35\nkeystroke "/reload"\ndelay 0.1\n'
+                  'key code 36\nreturn "ok"\nend tell')
+        r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+        if r.stdout.strip() == "ok":
+            return True, "Mandei /reload no chat do jogo."
+        if "not allowed" in r.stderr or "1002" in r.stderr or "-25211" in r.stderr:
+            return False, ("O macOS precisa deixar o launcher controlar o teclado: Ajustes do "
+                           "Sistema → Privacidade e Segurança → Acessibilidade → ligue o "
+                           "Chaortic Launcher (ou o Terminal). Enquanto isso, digite /reload "
+                           "no chat.")
+        return False, "Não achei a janela do jogo. Digite /reload no chat."
     if util.os_name() != "windows":
         if shutil.which("xdotool"):
             r = subprocess.run(["xdotool", "search", "--name", "^Minecraft"],

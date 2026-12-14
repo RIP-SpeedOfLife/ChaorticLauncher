@@ -1,0 +1,105 @@
+# Testa os instaladores de verdade em Mac (Apple Silicon e Intel) e em várias distros Linux,
+# e gera os pacotes para baixar (aba Actions → execução → Artifacts).
+name: Instaladores
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]   # chip Apple e Intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empacotar
+        run: python3 tools/empacotar_mac.py
+      - name: Instalar como um usuário faria
+        run: |
+          cd "$RUNNER_TEMP" && unzip -q "$GITHUB_WORKSPACE/installers/mac/ChaorticLauncher-mac.zip"
+          bash "$RUNNER_TEMP/Chaortic Launcher (Mac)/instalar.command" --sem-abrir
+          test -x "$HOME/Applications/Chaortic Launcher.app/Contents/MacOS/chaortic-launcher"
+          plutil -lint "$HOME/Applications/Chaortic Launcher.app/Contents/Info.plist"
+      - name: Abrir o launcher e passar por todas as telas
+        run: |
+          APP="$HOME/Library/Application Support/Chaortic Launcher App"
+          cp -R tools "$APP/"
+          "$APP/python/bin/python3" "$APP/tools/smoke.py"
+      - name: App .app com PyInstaller (.dmg)
+        run: |
+          python3 -m venv /tmp/b && /tmp/b/bin/pip install -q pyinstaller -r requirements.txt
+          /tmp/b/bin/python -c "import tkinter; tkinter.Tcl()" || exit 0   # Python sem Tk: pula
+          /tmp/b/bin/pyinstaller --noconfirm --windowed --name "Chaortic Launcher" \
+            --icon assets/icon.icns --add-data "assets:assets" --add-data "core/lang:core/lang" --collect-all customtkinter \
+            --osx-bundle-identifier io.github.rip-speedoflife.chaorticlauncher main.py
+          hdiutil create -volname "Chaortic Launcher" -srcfolder "dist/Chaortic Launcher.app" \
+            -ov -format UDZO "ChaorticLauncher-${{ matrix.runner == 'macos-15' && 'apple-silicon' || 'intel' }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.runner == 'macos-15' && 'apple-silicon' || 'intel' }}
+          path: |
+            installers/mac/ChaorticLauncher-mac.zip
+            ChaorticLauncher-*.dmg
+          if-no-files-found: warn
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { distro: "ubuntu:24.04",            prep: "apt-get update && apt-get install -y python3 python3-tk python3-venv curl", flag: "" }
+          - { distro: "debian:12",               prep: "apt-get update && apt-get install -y curl ca-certificates", flag: "--portatil" }
+          - { distro: "fedora:41",               prep: "dnf install -y python3 python3-tkinter curl", flag: "" }
+          - { distro: "archlinux:latest",        prep: "pacman -Syu --noconfirm python tk curl", flag: "" }
+          - { distro: "opensuse/tumbleweed",     prep: "zypper -n install curl tar gzip gawk", flag: "--portatil" }
+          - { distro: "alpine:3.20",             prep: "apk add bash python3 py3-tkinter py3-pip curl", flag: "" }
+          - { distro: "ghcr.io/void-linux/void-glibc-full", prep: "xbps-install -Syu xbps && xbps-install -y bash curl", flag: "--portatil" }
+    runs-on: ubuntu-latest
+    container: ${{ matrix.distro }}
+    steps:
+      - name: Preparar a distro
+        run: ${{ matrix.prep }}
+      - uses: actions/checkout@v4
+      - name: Empacotar e instalar como um usuário faria
+        shell: bash
+        run: |
+          python3 tools/empacotar_linux.py 2>/dev/null || "$HOME/.local/share/chaortic-launcher-app/python/bin/python3" tools/empacotar_linux.py 2>/dev/null || true
+          mkdir -p /tmp/i && cd /tmp/i
+          if [ -f "$GITHUB_WORKSPACE/installers/linux/ChaorticLauncher-linux.tar.gz" ]; then
+            tar -xzf "$GITHUB_WORKSPACE/installers/linux/ChaorticLauncher-linux.tar.gz"
+          else
+            mkdir ChaorticLauncher && cp -r "$GITHUB_WORKSPACE"/{core,ui,assets,main.py,requirements.txt} ChaorticLauncher/
+            cp "$GITHUB_WORKSPACE"/installers/linux/instalar.sh ChaorticLauncher/
+          fi
+          bash ChaorticLauncher/instalar.sh ${{ matrix.flag }} < /dev/null
+          test -x "$HOME/.local/bin/chaortic-launcher"
+      - name: Teste de fumaça (sem tela)
+        shell: bash
+        run: |
+          APP="$HOME/.local/share/chaortic-launcher-app"
+          PY="$APP/venv/bin/python"; [ -x "$PY" ] || PY="$APP/python/bin/python3"
+          cp -r "$GITHUB_WORKSPACE/tools" "$APP/"
+          "$PY" "$APP/tools/smoke.py" --sem-janela
+
+  linux-janela:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar e abrir o launcher numa tela virtual
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb
+          python3 tools/empacotar_linux.py
+          mkdir -p /tmp/i && cd /tmp/i && tar -xzf "$GITHUB_WORKSPACE/installers/linux/ChaorticLauncher-linux.tar.gz"
+          bash ChaorticLauncher/instalar.sh --portatil < /dev/null
+          APP="$HOME/.local/share/chaortic-launcher-app"
+          cp -r "$GITHUB_WORKSPACE/tools" "$APP/"
+          xvfb-run -a "$APP/python/bin/python3" "$APP/tools/smoke.py"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: installers/linux/ChaorticLauncher-linux.tar.gz

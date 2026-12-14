@@ -1560,6 +1560,9 @@ class DatapackPage(ctk.CTkFrame):
         if not p:
             return
         code = shutil.which("code") or shutil.which("code.cmd")
+        if not code and util.os_name() == "osx":
+            cand = "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+            code = cand if os.path.isfile(cand) else None
         if not code and util.os_name() == "windows":
             cand = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs",
                                 "Microsoft VS Code", "Code.exe")

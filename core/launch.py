@@ -146,6 +146,8 @@ def build_command(cfg, vjson, entries, java, account):
 
     if cfg.get("fullscreen"):
         game.append("--fullscreen")
+    if util.os_name() == "osx" and "-XstartOnFirstThread" not in jvm:
+        jvm.insert(0, "-XstartOnFirstThread")       # o LWJGL no Mac exige (versões antigas)
     return [java] + jvm + [vjson["mainClass"]] + game
 
 

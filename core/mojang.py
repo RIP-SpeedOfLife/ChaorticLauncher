@@ -7,6 +7,8 @@ Tudo funciona sobre um "Layout" (onde ficam versions/libraries/assets):
 """
 import glob
 import os
+import re
+import subprocess
 import shutil
 import zipfile
 from collections import namedtuple
@@ -468,7 +470,58 @@ def official_java(component):
     return None
 
 
+JAVA_MAJOR = {"jre-legacy": 8, "java-runtime-alpha": 16, "java-runtime-beta": 17,
+              "java-runtime-gamma": 17, "java-runtime-gamma-snapshot": 17,
+              "java-runtime-delta": 21, "java-runtime-epsilon": 25}
+
+
+def _is_musl():
+    try:
+        import platform
+        return platform.libc_ver()[0] != "glibc" and bool(
+            glob.glob("/lib/ld-musl-*") or glob.glob("/usr/lib/ld-musl-*"))
+    except Exception:
+        return False
+
+
+def system_java(major):
+    """Java instalado pela distro (OpenJDK) com a versão certa, ou None."""
+    pats = [f"/usr/lib/jvm/*{major}*/bin/java", f"/usr/lib64/jvm/*{major}*/bin/java",
+            f"/usr/lib/jvm/java-{major}*/jre/bin/java", f"/opt/*jdk*{major}*/bin/java"]
+    for p in pats:
+        for j in sorted(glob.glob(p)):
+            if os.access(j, os.X_OK):
+                return j
+    j = shutil.which("java")
+    if j:
+        try:
+            out = subprocess.run([j, "-version"], capture_output=True, text=True).stderr
+            m = re.search(r'version "(\d+)(?:\.(\d+))?', out)
+            if m:
+                v = int(m.group(1)) if m.group(1) != "1" else int(m.group(2) or 8)
+                if v == major or (major >= 17 and v >= major):
+                    return j
+        except OSError:
+            pass
+    return None
+
+
 def ensure_java(component, progress):
+    custom = os.environ.get("CHAORTIC_JAVA") or util.read_json(
+        os.path.join(util.DATA, "settings.json"), {}).get("java_path")
+    if custom and os.path.isfile(custom):
+        return custom
+    if util.os_name() == "linux" and (util.os_arch() != "x64" or _is_musl() or
+                                      os.path.exists("/etc/NIXOS")):
+        # a Mojang só tem Java para Linux x64 com glibc: aqui usamos o da distro
+        major = JAVA_MAJOR.get(component, 21)
+        j = system_java(major)
+        if j:
+            return j
+        raise RuntimeError(
+            f"Este Linux ({'musl' if _is_musl() else util.os_arch()}) precisa do Java {major} "
+            f"da sua distro. Instale o OpenJDK {major} (ex.: sudo apk add openjdk{major} / "
+            f"sudo apt install openjdk-{major}-jre) e tente de novo.")
     exe = java_exe(component)
     marker = os.path.join(RUNTIMES, component, ".ok")
     if os.path.isfile(exe) and os.path.isfile(marker):
@@ -480,6 +533,8 @@ def ensure_java(component, progress):
     allj = util.get_json(JAVA_ALL_URL)
     plat = allj.get(_java_platform(), {})
     lst = plat.get(component) or []
+    if not lst and _java_platform() == "mac-os-arm64":
+        lst = allj.get("mac-os", {}).get(component) or []   # Java antigo: roda pelo Rosetta
     if not lst:
         raise RuntimeError(f"A Mojang não oferece o Java '{component}' para este sistema.")
     man = util.get_json(lst[0]["manifest"]["url"])

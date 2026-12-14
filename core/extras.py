@@ -51,7 +51,7 @@ def bedrock_status():
                 return {"installed": True, "version": m.group(1) if m else None,
                         "how": "mcpelauncher (Flatpak)"}
         return {"installed": False, "version": None, "how": "mcpelauncher"}
-    return {"installed": False, "version": None, "how": "-"}
+    return {"installed": False, "version": None, "how": "mac"}   # não existe Bedrock para Mac
 
 
 def play_bedrock():
@@ -68,7 +68,7 @@ def play_bedrock():
 def get_bedrock():
     if util.os_name() == "windows":
         webbrowser.open(BEDROCK_STORE)
-    else:
+    elif util.os_name() == "linux":
         webbrowser.open(MCPE_INFO)
 
 
@@ -83,6 +83,8 @@ def _steam_roots():
         except OSError:
             pass
         roots.append(r"C:\Program Files (x86)\Steam")
+    elif util.os_name() == "osx":
+        roots.append(os.path.expanduser("~/Library/Application Support/Steam"))
     else:
         h = os.path.expanduser("~")
         roots += [f"{h}/.steam/steam", f"{h}/.local/share/Steam",
@@ -115,7 +117,7 @@ def steam_installed():
 def ddlc_status():
     """{"installed", "how": "steam"|"arquivo", "path"}"""
     custom = auth.settings().get("ddlc_path")
-    if custom and os.path.isfile(custom):
+    if custom and (os.path.isfile(custom) or custom.endswith(".app") and os.path.isdir(custom)):
         return {"installed": True, "how": "arquivo", "path": custom}
     for lib in _steam_libraries():
         if os.path.isfile(os.path.join(lib, "steamapps", f"appmanifest_{DDLC_STEAM}.acf")):
@@ -126,7 +128,9 @@ def ddlc_status():
 def play_ddlc(st):
     if st["how"] == "arquivo":
         p = st["path"]
-        if p.endswith(".sh"):
+        if p.endswith(".app"):
+            subprocess.Popen(["open", p])
+        elif p.endswith(".sh"):
             subprocess.Popen(["sh", p], cwd=os.path.dirname(p), start_new_session=True)
         else:
             subprocess.Popen([p], cwd=os.path.dirname(p))
@@ -149,7 +153,7 @@ def set_ddlc_path(path):
 
 def find_ddlc_in(folder):
     """Procura DDLC.exe / DDLC.sh numa pasta extraída do zip do site."""
-    for pat in ("DDLC.exe", "DDLC.sh", "*/DDLC.exe", "*/DDLC.sh"):
+    for pat in ("DDLC.exe", "DDLC.sh", "DDLC.app", "*/DDLC.exe", "*/DDLC.sh", "*/DDLC.app"):
         hit = glob.glob(os.path.join(folder, pat))
         if hit:
             return hit[0]
@@ -159,5 +163,7 @@ def find_ddlc_in(folder):
 def _open(uri):
     if util.os_name() == "windows":
         os.startfile(uri)
+    elif util.os_name() == "osx":
+        subprocess.Popen(["open", uri])
     else:
         subprocess.Popen(["xdg-open", uri], start_new_session=True)

@@ -1,0 +1,25 @@
+CHAORTIC LAUNCHER - MAC (Apple Silicon M1/M2/M3/M4 e Intel, macOS 10.13+)
+=========================================================================
+
+Instalar:
+  1. Dê dois cliques no ChaorticLauncher-mac.zip para extrair.
+  2. Na pasta "Chaortic Launcher (Mac)", clique com o BOTÃO DIREITO em instalar.command
+     → Abrir → Abrir.  (O Mac avisa "desenvolvedor não identificado" porque o launcher é
+     de código aberto e não pago à Apple; o botão direito → Abrir libera.)
+     Se mesmo assim não abrir: Ajustes do Sistema → Privacidade e Segurança → "Abrir Mesmo
+     Assim", ou no Terminal:   bash "caminho/da/pasta/instalar.command"
+  3. Pronto: o "Chaortic Launcher" fica em ~/Applications (Launchpad / Spotlight).
+
+Não precisa de senha de administrador nem de instalar Python ou Java: o instalador baixa
+um Python só do launcher, e o launcher baixa o Java oficial da Mojang (nativo para chip Apple).
+
+Bom saber:
+  - Minecraft Bedrock não existe para Mac, então no menu de jogos extras ele aparece como
+    indisponível.
+  - "Recarregar no jogo" do editor de datapacks precisa que você libere o launcher em
+    Ajustes do Sistema → Privacidade e Segurança → Acessibilidade.
+  - O otimizador de PC no Mac só mostra dicas (o macOS não deixa mudar energia/GPU por app).
+
+Desinstalar (pergunta antes de apagar os mundos):
+  "~/Applications/Chaortic Launcher.app/Contents/MacOS/chaortic-launcher" --desinstalar
+Os dados ficam em ~/Library/Application Support/Chaortic Launcher

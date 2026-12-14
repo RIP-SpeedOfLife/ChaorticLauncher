@@ -1,0 +1,32 @@
+CHAORTIC LAUNCHER - LINUX
+=========================
+
+Instalar (qualquer distro):
+  1. Extraia o ChaorticLauncher-linux.tar.gz
+  2. Abra um terminal na pasta e rode:   bash instalar.sh
+  3. Abra pelo menu de aplicativos ("Chaortic Launcher") ou rode:  chaortic-launcher
+
+Como o instalador se vira em cada distro:
+  - Ubuntu, Mint, Debian, Pop!_OS, Zorin, elementary .... apt
+  - Fedora, RHEL, Rocky, Alma, CentOS .................... dnf / yum
+  - Arch, Manjaro, EndeavourOS, CachyOS, Garuda .......... pacman
+  - openSUSE Leap/Tumbleweed ............................. zypper
+  - Alpine ............................................... apk  (musl: usa o Java da distro)
+  - Void ................................................. xbps
+  - Solus ................................................ eopkg
+  - Gentoo ............................................... emerge
+  - Clear Linux .......................................... swupd
+  - Mageia / OpenMandriva ................................ urpmi
+  - Slackware ............................................ slackpkg
+  - Fedora Silverblue/Kinoite, Bazzite, SteamOS (Steam Deck), openSUSE Aeon/MicroOS,
+    Vanilla OS, Endless OS e qualquer distro desconhecida:
+      baixa um Python portátil só para o launcher, sem sudo (x86_64 e ARM64).
+      Para forçar isso em qualquer distro:  bash instalar.sh --portatil
+  - NixOS: o instalador mostra o comando nix-shell para rodar.
+
+Raspberry Pi / ARM64 e Alpine/musl: a Mojang não tem Java para esses sistemas, então
+instale o OpenJDK 21 (e 17/8 para versões antigas) da distro; o launcher acha sozinho.
+Também dá para apontar um Java com a variável CHAORTIC_JAVA=/caminho/do/java.
+
+Desinstalar:  chaortic-launcher --desinstalar   (pergunta antes de apagar os mundos)
+Os dados ficam em ~/.local/share/chaortic-launcher

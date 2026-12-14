@@ -91,7 +91,10 @@ class ArcadeWindow(ctk.CTkToplevel):
         # ---- Bedrock
         st, b = self.cards["bedrock"]
         linux = util.os_name() == "linux"
-        if bed["installed"]:
+        if util.os_name() == "osx":
+            st.configure(text="não existe Minecraft Bedrock para Mac (só Windows, celular e "
+                              "consoles)", text_color=T.MUTED)
+        elif bed["installed"]:
             st.configure(text=f"✔ instalado ({bed['how']}"
                               + (f" {bed['version']}" if bed.get("version") else "") + ")",
                          text_color="#6fd08c")
@@ -131,6 +134,14 @@ class ArcadeWindow(ctk.CTkToplevel):
             messagebox.showerror("DDLC", str(e), parent=self)
 
     def _pick_ddlc(self):
+        if util.os_name() == "osx":      # no Mac o jogo é uma pasta DDLC.app
+            p = filedialog.askdirectory(parent=self, title="Escolha o DDLC.app")
+            if p and not p.endswith(".app"):
+                p = extras.find_ddlc_in(p) or ""
+            if p:
+                extras.set_ddlc_path(p)
+                self.refresh()
+            return
         types = [("DDLC", "DDLC.exe")] if util.os_name() == "windows" else [("DDLC", "DDLC.sh")]
         p = filedialog.askopenfilename(parent=self, title="Escolha o DDLC.exe (da pasta que você "
                                                           "extraiu do site)", filetypes=types)
