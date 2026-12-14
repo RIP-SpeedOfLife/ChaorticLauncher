@@ -275,5 +275,12 @@ def set_language(code: str):
 
 def restart():
     import subprocess
-    args = [sys.executable] + ([] if getattr(sys, "frozen", False) else [os.path.abspath(sys.argv[0])])
-    subprocess.Popen(args, close_fds=True, cwd=os.getcwd())
+    frozen = getattr(sys, "frozen", False)
+    args = [sys.executable] + ([] if frozen else [os.path.abspath(sys.argv[0])])
+    env = dict(os.environ)
+    if frozen:
+        # .exe de arquivo único: sem isto a cópia nova reaproveita a pasta temporária (_MEI...)
+        # da antiga, que é apagada quando a antiga fecha -> "base_library.zip" não encontrado.
+        env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    subprocess.Popen(args, close_fds=True, cwd=os.path.dirname(sys.executable) if frozen
+                     else os.getcwd(), env=env)
