@@ -53,7 +53,7 @@ pkg_cmd() {
   elif command -v yum      >/dev/null; then echo "sudo yum install -y python3 python3-tkinter"
   elif command -v pacman   >/dev/null; then echo "sudo pacman -S --needed python tk"
   elif command -v zypper   >/dev/null; then echo "sudo zypper install -y python3 python3-tk"
-  elif command -v apk      >/dev/null; then echo "sudo apk add python3 py3-tkinter py3-pip"
+  elif command -v apk      >/dev/null; then echo "sudo apk add python3 python3-tkinter py3-pip"
   elif command -v xbps-install >/dev/null; then echo "sudo xbps-install -Sy python3 python3-tkinter"
   elif command -v eopkg    >/dev/null; then echo "sudo eopkg install -y python3 python3-tkinter"
   elif command -v emerge   >/dev/null; then echo "sudo USE=tk emerge --ask=n --oneshot dev-lang/python"

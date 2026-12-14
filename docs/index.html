@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaortic Launcher — launcher de Minecraft</title>
+<meta name="description" content="Launcher de Minecraft gratuito e de código aberto para Windows, Mac e Linux: instâncias, Fabric com mods de FPS, servidores com os amigos, editor de datapacks e mais.">
+<meta property="og:title" content="Chaortic Launcher">
+<meta property="og:description" content="Launcher de Minecraft gratuito e de código aberto para Windows, Mac e Linux.">
+<meta property="og:image" content="img/banner.png">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #0d0809; --panel: #160d0e; --card: #241618; --card-h: #2e1c1f;
+    --red: #c8141e; --red-h: #a00f17; --gold: #f5be14; --gold-h: #d9a40c;
+    --cream: #fff4c8; --muted: #b9a79c; --line: #3a2326;
+    --radius: 14px; --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+  /* topo */
+  header.top {
+    position: sticky; top: 0; z-index: 10; background: rgba(13, 8, 9, .92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--cream);
+           text-decoration: none; font-weight: 700; letter-spacing: .3px; }
+  .brand img { width: 30px; height: 30px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav.links a:hover { color: var(--cream); }
+  .lang { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 3px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+  /* capa */
+  .hero { padding: 48px 0 30px; text-align: center; }
+  .hero .banner { border-radius: 18px; margin: 0 auto 30px; box-shadow: 0 20px 60px rgba(200, 20, 30, .25); }
+  .hero h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.15; margin: 0 0 12px; }
+  .hero h1 .r { color: var(--red); } .hero h1 .g { color: var(--gold); }
+  .hero p.lead { color: var(--muted); font-size: 18px; max-width: 680px; margin: 0 auto 28px; }
+  .cta { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 12px; padding: 14px 26px; font-weight: 700; font-size: 18px;
+    text-decoration: none; cursor: pointer; border: 0; transition: background .15s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: #1a0f05; }
+  .btn.gold:hover { background: var(--gold-h); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.red:hover { background: var(--red-h); }
+  .btn.ghost { background: transparent; color: var(--cream); font-size: 15px; padding: 10px 16px; font-weight: 600; border: 1px solid #5a3a3e; }
+  .btn.ghost:hover { background: var(--card-h); border-color: var(--gold); }
+  .small { color: var(--muted); font-size: 14px; }
+  .others { margin-top: 6px; }
+  .others a { margin: 0 6px; }
+
+  section { padding: 56px 0; }
+  section h2 { font-size: 30px; margin: 0 0 8px; }
+  section p.sub { color: var(--muted); margin: 0 0 28px; }
+
+  /* destaques */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 20px; border: 1px solid var(--line); }
+  .card .ico { font-size: 26px; }
+  .card h3 { margin: 8px 0 6px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  /* prints */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .tabs button {
+    background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit;
+    padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+  .shot { border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden;
+          box-shadow: 0 16px 50px rgba(0, 0, 0, .5); }
+
+  /* downloads */
+  .dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .dl .card { display: flex; flex-direction: column; gap: 10px; }
+  .dl .card.me { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
+  .dl .card h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; }
+  .badge { font-size: 12px; background: var(--gold); color: #1a0f05; border-radius: 6px; padding: 1px 7px; font-weight: 700; }
+  .dl ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .dl .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  code { background: #120a0b; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: 14px; color: var(--cream); }
+
+  footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  footer img { width: 120px; }
+
+  @media (max-width: 720px) {
+    nav.links { display: none; }
+    .lang { margin-left: auto; }
+    section { padding: 40px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">Chaortic Launcher</a>
+    <nav class="links">
+      <a href="#destaques" data-t="nav_features">Destaques</a>
+      <a href="#prints" data-t="nav_shots">Telas</a>
+      <a href="#baixar" data-t="nav_download">Baixar</a>
+      <a href="#duvidas" data-t="nav_faq">Dúvidas</a>
+      <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <img class="banner" src="img/banner.png" width="1100" height="340" alt="Chaortic Launcher">
+      <h1><span class="r" data-t="h1a">Caos</span> <span data-t="h1b">e</span> <span class="g" data-t="h1c">luz</span> <span data-t="h1d">em cada bloco.</span></h1>
+      <p class="lead" data-t="lead">Um launcher de Minecraft gratuito e de código aberto: instâncias separadas, mods de FPS em 1 clique, servidores com os amigos e um editor de datapacks completo.</p>
+      <div class="cta">
+        <a class="btn gold" id="main-dl" href="#baixar">⬇ <span id="main-dl-text" data-t="dl_generic">Baixar</span></a>
+        <span class="small"><span data-t="free">Grátis · sem anúncios · sem login obrigatório</span> · v<span id="ver">2.1.0</span></span>
+        <span class="small others"><span data-t="other_sys">Outros sistemas:</span>
+          <a href="#baixar">Windows</a> · <a href="#baixar">Mac</a> · <a href="#baixar">Linux</a></span>
+      </div>
+    </div>
+  </div>
+
+  <section id="destaques">
+    <div class="wrap">
+      <h2 data-t="feat_title">O que ele faz</h2>
+      <p class="sub" data-t="feat_sub">Tudo o que você precisa para jogar, com mods ou sem, sozinho ou com os amigos.</p>
+      <div class="grid">
+        <div class="card"><div class="ico">🗂</div><h3 data-t="f1t">Instâncias separadas</h3><p data-t="f1">Cada instância tem os próprios mundos, mods e configurações. Qualquer versão: releases, snapshots, beta, alpha e até versões perdidas.</p></div>
+        <div class="card"><div class="ico">🚀</div><h3 data-t="f2t">Pacote FPS em 1 clique</h3><p data-t="f2">Fabric com Sodium, Lithium, FerriteCore e outros otimizadores. Opcional: Distant Horizons e shaders com Iris.</p></div>
+        <div class="card"><div class="ico">⬇</div><h3 data-t="f3t">Usa o seu Minecraft</h3><p data-t="f3">Importa os perfis do launcher oficial e as versões da sua .minecraft (Fabric, Forge, NeoForge, OptiFine) sem baixar nada de novo.</p></div>
+        <div class="card"><div class="ico">🧩</div><h3 data-t="f4t">Gerenciador de mods</h3><p data-t="f4">Loja do Modrinth embutida, dependências automáticas, atualizações, perfis de mods e um assistente que acha o mod quebrado.</p></div>
+        <div class="card"><div class="ico">🖧</div><h3 data-t="f5t">Servidores com os amigos</h3><p data-t="f5">Crie servidores Paper, Fabric ou Vanilla no seu PC. Túnel com IP escondido, lista branca e código de convite.</p></div>
+        <div class="card"><div class="ico">📜</div><h3 data-t="f6t">Datapacking Editor</h3><p data-t="f6">Editor de datapacks com cores, autocompletar, verificador de comandos da versão real, templates e recarregar no jogo aberto.</p></div>
+        <div class="card"><div class="ico">⚡</div><h3 data-t="f7t">Otimizar o PC</h3><p data-t="f7">Ajustes seguros e reversíveis para Windows e Linux: GPU dedicada, plano de energia, Modo de Jogo e GameMode.</p></div>
+        <div class="card"><div class="ico">👤</div><h3 data-t="f8t">Conta Microsoft ou offline</h3><p data-t="f8">Entre com a sua conta original (o login é no site da Microsoft) ou jogue offline em singleplayer e LAN.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="prints">
+    <div class="wrap">
+      <h2 data-t="shots_title">Por dentro</h2>
+      <p class="sub" data-t="shots_sub">Tema vermelho e dourado, em português, English e español.</p>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-shot="home" data-t="s_home" aria-selected="true">Início</button>
+        <button role="tab" data-shot="jogar" data-t="s_play">Jogar</button>
+        <button role="tab" data-shot="servidores" data-t="s_servers">Servidores</button>
+        <button role="tab" data-shot="datapacks" data-t="s_dp">Datapacks</button>
+        <button role="tab" data-shot="otimizar" data-t="s_opt">Otimizar PC</button>
+      </div>
+      <div class="shot"><img id="shot" src="img/home-pt.jpg" width="1280" height="655" alt="" loading="lazy"></div>
+    </div>
+  </section>
+
+  <section id="baixar">
+    <div class="wrap">
+      <h2 data-t="dl_title">Baixar</h2>
+      <p class="sub" data-t="dl_sub">Escolha o seu sistema. Tudo é grátis e instala só para o seu usuário, sem senha de administrador.</p>
+      <div class="dl">
+        <div class="card" data-os="windows">
+          <h3>🪟 Windows <span class="badge" data-t="yours" hidden>o seu</span></h3>
+          <ol>
+            <li data-t="w1">Baixe e abra o instalador.</li>
+            <li data-t="w2">Se aparecer "O Windows protegeu o computador", clique em Mais informações → Executar assim mesmo.</li>
+            <li data-t="w3">Pronto: o atalho fica na Área de Trabalho e no Menu Iniciar.</li>
+          </ol>
+          <div class="btns">
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-Setup-Windows.exe" data-t="w_btn">Instalador (.exe)</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-Portable-Windows.exe" data-t="w_port">Versão portátil</a>
+          </div>
+        </div>
+        <div class="card" data-os="mac">
+          <h3>🍎 Mac <span class="badge" data-t="yours" hidden>o seu</span></h3>
+          <ol>
+            <li data-t="m1">Baixe o .dmg do seu Mac (chip Apple M1/M2/M3/M4 ou Intel) e arraste o app para Aplicativos.</li>
+            <li data-t="m2">Na primeira vez, clique com o botão direito no app → Abrir → Abrir (o app não é assinado pela Apple).</li>
+          </ol>
+          <div class="btns">
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-mac-apple-silicon.dmg" data-t="m_arm">Chip Apple (.dmg)</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-mac-intel.dmg">Intel (.dmg)</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-mac.zip" data-t="m_zip">Instalador por script (.zip)</a>
+          </div>
+        </div>
+        <div class="card" data-os="linux">
+          <h3>🐧 Linux <span class="badge" data-t="yours" hidden>o seu</span></h3>
+          <ol>
+            <li data-t="l1">Baixe e extraia o .tar.gz.</li>
+            <li data-t="l2">Na pasta, rode <code>bash instalar.sh</code>. Funciona em qualquer distro, até SteamOS, Silverblue e Alpine.</li>
+            <li data-t="l3">Abra pelo menu de aplicativos.</li>
+          </ol>
+          <div class="btns">
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/latest/download/ChaorticLauncher-linux.tar.gz" data-t="l_btn">Baixar (.tar.gz)</a>
+          </div>
+        </div>
+      </div>
+      <p class="small" style="margin-top:18px"><span data-t="all_rel">Todas as versões e arquivos:</span>
+        <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases">github.com/RIP-SpeedOfLife/ChaorticLauncher/releases</a></p>
+    </div>
+  </section>
+
+  <section id="duvidas">
+    <div class="wrap">
+      <h2 data-t="faq_title">Dúvidas</h2>
+      <details><summary data-t="q1">Preciso ter o Minecraft comprado?</summary>
+        <p data-t="a1">Para jogar com a sua conta original (skin, servidores premium, Realms), sim: o login é feito no site da Microsoft e o launcher nunca vê a sua senha. Sem conta, dá para jogar offline em singleplayer e LAN.</p></details>
+      <details><summary data-t="q2">Por que o Windows/Mac avisa que o app é desconhecido?</summary>
+        <p data-t="a2">Assinatura digital custa caro e o Chaortic é um projeto grátis. O código é aberto no GitHub para qualquer um conferir. Baixe só deste site ou do GitHub.</p></details>
+      <details><summary data-t="q3">Ele mexe nos meus mundos da .minecraft?</summary>
+        <p data-t="a3">Só se você escolher jogar na pasta .minecraft. Remover uma instância do launcher nunca apaga a sua .minecraft, e importar mundos faz uma cópia.</p></details>
+      <details><summary data-t="q4">Os ajustes do "Otimizar PC" são seguros?</summary>
+        <p data-t="a4">Sim: tudo é salvo em backup e volta ao normal no botão "Restaurar padrões". No Mac o launcher só mostra dicas, porque o macOS não deixa mudar isso por app.</p></details>
+      <details><summary data-t="q5">Quais idiomas ele tem?</summary>
+        <p data-t="a5">Português, English e español. Ele segue o idioma do sistema, e dá para trocar em Ajustes → Configurações → Idioma.</p></details>
+      <details><summary data-t="q6">Achei um erro. Onde aviso?</summary>
+        <p><span data-t="a6">Abra um "issue" no GitHub contando o que aconteceu (dá para anexar o arquivo dados/erro.txt):</span>
+          <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues">github.com/RIP-SpeedOfLife/ChaorticLauncher/issues</a></p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="img/logo.png" alt="Chaortic Launcher" width="120" height="98">
+    <div>
+      <div><span data-t="foot1">Código aberto, licença MIT.</span> <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a></div>
+      <div data-t="foot2">Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang AB.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const T = {
+  en: {
+    nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
+    h1a: "Chaos", h1b: "and", h1c: "light", h1d: "in every block.",
+    lead: "A free and open-source Minecraft launcher: separate instances, FPS mods in 1 click, servers with your friends and a full datapack editor.",
+    dl_generic: "Download", dl_win: "Download for Windows", dl_mac: "Download for Mac", dl_linux: "Download for Linux",
+    free: "Free · no ads · no login required", other_sys: "Other systems:",
+    feat_title: "What it does", feat_sub: "Everything you need to play, with or without mods, alone or with friends.",
+    f1t: "Separate instances", f1: "Each instance has its own worlds, mods and settings. Any version: releases, snapshots, beta, alpha and even lost versions.",
+    f2t: "FPS Pack in 1 click", f2: "Fabric with Sodium, Lithium, FerriteCore and other optimizers. Optional: Distant Horizons and shaders with Iris.",
+    f3t: "Uses your Minecraft", f3: "Imports the official launcher's profiles and your .minecraft versions (Fabric, Forge, NeoForge, OptiFine) without downloading anything again.",
+    f4t: "Mod manager", f4: "Built-in Modrinth store, automatic dependencies, updates, mod profiles and a helper that finds the broken mod.",
+    f5t: "Servers with friends", f5: "Create Paper, Fabric or Vanilla servers on your PC. Tunnel with hidden IP, whitelist and invite code.",
+    f6t: "Datapacking Editor", f6: "Datapack editor with colors, autocomplete, a checker using the real version's commands, templates and reload in the open game.",
+    f7t: "Optimize the PC", f7: "Safe, reversible tweaks for Windows and Linux: dedicated GPU, power plan, Game Mode and GameMode.",
+    f8t: "Microsoft or offline account", f8: "Sign in with your original account (on Microsoft's website) or play offline in singleplayer and LAN.",
+    shots_title: "Inside", shots_sub: "Red and gold theme, in Portuguese, English and Spanish.",
+    s_home: "Home", s_play: "Play", s_servers: "Servers", s_dp: "Datapacks", s_opt: "Optimize PC",
+    dl_title: "Download", dl_sub: "Pick your system. Everything is free and installs just for your user, no administrator password.",
+    yours: "yours",
+    w1: "Download and open the installer.", w2: "If \"Windows protected your PC\" shows up, click More info → Run anyway.", w3: "Done: the shortcut is on the Desktop and in the Start menu.",
+    w_btn: "Installer (.exe)", w_port: "Portable version",
+    m1: "Download the .dmg for your Mac (Apple chip M1/M2/M3/M4 or Intel) and drag the app to Applications.", m2: "The first time, right-click the app → Open → Open (the app isn't signed by Apple).",
+    m_arm: "Apple chip (.dmg)", m_zip: "Script installer (.zip)",
+    l1: "Download and extract the .tar.gz.", l2: "In the folder, run <code>bash instalar.sh</code>. Works on any distro, even SteamOS, Silverblue and Alpine.", l3: "Open it from the app menu.",
+    l_btn: "Download (.tar.gz)", all_rel: "All versions and files:",
+    faq_title: "FAQ",
+    q1: "Do I need to own Minecraft?", a1: "To play with your original account (skin, premium servers, Realms), yes: you sign in on Microsoft's website and the launcher never sees your password. Without an account you can play offline in singleplayer and LAN.",
+    q2: "Why does Windows/Mac warn that the app is unknown?", a2: "Code signing is expensive and Chaortic is a free project. The code is open on GitHub for anyone to check. Only download it from this site or from GitHub.",
+    q3: "Does it touch my .minecraft worlds?", a3: "Only if you choose to play in the .minecraft folder. Removing an instance from the launcher never deletes your .minecraft, and importing worlds makes a copy.",
+    q4: "Are the \"Optimize PC\" tweaks safe?", a4: "Yes: everything is backed up and goes back to normal with \"Restore defaults\". On Mac the launcher only shows tips, because macOS doesn't allow changing this per app.",
+    q5: "Which languages does it have?", a5: "Portuguese, English and Spanish. It follows the system language, and you can change it in Settings & optimization → Settings → Language.",
+    q6: "I found a bug. Where do I report it?", a6: "Open an \"issue\" on GitHub describing what happened (you can attach the dados/erro.txt file):",
+    foot1: "Open source, MIT license.", foot2: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB."
+  },
+  es: {
+    nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
+    h1a: "Caos", h1b: "y", h1c: "luz", h1d: "en cada bloque.",
+    lead: "Un launcher de Minecraft gratis y de código abierto: instancias separadas, mods de FPS en 1 clic, servidores con amigos y un editor de datapacks completo.",
+    dl_generic: "Descargar", dl_win: "Descargar para Windows", dl_mac: "Descargar para Mac", dl_linux: "Descargar para Linux",
+    free: "Gratis · sin anuncios · sin login obligatorio", other_sys: "Otros sistemas:",
+    feat_title: "Qué hace", feat_sub: "Todo lo que necesitas para jugar, con o sin mods, solo o con amigos.",
+    f1t: "Instancias separadas", f1: "Cada instancia tiene sus propios mundos, mods y ajustes. Cualquier versión: releases, snapshots, beta, alpha e incluso versiones perdidas.",
+    f2t: "Pack FPS en 1 clic", f2: "Fabric con Sodium, Lithium, FerriteCore y otros optimizadores. Opcional: Distant Horizons y shaders con Iris.",
+    f3t: "Usa tu Minecraft", f3: "Importa los perfiles del launcher oficial y las versiones de tu .minecraft (Fabric, Forge, NeoForge, OptiFine) sin descargar nada de nuevo.",
+    f4t: "Gestor de mods", f4: "Tienda de Modrinth integrada, dependencias automáticas, actualizaciones, perfiles de mods y un asistente que encuentra el mod roto.",
+    f5t: "Servidores con amigos", f5: "Crea servidores Paper, Fabric o Vanilla en tu PC. Túnel con IP oculta, lista blanca y código de invitación.",
+    f6t: "Datapacking Editor", f6: "Editor de datapacks con colores, autocompletar, verificador con los comandos reales de la versión, plantillas y recarga en el juego abierto.",
+    f7t: "Optimizar el PC", f7: "Ajustes seguros y reversibles para Windows y Linux: GPU dedicada, plan de energía, Modo Juego y GameMode.",
+    f8t: "Cuenta Microsoft u offline", f8: "Entra con tu cuenta original (en la web de Microsoft) o juega offline en un jugador y LAN.",
+    shots_title: "Por dentro", shots_sub: "Tema rojo y dorado, en portugués, inglés y español.",
+    s_home: "Inicio", s_play: "Jugar", s_servers: "Servidores", s_dp: "Datapacks", s_opt: "Optimizar PC",
+    dl_title: "Descargar", dl_sub: "Elige tu sistema. Todo es gratis y se instala solo para tu usuario, sin contraseña de administrador.",
+    yours: "el tuyo",
+    w1: "Descarga y abre el instalador.", w2: "Si aparece \"Windows protegió su PC\", haz clic en Más información → Ejecutar de todas formas.", w3: "Listo: el acceso directo queda en el Escritorio y en el menú Inicio.",
+    w_btn: "Instalador (.exe)", w_port: "Versión portátil",
+    m1: "Descarga el .dmg de tu Mac (chip Apple M1/M2/M3/M4 o Intel) y arrastra la app a Aplicaciones.", m2: "La primera vez, clic derecho en la app → Abrir → Abrir (la app no está firmada por Apple).",
+    m_arm: "Chip Apple (.dmg)", m_zip: "Instalador por script (.zip)",
+    l1: "Descarga y extrae el .tar.gz.", l2: "En la carpeta, ejecuta <code>bash instalar.sh</code>. Funciona en cualquier distro, incluso SteamOS, Silverblue y Alpine.", l3: "Ábrelo desde el menú de aplicaciones.",
+    l_btn: "Descargar (.tar.gz)", all_rel: "Todas las versiones y archivos:",
+    faq_title: "Dudas",
+    q1: "¿Necesito tener Minecraft comprado?", a1: "Para jugar con tu cuenta original (skin, servidores premium, Realms), sí: el inicio de sesión es en la web de Microsoft y el launcher nunca ve tu contraseña. Sin cuenta puedes jugar offline en un jugador y LAN.",
+    q2: "¿Por qué Windows/Mac avisa que la app es desconocida?", a2: "La firma digital es cara y Chaortic es un proyecto gratis. El código está abierto en GitHub para que cualquiera lo revise. Descárgalo solo de este sitio o de GitHub.",
+    q3: "¿Toca mis mundos de .minecraft?", a3: "Solo si eliges jugar en la carpeta .minecraft. Quitar una instancia del launcher nunca borra tu .minecraft, e importar mundos hace una copia.",
+    q4: "¿Los ajustes de \"Optimizar PC\" son seguros?", a4: "Sí: todo se guarda en una copia y vuelve a la normalidad con \"Restaurar valores\". En Mac el launcher solo muestra consejos, porque macOS no permite cambiar eso por app.",
+    q5: "¿Qué idiomas tiene?", a5: "Portugués, inglés y español. Sigue el idioma del sistema, y se puede cambiar en Ajustes y optimización → Configuración → Idioma.",
+    q6: "Encontré un error. ¿Dónde aviso?", a6: "Abre un \"issue\" en GitHub contando lo que pasó (puedes adjuntar el archivo dados/erro.txt):",
+    foot1: "Código abierto, licencia MIT.", foot2: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB."
+  }
+};
+T.pt = { dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu" };
+document.querySelectorAll("[data-t]").forEach(el => {          // o HTML já é o português
+  if (!(el.dataset.t in T.pt)) T.pt[el.dataset.t] = el.innerHTML;
+});
+
+const os = (() => {
+  const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad|Android/i.test(ua)) return null;
+  if (/Win/i.test(p) || /Windows/i.test(ua)) return "windows";
+  if (/Mac/i.test(p) || /Mac OS X/i.test(ua)) return "mac";
+  if (/Linux|X11|CrOS/i.test(p + ua)) return "linux";
+  return null;
+})();
+
+let lang = "pt";
+const shotName = () => document.querySelector(".tabs [aria-selected=true]").dataset.shot;
+
+function setLang(l) {
+  lang = T[l] ? l : "pt";
+  document.documentElement.lang = { pt: "pt-BR", en: "en", es: "es" }[lang];
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const v = T[lang][el.dataset.t];
+    if (v !== undefined) el.innerHTML = v;
+  });
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  const key = { windows: "dl_win", mac: "dl_mac", linux: "dl_linux" }[os] || "dl_generic";
+  document.getElementById("main-dl-text").innerHTML = T[lang][key] || T.pt[key];
+  document.getElementById("shot").src = `img/${shotName()}-${lang}.jpg`;
+  try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
+}
+
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  document.getElementById("shot").src = `img/${b.dataset.shot}-${lang}.jpg`;
+}));
+
+// o card do sistema de quem está vendo vai primeiro e fica marcado
+if (os) {
+  const card = document.querySelector(`.dl .card[data-os="${os}"]`);
+  card.classList.add("me");
+  card.querySelector(".badge").hidden = false;
+  card.parentNode.prepend(card);
+  const first = card.querySelector(".btn.gold");
+  if (os === "mac") {   // chip Apple ou Intel? o navegador nem sempre conta; o padrão é o chip Apple
+    document.getElementById("main-dl").href = "#baixar";
+  } else if (first) {
+    document.getElementById("main-dl").href = first.href;
+  }
+}
+
+let saved = null;
+try { saved = localStorage.getItem("chaortic_lang"); } catch (e) {}
+const nav = (navigator.language || "pt").toLowerCase();
+setLang(saved || (nav.startsWith("pt") ? "pt" : nav.startsWith("es") ? "es" : "en"));
+
+// versão mais nova (se o GitHub responder)
+fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/latest")
+  .then(r => r.ok ? r.json() : null)
+  .then(j => { if (j && j.tag_name) document.getElementById("ver").textContent = j.tag_name.replace(/^v/, ""); })
+  .catch(() => {});
+</script>
+</body>
+</html>

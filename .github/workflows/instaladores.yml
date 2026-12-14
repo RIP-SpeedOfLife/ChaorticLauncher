@@ -16,7 +16,7 @@ jobs:
         runner: [macos-15, macos-15-intel]   # chip Apple e Intel
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Empacotar
         run: python3 tools/empacotar_mac.py
       - name: Instalar como um usuário faria
@@ -32,14 +32,18 @@ jobs:
           "$APP/python/bin/python3" "$APP/tools/smoke.py"
       - name: App .app com PyInstaller (.dmg)
         run: |
-          python3 -m venv /tmp/b && /tmp/b/bin/pip install -q pyinstaller -r requirements.txt
-          /tmp/b/bin/python -c "import tkinter; tkinter.Tcl()" || exit 0   # Python sem Tk: pula
+          # o Python do sistema (Homebrew) vem sem Tkinter: usa o Python portátil que o
+          # instalador acabou de baixar (tem Tk 8.6 nativo do Mac)
+          PY="$HOME/Library/Application Support/Chaortic Launcher App/python/bin/python3"
+          "$PY" -m venv /tmp/b && /tmp/b/bin/pip install -q pyinstaller -r requirements.txt
+          /tmp/b/bin/python -c "import tkinter; tkinter.Tcl()"
           /tmp/b/bin/pyinstaller --noconfirm --windowed --name "Chaortic Launcher" \
             --icon assets/icon.icns --add-data "assets:assets" --add-data "core/lang:core/lang" --collect-all customtkinter \
             --osx-bundle-identifier io.github.rip-speedoflife.chaorticlauncher main.py
           hdiutil create -volname "Chaortic Launcher" -srcfolder "dist/Chaortic Launcher.app" \
             -ov -format UDZO "ChaorticLauncher-${{ matrix.runner == 'macos-15' && 'apple-silicon' || 'intel' }}.dmg"
-      - uses: actions/upload-artifact@v4
+          test -s ChaorticLauncher-*.dmg
+      - uses: actions/upload-artifact@v5
         with:
           name: mac-${{ matrix.runner == 'macos-15' && 'apple-silicon' || 'intel' }}
           path: |
@@ -57,14 +61,14 @@ jobs:
           - { distro: "fedora:41",               prep: "dnf install -y python3 python3-tkinter curl", flag: "" }
           - { distro: "archlinux:latest",        prep: "pacman -Syu --noconfirm python tk curl", flag: "" }
           - { distro: "opensuse/tumbleweed",     prep: "zypper -n install curl tar gzip gawk", flag: "--portatil" }
-          - { distro: "alpine:3.20",             prep: "apk add bash python3 py3-tkinter py3-pip curl", flag: "" }
+          - { distro: "alpine:3.20",             prep: "apk add bash python3 python3-tkinter py3-pip curl", flag: "" }
           - { distro: "ghcr.io/void-linux/void-glibc-full", prep: "xbps-install -Syu xbps && xbps-install -y bash curl", flag: "--portatil" }
     runs-on: ubuntu-latest
     container: ${{ matrix.distro }}
     steps:
       - name: Preparar a distro
         run: ${{ matrix.prep }}
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Empacotar e instalar como um usuário faria
         shell: bash
         run: |
@@ -89,7 +93,7 @@ jobs:
   linux-janela:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Instalar e abrir o launcher numa tela virtual
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb
@@ -99,7 +103,7 @@ jobs:
           APP="$HOME/.local/share/chaortic-launcher-app"
           cp -r "$GITHUB_WORKSPACE/tools" "$APP/"
           xvfb-run -a "$APP/python/bin/python3" "$APP/tools/smoke.py"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: linux
           path: installers/linux/ChaorticLauncher-linux.tar.gz
