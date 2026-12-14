@@ -1,0 +1,1 @@
+"""Núcleo do Chaortic Launcher."""

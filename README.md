@@ -1,0 +1,117 @@
+# Chaortic Launcher
+
+> Caos (vermelho) e celestial (dourado). Launcher de Minecraft para Windows e Linux, de código aberto.
+
+**Destaques:** instâncias com Fabric/Forge/NeoForge/OptiFine e as versões da sua `.minecraft`,
+login Microsoft, gerenciador de mods com dependências inteligentes, servidores Paper/Fabric/Vanilla
+com túnel e convite por código, editor de NBT, **Datapacking Editor** (editor de datapacks com
+verificador de comandos, autocompletar, templates e recarregar no jogo) e otimizador reversível do
+Windows/Linux.
+
+## Rodar a partir do código
+
+Precisa do Python 3.12+.
+
+```
+pip install -r requirements.txt
+python main.py
+```
+
+No Windows também dá para usar `iniciar.bat`. Os dados (instâncias, contas, configurações) ficam
+na pasta `dados/` ao lado do código e **nunca** vão para o repositório.
+
+
+## Mandar para um amigo
+- **Windows:** mande o arquivo `Instalar Chaortic Launcher.exe`. Ele instala só para o usuário
+  (sem administrador), cria atalhos na Área de Trabalho e no Menu Iniciar e aparece em
+  Configurações → Aplicativos para desinstalar. Os dados dele ficam em `%APPDATA%\Chaortic Launcher`.
+  Como o programa não tem assinatura digital paga, o Windows pode mostrar "O Windows protegeu o
+  computador": é só clicar em *Mais informações → Executar assim mesmo*.
+- **Linux:** mande `ChaorticLauncher-linux.tar.gz` (veja `LEIA-ME-LINUX.txt` dentro dele).
+
+## Gerar de novo
+- `criar_exe.bat` → `ChaorticLauncher.exe` (portátil, usa a pasta `dados` ao lado) e
+  `Instalar Chaortic Launcher.exe`.
+- `py -3 tools/empacotar_linux.py` → `ChaorticLauncher-linux.tar.gz`.
+- `py -3 tools/gerar_assets.py <pasta com img1..img9>` → refaz logo, ícone e banner (`assets/`).
+
+
+Launcher de Minecraft para Windows 11 com:
+
+- **Usa o seu Minecraft**: botão **⬇ Importar do Minecraft** traz os perfis do launcher oficial e **qualquer versão** que já está na sua `.minecraft` (vanilla, snapshots, beta/alpha, Fabric, Forge, NeoForge, OptiFine). Pode jogar **na própria `.minecraft`** (mesmos mundos, mods, configs e prints, igual ao launcher oficial) ou numa pasta separada. Nada é baixado de novo: jars, bibliotecas, assets e o Java oficial são reaproveitados.
+- **Qualquer versão nova**: Java Vanilla com releases, snapshots e versões antigas (beta/alpha).
+- **Instâncias separadas**: cada uma tem a própria pasta `.minecraft` com mundos, mods, configs e prints (igual à opção "separar pastas por versão" do TLauncher, só que mais organizado).
+- **Dois motores**:
+  - 🧵 **Java + Fabric**: o Minecraft Java original com o **Pacote FPS** instalado em 1 clique (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix, Dynamic FPS, Krypton, More Culling, C2ME). Opcional: **Distant Horizons** e **Iris Shaders**.
+  - 🦀 **Horizon (Rust)**: usa o [Horizon](https://playhorizon.dev), o Minecraft reescrito em Rust, para o máximo de FPS no vanilla.
+- **Loja de mods** (Modrinth) dentro do launcher: busca, instala e já baixa as dependências (ex.: Fabric API). Também resource packs e shaders.
+- **Otimizador do Windows 11** (reversível): GPU dedicada forçada no jogo (essencial em notebook), plano Desempenho Máximo, Modo de Jogo e Game Bar sem gravação.
+- **Java automático**: baixa o Java certo de cada versão (runtime oficial da Mojang).
+- Flags de Java afinadas (G1GC) + **prioridade alta** do processo.
+- **Importar mundos** do `.minecraft` normal e das pastas por versão do TLauncher (cópia, o original não é tocado).
+
+## Como usar
+
+1. Baixe o código (ou o `.zip` da página do GitHub) e extraia num lugar fixo (ex.: `Documentos\ChaorticLauncher`).
+2. Dê dois cliques em **`iniciar.bat`**. Na primeira vez ele instala o Python (se faltar) e a interface.
+3. Em **Contas**, adicione seu nick (offline) ou entre com Microsoft.
+4. Em **Instâncias → Nova instância**, escolha o motor e a versão, e clique em **JOGAR**.
+5. Vá em **Otimizar PC → Aplicar otimizações** uma vez.
+
+Quer um `.exe`? Rode **`criar_exe.bat`**: ele gera o `ChaorticLauncher.exe` e o instalador na própria pasta.
+
+## Usar as versões e mundos do meu Minecraft
+
+1. **Instâncias → ⬇ Importar do Minecraft**.
+2. Marque os perfis/versões (ex.: `26.3`, `1.21.11`, `fabric-loader-...`, `neoforge-...`).
+3. Deixe marcado **"Jogar na pasta .minecraft"** para usar os mundos e mods de lá.
+
+Ou em **Nova instância → Minhas versões (.minecraft)**. Se a sua `.minecraft` está em outro lugar, troque em **Configurações → Pasta do Minecraft**.
+
+Atenção: na pasta compartilhada, a pasta `mods` é a mesma para todas as versões (como no launcher oficial). Mods de uma versão podem não abrir em outra; nesse caso use uma pasta separada.
+Remover uma instância que usa a `.minecraft` **não apaga** a `.minecraft`. Remover um mod manda o arquivo para `dados\lixeira`.
+
+## Onde ficam as coisas
+
+```
+ChaorticLauncher/
+  dados/
+    instances/<nome>/.minecraft/   ← mundos (saves), mods, config, resourcepacks...
+    versions/  libraries/  assets/ ← arquivos do jogo compartilhados (baixa uma vez só)
+    runtime/                       ← Java baixado automaticamente
+    accounts.json  settings.json
+```
+
+## Motor Horizon
+
+- Instale o Horizon pela página oficial: https://playhorizon.dev/docs/install
+- Se o launcher não achar o `horizon-launcher.exe` sozinho, indique o arquivo em **Configurações**.
+- O Horizon precisa de **conta Microsoft com o Minecraft Java comprado** (o login é feito pelo próprio Horizon: botão ⚙ da instância → "Entrar com conta Microsoft no Horizon").
+- Ele roda a versão que o Horizon suporta e não usa mods Fabric.
+
+## Login Microsoft no motor Java (opcional)
+
+A Microsoft exige um "Client ID" de aplicativo para logins de terceiros:
+1. Acesse https://portal.azure.com → *App registrations* → *New registration* (conta pessoal).
+2. Em *Authentication*, ative **"Allow public client flows"**.
+3. Copie o *Application (client) ID* e cole em **Configurações → Microsoft Client ID**.
+4. Apps novos podem precisar de aprovação da Mojang para acessar a API do Minecraft (formulário em https://aka.ms/mce-reviewappid).
+
+Sem isso, use a conta offline (singleplayer, LAN e servidores offline).
+
+## Desfazer as otimizações do Windows
+
+**Otimizar PC → Restaurar padrões** volta o plano de energia e os registros ao que eram antes (backup em `dados\winopt_backup.json`).
+
+## Problemas comuns
+
+- **O jogo fecha ao abrir**: veja `dados\instances\<nome>\ultimo_log.txt`. Geralmente é um mod incompatível: desative-o em ⚙ → Mods.
+- **FPS baixo em notebook**: confirme que está na tomada e que "Usar a placa de vídeo dedicada" foi aplicado.
+- **Erro do launcher**: ele grava `dados\erro.txt`.
+
+## Licença
+
+[MIT](LICENSE) — use, modifique e distribua à vontade, mantendo o aviso de copyright.
+
+Não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.
+"Minecraft" é uma marca da Mojang Synergies AB.

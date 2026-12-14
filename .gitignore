@@ -1,0 +1,16 @@
+# dados do usuário: contas, instâncias, mundos, configurações — NUNCA publicar
+dados/
+# builds e pacotes gerados
+build/
+dist/
+*.exe
+*.spec
+*.tar.gz
+*.zip
+# Python
+__pycache__/
+*.pyc
+# arquivos de trabalho
+PROMPT_CLAUDE_CODE.md
+*.chaortic_tmp
+.vscode/

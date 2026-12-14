@@ -1,0 +1,139 @@
+"""Busca e instalação de mods pelo Modrinth (com dependências obrigatórias automáticas)."""
+import json
+import os
+import urllib.parse
+
+from . import util
+
+API = "https://api.modrinth.com/v2"
+
+# Pacote de desempenho (todos para Fabric). Os que não existirem para a versão são pulados.
+FPS_PACK = [
+    ("sodium", "Sodium — motor de renderização muito mais rápido"),
+    ("lithium", "Lithium — otimiza física, IA e lógica do mundo"),
+    ("ferrite-core", "FerriteCore — reduz o uso de memória RAM"),
+    ("entityculling", "EntityCulling — não desenha entidades escondidas"),
+    ("immediatelyfast", "ImmediatelyFast — acelera HUD, textos e itens"),
+    ("modernfix", "ModernFix — carrega mais rápido e usa menos RAM"),
+    ("dynamic-fps", "Dynamic FPS — reduz o FPS quando o jogo está minimizado"),
+    ("krypton", "Krypton — otimiza a parte de rede"),
+    ("moreculling", "More Culling — esconde faces de blocos que não aparecem"),
+    ("c2me-fabric", "C2ME — gera e carrega chunks usando todos os núcleos"),
+]
+EXTRA_SHADERS = ("iris", "Iris — shaders compatíveis com o Sodium")
+EXTRA_HORIZONS = ("distanthorizons", "Distant Horizons — enxerga muito longe com LOD, sem matar o FPS")
+
+
+def _q(v):
+    return urllib.parse.quote(json.dumps(v, separators=(",", ":")))
+
+
+def search(query, mc_version=None, loader="fabric", project_type="mod", limit=30, index="relevance",
+           category=None, offset=0):
+    facets = [[f"project_type:{project_type}"]]
+    if category:
+        facets.append([f"categories:{category}"])
+    if mc_version:
+        facets.append([f"versions:{mc_version}"])
+    if loader and project_type == "mod":
+        facets.append([f"categories:{loader}"])
+    url = (f"{API}/search?query={urllib.parse.quote(query or '')}&limit={limit}"
+           f"&offset={offset}&index={index}&facets={_q(facets)}")
+    return util.get_json(url)["hits"]
+
+
+def project_versions(project, mc_version, loader="fabric"):
+    params = f"game_versions={_q([mc_version])}"
+    if loader:
+        params += f"&loaders={_q([loader])}"
+    return util.get_json(f"{API}/project/{urllib.parse.quote(project)}/version?{params}")
+
+
+def best_version(project, mc_version, loader="fabric"):
+    vs = project_versions(project, mc_version, loader)
+    if not vs:
+        return None
+    # preferir release > beta > alpha, depois a mais nova
+    rank = {"release": 0, "beta": 1, "alpha": 2}
+    vs.sort(key=lambda v: (rank.get(v.get("version_type"), 3), v["date_published"]), reverse=False)
+    best_type = rank.get(vs[0].get("version_type"), 3)
+    same = [v for v in vs if rank.get(v.get("version_type"), 3) == best_type]
+    return max(same, key=lambda v: v["date_published"])
+
+
+def _primary_file(version):
+    files = version.get("files", [])
+    return next((f for f in files if f.get("primary")), files[0] if files else None)
+
+
+def installed_index(mods_dir):
+    path = os.path.join(mods_dir, ".modrinth.json")
+    return util.read_json(path, {}), path
+
+
+def install(project, mc_version, loader, mods_dir, progress, _seen=None):
+    """Instala um mod e as dependências obrigatórias. Retorna lista de nomes instalados."""
+    _seen = _seen if _seen is not None else set()
+    if project in _seen:
+        return []
+    _seen.add(project)
+    v = best_version(project, mc_version, loader)
+    if v is None:
+        raise LookupError(f"'{project}' não tem versão para {loader} {mc_version}.")
+    pid = v["project_id"]
+    if pid in _seen and pid != project:
+        return []
+    _seen.add(pid)
+    index, ipath = installed_index(mods_dir)
+    installed = []
+    f = _primary_file(v)
+    if f is None:
+        return []
+    # remove versão antiga do mesmo projeto
+    old = index.get(pid)
+    if old and old.get("file") != f["filename"]:
+        for name in (old["file"], old["file"] + ".disabled"):
+            try:
+                os.remove(os.path.join(mods_dir, name))
+            except OSError:
+                pass
+    progress(f"Baixando {f['filename']}...", None)
+    util.download_file(f["url"], os.path.join(mods_dir, f["filename"]), f.get("hashes", {}).get("sha1"))
+    index = util.read_json(ipath, {})
+    index[pid] = {"file": f["filename"], "version": v["version_number"], "slug": project}
+    util.write_json(ipath, index)
+    installed.append(f["filename"])
+    for dep in v.get("dependencies", []):
+        if dep.get("dependency_type") == "required" and dep.get("project_id"):
+            try:
+                installed += install(dep["project_id"], mc_version, loader, mods_dir, progress, _seen)
+            except LookupError:
+                pass
+    return installed
+
+
+def install_fps_pack(mc_version, mods_dir, progress, shaders=False, horizons=False):
+    pack = list(FPS_PACK) + ([EXTRA_SHADERS] if shaders else []) + ([EXTRA_HORIZONS] if horizons else [])
+    ok, skipped = [], []
+    seen = set()
+    for i, (slug, desc) in enumerate(pack):
+        progress(f"Pacote FPS: {desc.split(' — ')[0]}", i / len(pack))
+        try:
+            install(slug, mc_version, "fabric", mods_dir, progress, seen)
+            ok.append(slug)
+        except Exception:
+            skipped.append(slug)
+    progress("Pacote FPS instalado", 1.0)
+    return ok, skipped
+
+
+def install_resource(project, mc_version, dest_dir, progress, loader=None):
+    """Resource packs / shader packs / data packs (loader="datapack")."""
+    os.makedirs(dest_dir, exist_ok=True)
+    v = best_version(project, mc_version, loader=loader)
+    if v is None:
+        raise LookupError("Sem versão compatível.")
+    f = _primary_file(v)
+    progress(f"Baixando {f['filename']}...", None)
+    util.download_file(f["url"], os.path.join(dest_dir, f["filename"]), f.get("hashes", {}).get("sha1"))
+    return f["filename"]
