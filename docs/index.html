@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chaortic Launcher — launcher de Minecraft</title>
-<meta name="description" content="Launcher de Minecraft gratuito e de código aberto para Windows, Mac e Linux: instâncias, Fabric com mods de FPS, servidores com os amigos, editor de datapacks e mais.">
+<title>Chaortic Launcher — Minecraft launcher</title>
+<meta name="description" content="Free and open-source Minecraft launcher for Windows, Mac and Linux: instances, Fabric with FPS mods, servers with friends, a datapack editor and more.">
 <meta property="og:title" content="Chaortic Launcher">
-<meta property="og:description" content="Launcher de Minecraft gratuito e de código aberto para Windows, Mac e Linux.">
+<meta property="og:description" content="Free and open-source Minecraft launcher for Windows, Mac and Linux.">
 <meta property="og:image" content="img/banner.png">
 <link rel="icon" href="img/icon.png">
 <style>
@@ -126,7 +126,7 @@
       <a href="#duvidas" data-t="nav_faq">Dúvidas</a>
       <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a>
     </nav>
-    <div class="lang" role="group" aria-label="Idioma / Language">
+    <div class="lang" role="group" aria-label="Language / Idioma">
       <button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button>
     </div>
   </div>
@@ -326,7 +326,10 @@ const T = {
     foot1: "Código abierto, licencia MIT.", foot2: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB."
   }
 };
-T.pt = { dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu" };
+T.pt = { dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu",
+         title: "Chaortic Launcher — launcher de Minecraft" };
+T.en.title = "Chaortic Launcher — Minecraft launcher";
+T.es.title = "Chaortic Launcher — launcher de Minecraft";
 document.querySelectorAll("[data-t]").forEach(el => {          // o HTML já é o português
   if (!(el.dataset.t in T.pt)) T.pt[el.dataset.t] = el.innerHTML;
 });
@@ -345,7 +348,8 @@ let lang = "pt";
 const shotName = () => document.querySelector(".tabs [aria-selected=true]").dataset.shot;
 
 function setLang(l) {
-  lang = T[l] ? l : "pt";
+  lang = T[l] ? l : "en";
+  document.title = T[lang].title;
   document.documentElement.lang = { pt: "pt-BR", en: "en", es: "es" }[lang];
   document.querySelectorAll("[data-t]").forEach(el => {
     const v = T[lang][el.dataset.t];
@@ -380,8 +384,7 @@ if (os) {
 
 let saved = null;
 try { saved = localStorage.getItem("chaortic_lang"); } catch (e) {}
-const nav = (navigator.language || "pt").toLowerCase();
-setLang(saved || (nav.startsWith("pt") ? "pt" : nav.startsWith("es") ? "es" : "en"));
+setLang(saved || "en");   // o site abre em inglês; quem escolher PT/ES fica com a escolha
 
 // versão mais nova (se o GitHub responder)
 fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/latest")
