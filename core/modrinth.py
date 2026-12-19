@@ -71,8 +71,10 @@ def installed_index(mods_dir):
     return util.read_json(path, {}), path
 
 
-def install(project, mc_version, loader, mods_dir, progress, _seen=None):
-    """Instala um mod e as dependências obrigatórias. Retorna lista de nomes instalados."""
+def install(project, mc_version, loader, mods_dir, progress, _seen=None, skip_if_present=None,
+            _is_dep=False):
+    """Instala um mod e as dependências obrigatórias. Retorna lista de nomes instalados.
+    skip_if_present(projeto) -> True pula uma DEPENDÊNCIA que já está na pasta."""
     _seen = _seen if _seen is not None else set()
     if project in _seen:
         return []
@@ -85,6 +87,22 @@ def install(project, mc_version, loader, mods_dir, progress, _seen=None):
         return []
     _seen.add(pid)
     index, ipath = installed_index(mods_dir)
+    if _is_dep:
+        old = index.get(pid)
+        if old and any(os.path.exists(os.path.join(mods_dir, n))
+                       for n in (old["file"], old["file"] + ".disabled")):
+            if os.path.exists(os.path.join(mods_dir, old["file"] + ".disabled")) and \
+                    not os.path.exists(os.path.join(mods_dir, old["file"])):
+                os.rename(os.path.join(mods_dir, old["file"] + ".disabled"),
+                          os.path.join(mods_dir, old["file"]))
+            return []                       # já instalada pelo launcher
+        if skip_if_present:
+            try:
+                proj = util.get_json(f"{API}/project/{pid}")
+            except Exception:
+                proj = {}
+            if proj and skip_if_present(proj):
+                return []
     installed = []
     f = _primary_file(v)
     if f is None:
@@ -104,11 +122,20 @@ def install(project, mc_version, loader, mods_dir, progress, _seen=None):
     util.write_json(ipath, index)
     installed.append(f["filename"])
     for dep in v.get("dependencies", []):
-        if dep.get("dependency_type") == "required" and dep.get("project_id"):
+        if dep.get("dependency_type") != "required":
+            continue
+        dep_pid = dep.get("project_id")
+        if not dep_pid and dep.get("version_id"):      # alguns mods apontam só a versão
             try:
-                installed += install(dep["project_id"], mc_version, loader, mods_dir, progress, _seen)
+                dep_pid = util.get_json(f"{API}/version/{dep['version_id']}")["project_id"]
+            except Exception:
+                dep_pid = None
+        if dep_pid:
+            try:
+                installed += install(dep_pid, mc_version, loader, mods_dir, progress, _seen,
+                                     skip_if_present, _is_dep=True)
             except LookupError:
-                pass
+                pass    # quem chamou confere o jar depois e avisa o que faltou
     return installed
 
 

@@ -96,7 +96,7 @@ def load(lang: str):
         except OSError:
             pass
     for b in blocks:
-        lines = [x for x in b.split("\n") if not x.startswith("#")]
+        lines = [x for x in b.strip("\n").split("\n") if not x.startswith("#")]
         if len(lines) < 3 or not lines[0]:
             continue
         # espaços nas pontas não contam (editores apagam); tr() devolve os do original

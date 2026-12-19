@@ -1280,3 +1280,11 @@ Versão para Mac (chip Apple e Intel) e instalador Linux para qualquer distro, a
 Mac version (Apple chip and Intel) and a Linux installer for any distro, even SteamOS, Silverblue and Alpine. The installers live in the installers/ folder.
 Versión para Mac (chip Apple e Intel) e instalador Linux para cualquier distro, incluso SteamOS, Silverblue y Alpine. Los instaladores están en la carpeta installers/.
 
+
+Dependência: {0}...
+Dependency: {0}...
+Dependencia: {0}...
+
+Instalei o mod, mas não achei no Modrinth: {0}\nProcure na Loja pelo nome ou baixe no site do mod.
+I installed the mod, but couldn't find on Modrinth: {0}\nSearch the Store by name or download it from the mod's website.
+Instalé el mod, pero no encontré en Modrinth: {0}\nBúscalo en la Tienda por nombre o descárgalo de la web del mod.

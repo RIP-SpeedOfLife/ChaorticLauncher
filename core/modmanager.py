@@ -53,6 +53,41 @@ def _read_toml_mods(text):
     return mods, deps
 
 
+def _toml_dep_kind(d):
+    """required / optional / incompatible / discouraged.
+    NeoForge usa type=; o Forge antigo usa mandatory=true|false."""
+    if "type" in d:
+        return d["type"].strip().lower()
+    if "mandatory" in d:
+        return "required" if d["mandatory"].strip().lower() == "true" else "optional"
+    return "required"
+
+
+def _jarjar_ids(z, names, depth=0):
+    """[(modId, é_neoforge)] dos jars em META-INF/jarjar (e dentro deles)."""
+    out = []
+    for n in sorted(names):
+        if not (n.startswith("META-INF/jarjar/") and n.endswith(".jar")):
+            continue
+        try:
+            iz = zipfile.ZipFile(io.BytesIO(z.read(n)))
+            inames = set(iz.namelist())
+            t = next((x for x in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml")
+                      if x in inames), None)
+            if t:
+                mods, _ = _read_toml_mods(iz.read(t).decode("utf-8", "replace"))
+                out += [(m.get("modId"), "neoforge" in t) for m in mods if m.get("modId")]
+            elif "fabric.mod.json" in inames:
+                meta = json.loads(iz.read("fabric.mod.json").decode("utf-8", "replace"),
+                                  strict=False)
+                out += [(i, False) for i in [meta.get("id")] + list(meta.get("provides", [])) if i]
+            if depth < 2:
+                out += _jarjar_ids(iz, inames, depth + 1)
+        except Exception:
+            pass
+    return out
+
+
 def _fabric_info(data, z, out):
     out["loader"] = "fabric"
     out["id"] = data.get("id")
@@ -117,11 +152,22 @@ def read_jar(path):
                         out["icon_path"] = m.get("logoFile")
                         out["provides"] = [x.get("modId") for x in mods[1:]]
                         for d in deps.get(out["id"], []):
-                            mand = d.get("mandatory", "true") == "true" or \
-                                d.get("type", "required").lower() == "required"
+                            kind = _toml_dep_kind(d)
                             side = d.get("side", "BOTH").upper()
-                            if mand and d.get("modId") and side != "SERVER":
+                            if not d.get("modId") or side == "SERVER":
+                                continue
+                            if kind == "required":
                                 out["depends"][d["modId"]] = d.get("versionRange", "*")
+                            elif kind == "incompatible":
+                                out["breaks"][d["modId"]] = d.get("versionRange", "*")
+                # jar-in-jar do Forge/NeoForge (ex.: Flywheel e Ponder dentro do Create)
+                inner = _jarjar_ids(z, names)
+                if inner:
+                    if not out["id"]:          # jar "casca" (ex.: mezz_config standalone)
+                        first = inner[0]
+                        out.update(loader="neoforge" if first[1] else "forge", id=first[0],
+                                   name=out["name"] or first[0])
+                    out["provides"] += [i for i, _ in inner if i != out["id"]]
             if out["version"].startswith("${"):
                 out["version"] = ""
     except (zipfile.BadZipFile, OSError, ValueError, KeyError):
@@ -158,7 +204,7 @@ def list_mods(mods_dir):
         p = os.path.join(mods_dir, f)
         st = os.stat(p)
         key = f.replace(".disabled", "")
-        stamp = f"{st.st_size}-{int(st.st_mtime)}"
+        stamp = f"v2-{st.st_size}-{int(st.st_mtime)}"   # v2: lê tipo da dependência e jarjar
         c = cache.get(key)
         if c and c.get("_stamp") == stamp:
             m = dict(c)
@@ -443,10 +489,103 @@ def apply_update(mod, version, progress):
     return name
 
 
+# id do mod (o que o jar declara) -> slug no Modrinth, quando são diferentes
+MOD_ID_SLUG = {
+    "fabric": "fabric-api", "fabric-api": "fabric-api", "cloth-config2": "cloth-config",
+    "cloth_config": "cloth-config", "architectury": "architectury-api",
+    "yet_another_config_lib_v3": "yacl", "yet-another-config-lib": "yacl", "owo": "owo-lib",
+    "kotlinforforge": "kotlin-for-forge", "fabric-language-kotlin": "fabric-language-kotlin",
+    "mezz_config": "mezz-config", "jei": "jei", "sodium": "sodium", "iris": "iris",
+    "playeranimator": "playeranimator", "puzzleslib": "puzzles-lib", "forgeconfigapiport":
+    "forge-config-api-port", "balm": "balm", "geckolib": "geckolib", "moonlight": "moonlight",
+    "collective": "collective", "lithostitched": "lithostitched", "resourcefullib":
+    "resourceful-lib", "bookshelf": "bookshelf-lib", "citadel": "citadel", "terrablender":
+    "terrablender", "curios": "curios", "trinkets": "trinkets", "modmenu": "modmenu",
+}
+
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def find_project(dep_id, mc_version, loader):
+    """Acha no Modrinth o projeto de um id de mod. Só aceita quando o nome bate de verdade
+    (para não instalar um mod errado). Devolve o slug ou None."""
+    cands = [MOD_ID_SLUG.get(dep_id), dep_id, dep_id.replace("_", "-")]
+    for c in [c for c in dict.fromkeys(cands) if c]:
+        try:
+            if modrinth.best_version(c, mc_version, loader):
+                return c
+        except Exception:
+            pass
+    try:
+        hits = modrinth.search(dep_id.replace("_", " "), mc_version, loader, limit=10)
+    except Exception:
+        return None
+    want = _norm(dep_id)
+    for h in hits:
+        if want in (_norm(h.get("slug")), _norm(h.get("title"))):
+            return h["slug"]
+    return None
+
+
+def _ids_here(mods_dir):
+    return _provided(list_mods(mods_dir), only_enabled=False)
+
+
 def install_missing(dep_id, mc_version, loader, mods_dir, progress):
-    """Tenta instalar uma dependência que falta pelo id do mod (slug no Modrinth)."""
-    slug = _fabric_api_alias(dep_id).replace("_", "-")
-    return modrinth.install(slug, mc_version, loader, mods_dir, progress)
+    """Instala uma dependência que falta pelo id do mod. Se ela já está na pasta, só liga."""
+    have = _ids_here(mods_dir)
+    for i in (dep_id, _fabric_api_alias(dep_id)):
+        m = have.get(i)
+        if m:
+            if not m["enabled"]:
+                set_enabled(m, True)
+            return [m["file"].replace(".disabled", "")]
+    slug = find_project(dep_id, mc_version, loader)
+    if not slug:
+        raise LookupError(dep_id)
+    return modrinth.install(slug, mc_version, loader, mods_dir, progress,
+                            skip_if_present=_skip_present(mods_dir))
+
+
+def _skip_present(mods_dir):
+    """Para modrinth.install: não baixa de novo uma dependência que já está na pasta (mesmo
+    instalada à mão ou desligada); se estiver desligada, liga."""
+    def check(project):
+        have = _ids_here(mods_dir)
+        for key in (project.get("slug"), (project.get("slug") or "").replace("-", "_"),
+                    {v: k for k, v in MOD_ID_SLUG.items()}.get(project.get("slug"))):
+            m = have.get(key) if key else None
+            if m:
+                if not m["enabled"]:
+                    set_enabled(m, True)
+                return True
+        return False
+    return check
+
+
+def install_with_deps(slug, mc_version, loader, mods_dir, progress):
+    """Instala um mod da loja com todas as dependências: as que o Modrinth lista e também
+    as que o próprio jar pede (o Modrinth às vezes esquece alguma).
+    Devolve (arquivos instalados, dependências que não achei)."""
+    files = modrinth.install(slug, mc_version, loader, mods_dir, progress,
+                             skip_if_present=_skip_present(mods_dir))
+    missing, tried = [], set()
+    for _ in range(4):                       # dependências das dependências
+        mods = list_mods(mods_dir)
+        need = [p["dep"] for p in problems(mods, mc_version)
+                if p["kind"] == "missing" and p["dep"] not in tried]
+        if not need:
+            break
+        for dep in dict.fromkeys(need):
+            tried.add(dep)
+            progress(f"Dependência: {dep}...", None)
+            try:
+                files += install_missing(dep, mc_version, loader, mods_dir, progress)
+            except Exception:
+                missing.append(dep)
+    return files, missing
 
 
 # ------------------------------------------------------------------ trocar versão do jogo

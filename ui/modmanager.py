@@ -377,8 +377,14 @@ class ModsPage(ctk.CTkFrame):
 
         def work():
             if kind == "mod":
-                return modrinth.install(slug, c["mc_version"], self.loader(), self.mods_dir(),
-                                        self.app.progress)
+                files, missing = mm.install_with_deps(slug, c["mc_version"], self.loader(),
+                                                      self.mods_dir(), self.app.progress)
+                if missing:
+                    self.after(0, lambda: messagebox.showwarning(
+                        "Dependências",
+                        "Instalei o mod, mas não achei no Modrinth: " + ", ".join(missing) +
+                        "\nProcure na Loja pelo nome ou baixe no site do mod."))
+                return files
             if kind == "datapack":
                 return [modrinth.install_resource(slug, c["mc_version"],
                                                   os.path.join(gd, "saves", world, "datapacks"),
