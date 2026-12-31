@@ -692,6 +692,9 @@ class App(ctk.CTk):
 
 def friendly_error(e):
     s = str(e)
+    if "CERTIFICATE_VERIFY_FAILED" in s:
+        return ("Este computador não conseguiu confirmar que o site é verdadeiro. Confira a data e a "
+                "hora do Windows; um antivírus ou a rede também podem causar isto.") + "\n\n" + s
     if isinstance(e, (util.urllib.error.URLError,)) or "urlopen" in s or "getaddrinfo" in s:
         return "Sem conexão com a internet (ou o servidor não respondeu).\n\n" + s
     if isinstance(e, (TypeError, AttributeError, KeyError, IndexError)) and e.__traceback__:

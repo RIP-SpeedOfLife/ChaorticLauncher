@@ -240,6 +240,13 @@ class Comando(unittest.TestCase):
         self.assertIn("a/b.jar", cmd[cmd.index("-cp") + 1])
         self.assertIn("-Da=" + util.APP_NAME, cmd)
 
+    def test_certificados_sem_os_do_windows(self):
+        import ssl
+        with mock.patch.object(ssl.SSLContext, "load_default_certs", lambda *a, **k: None):
+            ctx = util.ssl_context()
+        self.assertGreater(ctx.cert_store_stats()["x509_ca"], 100)
+        self.assertEqual((ctx.verify_mode, ctx.check_hostname), (ssl.CERT_REQUIRED, True))
+
     def test_fabric_estragado_e_reinstalado(self):
         c = instances.create("Fab", "1.21", "fabric", 2048)
         instances.update("Fab", version_id="fabric-x")

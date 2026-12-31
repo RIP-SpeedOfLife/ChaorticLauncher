@@ -209,3 +209,11 @@ Dos formas de iniciar sesión con Microsoft: con Horizon o directo con Chaortic 
 Abre perfis feitos por outros launchers, que davam erro ao iniciar.
 Opens profiles made by other launchers, which failed to start.
 Abre perfiles hechos por otros launchers, que daban error al iniciar.
+
+Downloads funcionam em Windows novo, onde faltava um certificado (erro CERTIFICATE_VERIFY_FAILED).
+Downloads work on a fresh Windows, where a certificate was missing (CERTIFICATE_VERIFY_FAILED error).
+Las descargas funcionan en un Windows nuevo, donde faltaba un certificado (error CERTIFICATE_VERIFY_FAILED).
+
+Este computador não conseguiu confirmar que o site é verdadeiro. Confira a data e a hora do Windows; um antivírus ou a rede também podem causar isto.
+This computer couldn't confirm that the site is genuine. Check the Windows date and time; an antivirus or the network can also cause this.
+Este equipo no pudo confirmar que el sitio es auténtico. Revisa la fecha y la hora de Windows; un antivirus o la red también pueden causarlo.

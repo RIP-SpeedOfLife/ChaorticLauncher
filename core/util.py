@@ -6,6 +6,7 @@ import os
 import platform
 import re
 import shutil
+import ssl
 import sys
 import threading
 import time
@@ -16,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 APP_NAME = "ChaorticLauncher"
 APP_TITLE = "Chaortic Launcher"
-APP_VERSION = "2.2.2"
+APP_VERSION = "2.2.3"
 USER_AGENT = f"{APP_NAME}/{APP_VERSION} (launcher pessoal)"
 
 
@@ -218,6 +219,24 @@ def log_error(*exc):
 
 
 # ---------------------------------------------------------------- HTTP
+def ssl_context():
+    """Certificados do sistema mais os da Mozilla (certifi). O Windows só baixa um certificado
+    raiz quando um programa dele precisa; num PC novo ele falta e o Python recusava o site."""
+    ctx = ssl.create_default_context()
+    ctx.set_alpn_protocols(["http/1.1"])
+    try:
+        import certifi
+        ctx.load_verify_locations(certifi.where())
+    except (ImportError, OSError):
+        pass                              # fica só com os do sistema
+    return ctx
+
+
+# vale para todo urlopen do launcher
+urllib.request.install_opener(urllib.request.build_opener(
+    urllib.request.HTTPSHandler(context=ssl_context())))
+
+
 def _request(url, data=None, headers=None, method=None, timeout=30):
     h = {"User-Agent": USER_AGENT}
     if headers:
