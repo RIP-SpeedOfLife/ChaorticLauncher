@@ -1,0 +1,31 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.ripspeedoflife.chaortic'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'io.github.ripspeedoflife.chaortic'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.1.0-teste'
+    }
+    testOptions.unitTests.includeAndroidResources = true
+    buildTypes {
+        release {                       // versão de teste: assinada com a chave de teste deste PC
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
+}

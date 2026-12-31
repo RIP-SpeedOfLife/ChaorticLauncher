@@ -1,0 +1,14 @@
+<resources>
+    <color name="bg">#160602</color>
+    <color name="card">#2A0F08</color>
+    <color name="accent">#C8141E</color>
+    <color name="gold">#F5BE14</color>
+    <style name="Chaortic" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorPrimaryDark">@color/bg</item>
+        <item name="android:colorAccent">@color/gold</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+    </style>
+</resources>
