@@ -291,6 +291,51 @@ def accounts_text():
         return str(e)
 
 
+def _java_whole(home):
+    """Tem a máquina virtual e as classes? (O Horizon só olha se o java existe.)"""
+    for r in (home, os.path.join(home, "jre.bundle", "Contents", "Home")):
+        vm = [os.path.join(r, *p) for p in (("bin", "server", "jvm.dll"), ("lib", "server", "libjvm.so"),
+                                            ("lib", "server", "libjvm.dylib"))]
+        old = glob.glob(os.path.join(r, "lib", "**", "rt.jar"), recursive=True)      # Java 8
+        if old or (any(os.path.isfile(x) for x in vm) and os.path.isfile(os.path.join(r, "lib", "modules"))):
+            return True
+    return False
+
+
+def repair_java(instance, progress):
+    """Um download interrompido deixa o Java pela metade e o Horizon o usa assim ("missing `server`
+    JVM"). `java install` confere os arquivos e baixa só os que faltam. Cada Java passa por isso uma
+    vez, e de novo se um dia faltar o principal."""
+    home = next((i.get("home") for i in instances_info() if i.get("name") == instance), None)
+    base = ""
+    while home and os.path.dirname(home) != home and not base:
+        home = os.path.dirname(home)
+        if os.path.isdir(os.path.join(home, "minecraft", "runtime")):
+            base = os.path.join(home, "minecraft", "runtime")
+    if not base:
+        return                            # ainda não baixou nenhum: o próprio Horizon baixa
+    done = auth.settings().get("horizon_java_ok") or []
+    for comp in sorted(os.listdir(base)):
+        homes = glob.glob(os.path.join(glob.escape(os.path.join(base, comp)), "*", glob.escape(comp)))
+        whole = bool(homes) and all(_java_whole(h) for h in homes)
+        if not homes or (whole and comp in done):
+            continue
+        progress("Conferindo o Java do Horizon...", None)
+        try:
+            run("java", "install", comp, timeout=1800)
+        except Exception as e:
+            if whole:
+                continue                  # sem internet, mas dá para jogar
+            raise RuntimeError("O Java do Horizon está incompleto e não deu para baixar de novo.\n\n"
+                               + str(e)) from e
+        if not all(_java_whole(h) for h in homes):
+            raise RuntimeError("O Java do Horizon continua incompleto depois de baixar de novo. Um "
+                               "antivírus pode estar apagando o arquivo jvm.dll.")
+        st = auth.settings()
+        st["horizon_java_ok"] = sorted(set(st.get("horizon_java_ok") or []) | {comp})
+        auth.save_settings(st)
+
+
 def play(instance, progress, on_exit=None, extra_args=(), java=False):
     """java=True: instância Minecraft Java do Horizon (o Horizon baixa o jogo e o Java)."""
     if not has_account():
@@ -311,6 +356,8 @@ def play(instance, progress, on_exit=None, extra_args=(), java=False):
         create_instance(instance)
     elif instance not in instance_names():
         raise RuntimeError(f"A instância '{instance}' não existe mais no Horizon.")
+    else:
+        repair_java(instance, progress)
     progress("Iniciando o Minecraft pelo Horizon..." if java else "Iniciando o Horizon...", 1.0)
     args = ["play", "--instance", instance]
     for a in extra_args:

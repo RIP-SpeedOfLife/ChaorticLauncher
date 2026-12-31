@@ -165,6 +165,7 @@ def duplicate(name, new_name=None):
     new = unique_name(new_name or f"{name} cópia")
     shutil.copytree(os.path.join(INSTANCES, name), os.path.join(INSTANCES, new),
                     ignore=shutil.ignore_patterns("natives"))
+    update(new, horizon_twin=None)        # a cópia do Horizon é da original
     return new
 
 
@@ -294,6 +295,46 @@ def _strip_mem(args):
     return " ".join(a for a in (args or "").split() if not a.startswith(("-Xmx", "-Xms")))
 
 
+def version_game_dir(version_id):
+    """A pasta do jogo que o TLauncher separa para a versão (versions/<nome>, com mods e mundos
+    dela), ou None. No launcher oficial ali só ficam o .json e o .jar."""
+    d = os.path.join(util.minecraft_dir(), "versions", version_id)
+
+    def used(sub):
+        try:
+            return bool(os.listdir(os.path.join(d, sub)))
+        except OSError:
+            return False
+    if used("mods") or used("saves") or os.path.isfile(os.path.join(d, "options.txt")):
+        return d
+    return None
+
+
+def wrong_folder():
+    """Instâncias importadas antes da 2.2.4 que abrem na .minecraft geral, mas cuja versão tem a
+    própria pasta: [(nome, pasta certa)]."""
+    root = os.path.normcase(os.path.abspath(util.minecraft_dir()))
+    out = []
+    for c in list_instances():
+        if c.get("source") != "minecraft" or not c.get("version_id") or c.get("folder_asked") or \
+                os.path.normcase(os.path.abspath(c.get("game_dir") or ".")) != root:
+            continue
+        d = version_game_dir(c["version_id"])
+        if d:
+            out.append((c["name"], d))
+    return out
+
+
+def use_version_folders(items, yes):
+    """Só troca a pasta em que a instância abre: nenhum arquivo sai do lugar. A cópia do Horizon
+    feita com a pasta errada deixa de ser usada (ela continua na lista)."""
+    for name, d in items:
+        if yes:
+            update(name, game_dir=d, horizon_twin=None, folder_asked=True)
+        else:
+            update(name, folder_asked=True)
+
+
 def create_from_minecraft(version_id, name=None, shared=True, game_dir_path=None, java_args=""):
     """Cria uma instância que roda uma versão da .minecraft (qualquer uma: vanilla, snapshot,
     Fabric, Forge, NeoForge, OptiFine...). shared=True usa a .minecraft (ou a pasta do perfil)
@@ -302,7 +343,8 @@ def create_from_minecraft(version_id, name=None, shared=True, game_dir_path=None
     lay = mojang.layout_minecraft()
     loader = mojang.detect_loader(version_id, lay)
     base = mojang.base_game_version(version_id, lay)
-    shared_dir = (game_dir_path or util.minecraft_dir()) if shared else None
+    shared_dir = (game_dir_path or version_game_dir(version_id) or util.minecraft_dir()) \
+        if shared else None
     return create(name or version_id, base, loader, fps_options=not shared, source="minecraft",
                   version_id=version_id, shared_dir=shared_dir, jvm_extra=_strip_mem(java_args))
 

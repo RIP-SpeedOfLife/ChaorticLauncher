@@ -172,6 +172,7 @@ class App(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.show("HomePage")
         self.after(80, self._pump)
+        self.after(1500, self._ask_folders)
         # packs vinculados a mundos: o editor sincroniza em segundo plano, então vai primeiro
         self._todo = sorted(self.pages.classes, key=lambda k: k != "DatapackPage" or
                             not datapack.links())
@@ -573,6 +574,20 @@ class App(ctk.CTk):
                 self.play(cfg, checked=True)
         self.status.configure(text="Conferindo os mods…")
         self.task(check, done, "Não foi possível conferir os mods")
+
+    def _ask_folders(self):
+        """Instâncias do TLauncher importadas com a pasta errada: pergunta uma vez se troca."""
+        items = instances.wrong_folder()
+        if not items or self.closing:
+            return
+        names = "\n".join("• " + n for n, _ in items[:10]) + ("\n…" if len(items) > 10 else "")
+        yes = messagebox.askyesno(
+            "Pasta das instâncias",
+            i18n.tr("Estas instâncias têm mods e mundos próprios, mas estão abrindo na .minecraft geral:") +
+            f"\n\n{names}\n\n" +
+            i18n.tr("Usar a pasta própria de cada uma? Nenhum arquivo é movido ou apagado."))
+        instances.use_version_folders(items, yes)
+        self.instances_changed()
 
     def _no_auth(self, name, why):
         """A conta não autenticou: pergunta se joga offline (ou pelo Horizon, quando é ele que
@@ -1126,7 +1141,7 @@ class ImportMinecraftDialog(ctk.CTkToplevel):
         for cb, vid, name, gdir, jargs in self.checks:
             if not cb.get():
                 continue
-            gd = (gdir or util.minecraft_dir()) if shared else None
+            gd = (gdir or instances.version_game_dir(vid) or util.minecraft_dir()) if shared else None
             if (vid, gd or "") in self._existing:
                 continue
             try:

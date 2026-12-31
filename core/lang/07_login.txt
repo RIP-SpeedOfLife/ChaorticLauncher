@@ -217,3 +217,35 @@ Las descargas funcionan en un Windows nuevo, donde faltaba un certificado (error
 Este computador não conseguiu confirmar que o site é verdadeiro. Confira a data e a hora do Windows; um antivírus ou a rede também podem causar isto.
 This computer couldn't confirm that the site is genuine. Check the Windows date and time; an antivirus or the network can also cause this.
 Este equipo no pudo confirmar que el sitio es auténtico. Revisa la fecha y la hora de Windows; un antivirus o la red también pueden causarlo.
+
+Instâncias do TLauncher abrem na pasta delas, com os mods e mundos certos.
+TLauncher instances open in their own folder, with the right mods and worlds.
+Las instancias de TLauncher se abren en su propia carpeta, con los mods y mundos correctos.
+
+Conserta sozinho o Java do Horizon quando o download ficou pela metade.
+Repairs Horizon's Java by itself when the download was cut short.
+Repara solo el Java de Horizon cuando la descarga quedó a medias.
+
+Conferindo o Java do Horizon...
+Checking Horizon's Java...
+Revisando el Java de Horizon...
+
+O Java do Horizon está incompleto e não deu para baixar de novo.
+Horizon's Java is incomplete and couldn't be downloaded again.
+El Java de Horizon está incompleto y no se pudo descargar de nuevo.
+
+O Java do Horizon continua incompleto depois de baixar de novo. Um antivírus pode estar apagando o arquivo jvm.dll.
+Horizon's Java is still incomplete after downloading it again. An antivirus may be deleting the jvm.dll file.
+El Java de Horizon sigue incompleto tras descargarlo de nuevo. Un antivirus puede estar borrando el archivo jvm.dll.
+
+Pasta das instâncias
+Instance folders
+Carpetas de las instancias
+
+Estas instâncias têm mods e mundos próprios, mas estão abrindo na .minecraft geral:
+These instances have their own mods and worlds, but are opening in the general .minecraft:
+Estas instancias tienen sus propios mods y mundos, pero se abren en la .minecraft general:
+
+Usar a pasta própria de cada uma? Nenhum arquivo é movido ou apagado.
+Use each one's own folder? No file is moved or deleted.
+¿Usar la carpeta propia de cada una? No se mueve ni se borra ningún archivo.

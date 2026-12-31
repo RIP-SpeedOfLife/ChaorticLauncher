@@ -71,6 +71,20 @@ class Principal(unittest.TestCase):
                 roda(lambda: "Conta H" in jogou)
         self.assertFalse([a for a in avisos if a[0] == "showerror"])
 
+    def test_pergunta_a_pasta_uma_vez(self):
+        from core import util
+        d = os.path.join(util.minecraft_dir(), "versions", "TLx")
+        os.makedirs(os.path.join(d, "saves", "Mundo"))
+        instances.create("DoTL", "26.3", source="minecraft", version_id="TLx",
+                         shared_dir=util.minecraft_dir())
+        self.app._ask_folders()
+        self.assertEqual(avisos[-1][1], "Pasta das instâncias")
+        self.assertIn("DoTL", avisos[-1][2])
+        self.assertEqual(instances.game_dir("DoTL"), d)
+        n = len(avisos)
+        self.app._ask_folders()
+        self.assertEqual(len(avisos), n)
+
     def test_sem_autenticar_pergunta_se_entra_offline(self):
         nova("SemRede")
         escrever = {"selected": "u", "accounts": [{"type": "msa", "name": "Ana", "uuid": "u"}]}

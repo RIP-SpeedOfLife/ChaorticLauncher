@@ -102,6 +102,57 @@ class Contas(unittest.TestCase):
             with self.assertRaises(horizon.NoSession):
                 horizon.session("u")
 
+    def test_java_do_horizon_pela_metade(self):
+        raiz = pasta("hz-java")
+        java = os.path.join(raiz, "minecraft", "runtime", "java-x", "windows-x64", "java-x")
+        escrever(os.path.join(java, "bin", "java.exe"), "x")
+        casa = os.path.join(raiz, "run", "instances", "a")
+        pedidos = []
+
+        def baixa(*a, **k):
+            pedidos.append(a)
+            escrever(os.path.join(java, "bin", "server", "jvm.dll"), "x")
+            escrever(os.path.join(java, "lib", "modules"), "x")
+        with mock.patch.object(horizon, "instances_info", lambda: [{"name": "A", "home": casa}]):
+            with mock.patch.object(horizon, "run", mock.Mock(side_effect=RuntimeError("sem rede"))), \
+                    self.assertRaisesRegex(RuntimeError, "incompleto"):
+                horizon.repair_java("A", NADA)
+            with mock.patch.object(horizon, "run", lambda *a, **k: None), \
+                    self.assertRaisesRegex(RuntimeError, "antivírus"):
+                horizon.repair_java("A", NADA)
+            with mock.patch.object(horizon, "run", baixa):
+                horizon.repair_java("A", NADA)
+                horizon.repair_java("A", NADA)          # já conferido
+                self.assertEqual(pedidos, [("java", "install", "java-x")])
+                os.remove(os.path.join(java, "bin", "server", "jvm.dll"))
+                horizon.repair_java("A", NADA)
+                self.assertEqual(len(pedidos), 2)
+                horizon.repair_java("Outra", NADA)
+
+    def test_pasta_propria_do_tlauncher(self):
+        lay = mojang.layout_minecraft()
+        for v in ("TL", "TL2", "Oficial"):
+            escrever(mojang.version_json_path(v, lay), json.dumps({"id": v, "mainClass": "x"}))
+        for v in ("TL", "TL2"):
+            escrever(os.path.join(lay.versions, v, "mods", "a.jar"), "x")
+        certa = os.path.join(lay.versions, "TL")
+        self.assertEqual(instances.create_from_minecraft("TL", "Nova TL")["game_dir"], certa)
+        self.assertEqual(instances.create_from_minecraft("Oficial", "Of")["game_dir"], util.minecraft_dir())
+        self.assertIsNone(instances.create_from_minecraft("TL", "Sep", shared=False)["game_dir"])
+        for n, v in (("Velha", "TL"), ("Velha2", "TL2")):
+            instances.create(n, v, source="minecraft", version_id=v, shared_dir=util.minecraft_dir())
+        instances.update("Velha", horizon_twin="X")
+        achou = dict(instances.wrong_folder())
+        self.assertEqual(achou, {"Velha": certa, "Velha2": os.path.join(lay.versions, "TL2")})
+        instances.use_version_folders([("Velha", certa)], True)
+        instances.use_version_folders([("Velha2", "")], False)
+        self.assertEqual(instances.game_dir("Velha"), certa)
+        self.assertIsNone(instances.get("Velha")["horizon_twin"])
+        self.assertEqual(instances.game_dir("Velha2"), util.minecraft_dir())
+        self.assertEqual(instances.wrong_folder(), [])
+        instances.delete("Velha")
+        self.assertTrue(os.path.isfile(os.path.join(certa, "mods", "a.jar")))
+
     def test_copia_que_abre_pelo_horizon(self):
         instances.create("Orig", "1.21", "fabric", 3000)
         gd = instances.game_dir("Orig")
