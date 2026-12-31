@@ -103,7 +103,7 @@ def prepare(mc, progress=lambda *a: None):
     os.makedirs(d, exist_ok=True)
     work = os.path.join(d, "_gen")
     shutil.rmtree(work, ignore_errors=True)
-    os.makedirs(work)
+    os.makedirs(work, exist_ok=True)        # caminho longo demais pode sobrar da vez anterior
     try:
         vj = mojang.fetch_vanilla_json(mc, progress)
         srv = (vj.get("downloads") or {}).get("server")

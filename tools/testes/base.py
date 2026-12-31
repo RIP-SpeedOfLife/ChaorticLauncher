@@ -1,6 +1,7 @@
 """Base dos testes de regressão: dados temporários, .minecraft falsa e rede desligada.
 Rodar todos: py -3 -m unittest discover -s tools/testes -p "teste_*.py" """
 import atexit
+import importlib.util
 import json
 import os
 import shutil
@@ -36,6 +37,14 @@ def sem_rede(url, *a, **k):
 
 util._request = util.get_bytes = sem_rede
 NADA = lambda *a, **k: None  # noqa: E731
+
+
+def copia(modulo):
+    """O módulo carregado de novo, só para o teste: telas.py desliga funções do original."""
+    spec = importlib.util.spec_from_file_location(modulo.__name__ + "_copia", modulo.__file__)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
 
 
 def pasta(nome):

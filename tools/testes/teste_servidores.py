@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest import mock
 
-from base import NADA, escrever, ler, na_lixeira
+from base import NADA, copia, escrever, ler, na_lixeira
 from core import nbt, network, paperconf, server, util
 
 SERVIDOR = """import sys, time
@@ -71,11 +71,11 @@ class Parar(unittest.TestCase):
         self.assertEqual(log, ["abriu", "fechou"])
 
     def test_prazo_da_porta(self):
-        pedidos = []
-        with mock.patch.object(network, "_soap", lambda a, args: pedidos.append(dict(args))), \
-                mock.patch.object(network, "public_ip", lambda: "203.0.113.9"), \
-                mock.patch.object(network, "lan_ip", lambda: "127.0.0.1"):
-            network.upnp_open(25565)
+        pedidos, rede = [], copia(network)
+        with mock.patch.object(rede, "_soap", lambda a, args: pedidos.append(dict(args))), \
+                mock.patch.object(rede, "public_ip", lambda: "203.0.113.9"), \
+                mock.patch.object(rede, "lan_ip", lambda: "127.0.0.1"):
+            rede.upnp_open(25565)
         self.assertGreater(pedidos[0]["NewLeaseDuration"], 0)
 
 

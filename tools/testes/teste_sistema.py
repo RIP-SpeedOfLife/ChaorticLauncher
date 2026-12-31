@@ -7,6 +7,7 @@ from unittest import mock
 import base
 from core import instalacao, linuxopt, util, winopt
 
+winopt = base.copia(winopt)
 NO_WINDOWS = unittest.skipUnless(os.name == "nt", "só no Windows")
 
 
