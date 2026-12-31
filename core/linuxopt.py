@@ -185,7 +185,7 @@ def apply(gamemode=True, gpu=True, glthread=True, power=True, log=print, **_):
         elif cur == "performance":
             log("✔ Perfil de energia já está em performance")
         else:
-            backup = util.read_json(BACKUP) or {}
+            backup = util.read_dict(BACKUP)
             backup.setdefault("power", cur)
             util.write_json(BACKUP, backup)
             code, _o = _run(["powerprofilesctl", "set", "performance"])
@@ -198,11 +198,13 @@ def apply(gamemode=True, gpu=True, glthread=True, power=True, log=print, **_):
 
 def restore(log=print):
     _save_enabled({})
-    backup = util.read_json(BACKUP)
-    if backup and backup.get("power") and _which("powerprofilesctl"):
+    backup = util.read_dict(BACKUP)
+    if backup.get("power") and _which("powerprofilesctl"):
         code, _o = _run(["powerprofilesctl", "set", backup["power"]])
-        log(f"✔ Perfil de energia de volta para: {backup['power']}" if code == 0 else
-            "✖ Não foi possível voltar o perfil de energia")
+        if code != 0:               # o perfil antigo continua salvo para tentar de novo
+            log("✖ Não foi possível voltar o perfil de energia")
+            return
+        log(f"✔ Perfil de energia de volta para: {backup['power']}")
     if os.path.isfile(BACKUP):
         os.remove(BACKUP)
     log("✔ Ajustes do jogo desligados. O sistema está como antes.")

@@ -2036,3 +2036,7 @@ Estructura inesperada: algún valor no es del tipo que el juego espera aquí.
 O pack.mcmeta não é um JSON válido. Arrume o erro (ou exclua o arquivo) e tente de novo.
 pack.mcmeta isn't valid JSON. Fix the error (or delete the file) and try again.
 El pack.mcmeta no es un JSON válido. Corrige el error (o elimina el archivo) e inténtalo de nuevo.
+
+✖ {0} ajuste(s) não voltaram ao original. Clique em Restaurar padrões para tentar de novo.
+✖ {0} setting(s) were not restored. Click Restore defaults to try again.
+✖ {0} ajuste(s) no volvieron al original. Haz clic en Restaurar valores para intentarlo de nuevo.

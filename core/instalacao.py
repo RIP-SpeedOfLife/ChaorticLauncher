@@ -41,6 +41,8 @@ def is_installed_copy() -> bool:
 
 # ---------------------------------------------------------------- Windows
 def _ps(script: str) -> str:
+    # sem isto o PowerShell responde na página de código do console e perde os acentos
+    script = "[Console]::OutputEncoding=[Text.Encoding]::UTF8;" + script
     r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
                        creationflags=NO_WINDOW)
@@ -112,13 +114,15 @@ def uninstall_windows(remove_data: bool):
         targets.append(installed_data_dir())
     # o .exe está rodando: um .cmd temporário apaga as pastas assim que ele fechar
     targets = [t for t in targets if _safe_target(t)]
-    lines = ["@echo off", "for /l %%i in (1,1,30) do ("]
-    lines += [f'  if exist "{t}" rmdir /s /q "{t}" 2>nul' for t in targets]
-    lines.append("  " + " ".join(f'if not exist "{t}"' for t in targets) + " goto fim")
+    # UTF-8 (chcp 65001): a pasta do usuário pode ter acento ou outro alfabeto
+    names = [t.replace("%", "%%") for t in targets]
+    lines = ["@echo off", "chcp 65001 >nul", "for /l %%i in (1,1,30) do ("]
+    lines += [f'  if exist "{t}" rmdir /s /q "{t}" 2>nul' for t in names]
+    lines.append("  " + " ".join(f'if not exist "{t}"' for t in names) + " goto fim")
     lines += ["  ping -n 2 127.0.0.1 >nul", ")", ":fim", '(goto) 2>nul & del "%~f0"']
     import tempfile
     script = os.path.join(tempfile.gettempdir(), "chaortic_desinstalar.cmd")
-    with open(script, "w", encoding="mbcs", errors="replace") as f:
+    with open(script, "w", encoding="utf-8", newline="") as f:
         f.write("\r\n".join(lines) + "\r\n")
     subprocess.Popen(["cmd", "/c", script], creationflags=NO_WINDOW,
                      cwd=os.path.expanduser("~"), close_fds=True)
