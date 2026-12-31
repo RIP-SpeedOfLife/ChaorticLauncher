@@ -245,3 +245,47 @@ Estas instancias tienen sus propios mods y mundos, pero se abren en la .minecraf
 Usar a pasta própria de cada uma? Nenhum arquivo é movido ou apagado.
 Use each one's own folder? No file is moved or deleted.
 ¿Usar la carpeta propia de cada una? No se mueve ni se borra ningún archivo.
+
+Uma instância só: ela fica na pasta do Chaortic e abre com a conta Microsoft, sem cópia separada.
+A single instance: it lives in Chaortic's folder and opens with the Microsoft account, with no separate copy.
+Una sola instancia: queda en la carpeta de Chaortic y se abre con la cuenta Microsoft, sin copia aparte.
+
+Sim = abrir esta instância pelo Horizon, com a sua conta
+Yes = open this instance through Horizon, with your account
+Sí = abrir esta instancia con Horizon, con tu cuenta
+
+Sim = mover os mundos, mods e configurações desta instância da pasta do TLauncher para a do Chaortic e abrir com a sua conta (no TLauncher eles deixam de aparecer)
+Yes = move this instance's worlds, mods and settings from TLauncher's folder to Chaortic's and open it with your account (they stop showing in TLauncher)
+Sí = mover los mundos, mods y ajustes de esta instancia de la carpeta de TLauncher a la de Chaortic y abrirla con tu cuenta (dejan de aparecer en TLauncher)
+
+Sim = fazer uma cópia desta instância que abre pelo Horizon, com a sua conta (a original não muda)
+Yes = make a copy of this instance that opens through Horizon, with your account (the original stays the same)
+Sí = hacer una copia de esta instancia que se abre con Horizon, con tu cuenta (la original no cambia)
+
+Não = entrar offline mesmo assim
+No = play offline anyway
+No = entrar sin conexión de todos modos
+
+Os mundos e mods novos da cópia (Microsoft) vêm junto. A cópia continua na lista.
+New worlds and mods from the (Microsoft) copy come along. The copy stays in the list.
+Los mundos y mods nuevos de la copia (Microsoft) también vienen. La copia sigue en la lista.
+
+Preparando a instância...
+Preparing the instance...
+Preparando la instancia...
+
+Não foi possível preparar a instância
+Couldn't prepare the instance
+No se pudo preparar la instancia
+
+Um arquivo está em uso. Feche o Minecraft e o TLauncher e tente de novo. Nada foi movido.
+A file is in use. Close Minecraft and TLauncher and try again. Nothing was moved.
+Un archivo está en uso. Cierra Minecraft y TLauncher e inténtalo de nuevo. No se movió nada.
+
+A .minecraft está em outro disco. Copie a instância em vez de mover.
+The .minecraft folder is on another drive. Copy the instance instead of moving it.
+La .minecraft está en otro disco. Copia la instancia en vez de moverla.
+
+O Horizon não aceitou a pasta do Chaortic. A instância continua como estava.
+Horizon didn't accept Chaortic's folder. The instance stays as it was.
+Horizon no aceptó la carpeta de Chaortic. La instancia sigue como estaba.

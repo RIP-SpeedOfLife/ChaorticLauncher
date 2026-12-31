@@ -151,6 +151,89 @@ class Contas(unittest.TestCase):
         instances.delete("Velha")
         self.assertTrue(os.path.isfile(os.path.join(certa, "mods", "a.jar")))
 
+    def _do_tlauncher(self, nome):
+        lay = mojang.layout_minecraft()
+        escrever(mojang.version_json_path(nome, lay), json.dumps({"id": nome, "mainClass": "x"}))
+        d = os.path.join(lay.versions, nome)
+        escrever(os.path.join(d, "saves", "Casa", "level.dat"), "original")
+        escrever(os.path.join(d, "mods", "a.jar"), "a")
+        escrever(os.path.join(d, "options.txt"), "fov:1")
+        instances.create(nome, "1.21", "fabric", 2048, source="minecraft", version_id=nome, shared_dir=d)
+        return d
+
+    def test_move_do_tlauncher_tudo_ou_nada(self):
+        d = self._do_tlauncher("Mover")
+        real, n = os.rename, []
+
+        def falha(a, b):
+            n.append(a)
+            if len(n) == 3:
+                raise PermissionError("em uso")
+            real(a, b)
+        with mock.patch.object(instances.os, "rename", falha), self.assertRaisesRegex(RuntimeError, "Nada foi"):
+            instances.bring_home("Mover")
+        self.assertEqual(ler(os.path.join(d, "saves", "Casa", "level.dat")), "original")
+        self.assertEqual(sorted(os.listdir(d)), ["Mover.json", "mods", "options.txt", "saves"])
+        self.assertEqual(instances.game_dir("Mover"), d)
+        instances.bring_home("Mover")
+        g = instances.game_dir("Mover")
+        self.assertTrue(g.startswith(util.INSTANCES))
+        for f in ("saves/Casa/level.dat", "mods/a.jar", "options.txt"):
+            self.assertTrue(os.path.isfile(os.path.join(g, f)), f)
+        self.assertEqual(os.listdir(d), ["Mover.json"])      # a versão continua lá
+        instances.create("Geral", "1.21", source="minecraft", version_id="Mover",
+                         shared_dir=util.minecraft_dir())
+        instances.bring_home("Geral")                          # a .minecraft geral nunca é movida
+        self.assertEqual(instances.game_dir("Geral"), util.minecraft_dir())
+
+    def test_traz_o_que_foi_jogado_na_copia(self):
+        instances.create("Una", "1.21", "fabric", 2048)
+        instances.create("Una H", "1.21", "fabric", 2048)
+        instances.update("Una H", engine="horizon")
+        instances.update("Una", horizon_twin="Una H")
+        a, b = instances.game_dir("Una"), instances.game_dir("Una H")
+        for w, x, y in (("Igual", "1", "1"), ("Jogado", "1", "2")):
+            escrever(os.path.join(a, "saves", w, "level.dat"), x)
+            escrever(os.path.join(b, "saves", w, "level.dat"), y)
+        escrever(os.path.join(b, "saves", "Novo", "level.dat"), "3")
+        escrever(os.path.join(b, "mods", "novo.jar"), "x")
+        instances.take_twin("Una")
+        self.assertEqual(sorted(instances.list_worlds("Una")),
+                         ["Igual", "Jogado", "Jogado (Microsoft)", "Novo"])
+        self.assertEqual(ler(os.path.join(a, "saves", "Jogado", "level.dat")), "1")
+        self.assertEqual(ler(os.path.join(a, "saves", "Jogado (Microsoft)", "level.dat")), "2")
+        self.assertTrue(os.path.isfile(os.path.join(a, "mods", "novo.jar")))
+        self.assertEqual(len(instances.list_worlds("Una H")), 3)
+        self.assertIsNone(instances.horizon_twin("Una"))
+
+    def test_horizon_abre_a_pasta_do_launcher(self):
+        instances.create("Liga", "1.21", "fabric", 2048)
+        g = instances.game_dir("Liga")
+        escrever(os.path.join(g, "saves", "Casa", "level.dat"), "m")
+        base, feitas = pasta("hz-liga"), {}
+
+        def cria(nome, mc, loader):
+            home = os.path.join(base, "x")
+            escrever(os.path.join(home, "options.txt"), "o")
+            feitas[nome] = home
+            return {"name": nome, "home": home}
+        with mock.patch.object(horizon, "create_java_instance", cria), \
+                mock.patch.object(horizon, "instances_info",
+                                  lambda: [{"name": n, "home": h, "java": {"minecraft": "1.21"}} for n, h in feitas.items()
+                                           if os.path.isdir(h)]):
+            h = instances.link_horizon("Liga")
+            home = feitas[h]
+            self.assertEqual(ler(os.path.join(home, "saves", "Casa", "level.dat")), "m")
+            escrever(os.path.join(home, "saves", "Casa", "novo.dat"), "n")       # o jogo grava pelo atalho
+            self.assertTrue(os.path.isfile(os.path.join(g, "saves", "Casa", "novo.dat")))
+            self.assertEqual(instances.link_horizon("Liga"), h)
+            instances.rename("Liga", "Liga2")
+            self.assertEqual(instances.link_horizon("Liga2"), h)
+            self.assertTrue(os.path.isfile(os.path.join(home, "saves", "Casa", "level.dat")))
+            self.assertIsNone(instances.get(instances.duplicate("Liga2"))["horizon_link"])
+            instances.delete("Liga2")
+            self.assertFalse(os.path.lexists(home))
+
     def test_copia_que_abre_pelo_horizon(self):
         instances.create("Orig", "1.21", "fabric", 3000)
         gd = instances.game_dir("Orig")

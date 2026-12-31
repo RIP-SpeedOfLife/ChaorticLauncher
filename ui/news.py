@@ -14,6 +14,9 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
+    ("2.2.6", "Dezembro 2026", [
+        "Uma instância só: ela fica na pasta do Chaortic e abre com a conta Microsoft, sem cópia separada.",
+    ]),
     ("2.2.5", "Dezembro 2026", [
         "Instâncias do TLauncher abrem na pasta delas, com os mods e mundos certos.",
         "O jogo aberto pelo Horizon usa o Java conferido pelo Chaortic (erro \"missing server JVM\").",

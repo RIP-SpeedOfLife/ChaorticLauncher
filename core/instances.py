@@ -148,6 +148,7 @@ def delete(name):
         raise ValueError("Nome de instância inválido.")
     if not os.path.isdir(root):
         return
+    _unlink((get(name) or {}).get("horizon_link"))
     # muda de nome antes: com algum arquivo em uso isto falha e nada é apagado pela metade
     gone = os.path.join(util.DATA, "lixeira", f"excluindo-{int(time.time() * 1000)}")
     os.makedirs(os.path.dirname(gone), exist_ok=True)
@@ -158,6 +159,12 @@ def delete(name):
 def rename(old, new):
     new = unique_name(new, old)
     os.rename(os.path.join(INSTANCES, old), os.path.join(INSTANCES, new))
+    link = (get(new) or {}).get("horizon_link")
+    if link:
+        try:
+            _relink(link, game_dir(new))
+        except OSError:
+            pass                              # link_horizon refaz ao jogar
     return new
 
 
@@ -165,7 +172,7 @@ def duplicate(name, new_name=None):
     new = unique_name(new_name or f"{name} cópia")
     shutil.copytree(os.path.join(INSTANCES, name), os.path.join(INSTANCES, new),
                     ignore=shutil.ignore_patterns("natives"))
-    update(new, horizon_twin=None)        # a cópia do Horizon é da original
+    update(new, horizon_twin=None, horizon_link=None)      # a ligação com o Horizon é da original
     return new
 
 
@@ -398,6 +405,164 @@ def through_horizon(name, worlds=True):
             shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
     update(name, horizon_twin=new["name"])      # só no fim: se a cópia falhar, tenta de novo
     return new
+
+
+# ---------------------------------------------------------------- uma instância só, aberta pelo Horizon
+def folder_kind(name):
+    """"own": pasta do Chaortic; "version": a que o TLauncher separou (versions/<nome>); "shared":
+    a .minecraft geral ou outra pasta de fora, que não se move."""
+    cfg = get(name) or {}
+    if not cfg.get("game_dir"):
+        return "own"
+    d = os.path.normcase(os.path.abspath(cfg["game_dir"]))
+    v = os.path.join(util.minecraft_dir(), "versions", cfg.get("version_id") or "")
+    return "version" if cfg.get("version_id") and d == os.path.normcase(os.path.abspath(v)) else "shared"
+
+
+def bring_home(name):
+    """Move os mundos, mods e configurações de versions/<nome> para a pasta do Chaortic. O .json e o
+    .jar da versão ficam. Tudo ou nada: se um item não puder ir, os outros voltam."""
+    if folder_kind(name) != "version":
+        return
+    cfg = get(name)
+    src, dst = cfg["game_dir"], os.path.join(INSTANCES, name, ".minecraft")
+    os.makedirs(dst, exist_ok=True)
+    if os.stat(src).st_dev != os.stat(dst).st_dev:
+        raise RuntimeError("A .minecraft está em outro disco. Copie a instância em vez de mover.")
+    items = [e for e in os.listdir(src) if e.lower() != "natives" and not (
+        os.path.isfile(os.path.join(src, e)) and e.lower().endswith((".json", ".jar")))]
+    for e in items:
+        d = os.path.join(dst, e)
+        if os.path.isdir(d) and not os.listdir(d):
+            os.rmdir(d)
+        elif os.path.lexists(d):
+            raise RuntimeError(f"Já existe '{e}' na pasta do Chaortic. Nada foi movido.")
+    done = []
+    try:
+        for e in items:
+            os.rename(os.path.join(src, e), os.path.join(dst, e))
+            done.append(e)
+        update(name, game_dir=None, moved_from=src)
+    except OSError as err:
+        for e in reversed(done):
+            os.rename(os.path.join(dst, e), os.path.join(src, e))
+        raise RuntimeError("Um arquivo está em uso. Feche o Minecraft e o TLauncher e tente de novo. "
+                           "Nada foi movido.") from err
+
+
+def twin_worlds(name):
+    """Mundos da cópia "(Microsoft)" que a instância não tem ou que foram jogados nela:
+    [(pasta, nome novo)]."""
+    twin = horizon_twin(name)
+    if not twin:
+        return []
+    src, dst = (os.path.join(game_dir(n), "saves") for n in (twin["name"], name))
+    out = []
+    for w in list_worlds(twin["name"]):
+        a, b = (os.path.join(d, w, "level.dat") for d in (src, dst))
+        if not os.path.isfile(a):
+            continue
+        new = w
+        if os.path.isdir(os.path.join(dst, w)):
+            if os.path.isfile(b) and util.sha1_file(a) == util.sha1_file(b):
+                continue                  # ninguém jogou na cópia
+            new = f"{w} (Microsoft)"
+        i = 2
+        while os.path.lexists(os.path.join(dst, new)):
+            new, i = f"{w} (Microsoft {i})", i + 1
+        out.append((os.path.join(src, w), new))
+    return out
+
+
+def take_twin(name):
+    """Copia para a instância esses mundos e os mods postos na cópia, e deixa de usar a cópia, que
+    continua na lista."""
+    worlds = twin_worlds(name)
+    need = sum(os.path.getsize(os.path.join(r, f)) for w, _ in worlds
+               for r, _, fs in os.walk(w) for f in fs)
+    if need + (1 << 30) > shutil.disk_usage(util.DATA).free:
+        raise RuntimeError("Falta espaço no disco para copiar a instância.")
+    saves = os.path.join(game_dir(name), "saves")
+    os.makedirs(saves, exist_ok=True)
+    for src, new in worlds:
+        tmp = os.path.join(saves, new + ".copiando")
+        shutil.rmtree(tmp, ignore_errors=True)
+        shutil.copytree(src, tmp, ignore=shutil.ignore_patterns("session.lock"))
+        os.rename(tmp, os.path.join(saves, new))
+    twin = horizon_twin(name)
+    if twin:
+        have = {m["file"].removesuffix(".disabled").lower() for m in list_mods(name)}
+        add_mod_files(name, [os.path.join(mods_dir(twin["name"]), m["file"]) for m in list_mods(twin["name"])
+                             if m["enabled"] and m["file"].lower() not in have])
+        update(name, horizon_twin=None)
+
+
+def _is_link(path):
+    return os.path.islink(path) or (hasattr(os.path, "isjunction") and os.path.isjunction(path))
+
+
+def _unlink(link):
+    """Tira só o atalho de pasta que o launcher criou, nunca o que está dentro."""
+    home = (link or {}).get("home") if isinstance(link, dict) else None
+    if home and _is_link(home):
+        os.unlink(home) if os.path.islink(home) else os.rmdir(home)
+
+
+def _link(home, target):
+    if util.os_name() == "windows":
+        import _winapi
+        _winapi.CreateJunction(os.path.abspath(target), home)      # não pede administrador
+    else:
+        os.symlink(os.path.abspath(target), home)
+
+
+def _relink(link, target):
+    """O atalho aponta para esta pasta? (ela muda quando a instância troca de nome)"""
+    home = link["home"]
+    if _is_link(home) and os.path.realpath(home) != os.path.realpath(target):
+        _unlink(link)
+        _link(home, target)
+
+
+def link_horizon(name):
+    """Deixa o Horizon abrir ESTA instância: no Horizon ela é um atalho para a pasta daqui, sem
+    copiar nada. Devolve o nome dela no Horizon."""
+    from . import horizon
+    cfg = get(name)
+    if folder_kind(name) != "own":
+        raise RuntimeError("Só dá para ligar ao Horizon uma instância na pasta do Chaortic.")
+    if cfg["loader"] not in ("vanilla", "fabric", "forge", "neoforge", "quilt"):
+        raise RuntimeError("O Horizon não abre instâncias com OptiFine. Crie uma com Fabric.")
+    target = game_dir(name)
+    os.makedirs(target, exist_ok=True)
+    link = cfg.get("horizon_link") or {}
+    if link:
+        # primeiro o atalho: ao listar, o Horizon esquece a instância cuja pasta não abre
+        _relink(link, target)
+        if any(i.get("name") == link["name"] and i.get("java") for i in horizon.instances_info()):
+            return link["name"]
+        _unlink(link)
+    if cfg.get("source") == "minecraft" and cfg.get("version_id"):
+        from . import mojang
+        base = mojang.base_game_version(cfg["version_id"], mojang.layout_minecraft())
+        if base != cfg["mc_version"]:
+            cfg = update(name, mc_version=base)
+    used = {n.lower() for n in horizon.instance_names()}
+    hname, i = f"{name} (Chaortic)", 2
+    while hname.lower() in used:
+        hname, i = f"{name} (Chaortic {i})", i + 1
+    info = horizon.create_java_instance(hname, cfg["mc_version"], cfg["loader"])
+    home = os.path.normpath(info["home"])
+    if any(os.path.isdir(os.path.join(home, s)) and os.listdir(os.path.join(home, s))
+           for s in ("saves", "mods")):
+        raise RuntimeError("O Horizon criou a instância com arquivos dentro. Nada foi mudado.")
+    shutil.rmtree(home)                   # acabou de nascer: só tem as opções padrão
+    _link(home, target)
+    if not any(i.get("name") == hname for i in horizon.instances_info()):
+        _unlink({"home": home})
+        raise RuntimeError("O Horizon não aceitou a pasta do Chaortic. A instância continua como estava.")
+    update(name, horizon_link={"name": hname, "home": home})
+    return hname
 
 
 def adopt_horizon_java(info, copy_from_minecraft=(), ram_mb=None):

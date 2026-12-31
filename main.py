@@ -599,18 +599,31 @@ class App(ctk.CTk):
                                    "\n\n" + only):
                 self.play(instances.get(name) or {"name": name}, checked=True, offline=True)
             return
+        kind = instances.folder_kind(name)
+        cfg = instances.get(name) or {}
+        if cfg.get("horizon_link"):
+            self._play_linked(name)
+            return
         twin = instances.horizon_twin(name)
-        if twin:
+        if kind == "shared" and twin:
             self.play(twin)
             return
-        r = messagebox.askyesnocancel(
-            "Conta Microsoft", head +
-            i18n.tr("Sim = fazer uma cópia desta instância que abre pelo Horizon, com a sua conta (a original "
-                    "não muda)\nNão = entrar offline mesmo assim") + "\n\n" + only)
+        yes = {"own": "Sim = abrir esta instância pelo Horizon, com a sua conta",
+               "version": "Sim = mover os mundos, mods e configurações desta instância da pasta do TLauncher "
+                          "para a do Chaortic e abrir com a sua conta (no TLauncher eles deixam de aparecer)",
+               "shared": "Sim = fazer uma cópia desta instância que abre pelo Horizon, com a sua conta (a "
+                         "original não muda)"}[kind]
+        extra = i18n.tr("Os mundos e mods novos da cópia (Microsoft) vêm junto. A cópia continua na "
+                        "lista.") + "\n\n" if twin else ""
+        r = messagebox.askyesnocancel("Conta Microsoft", head + i18n.tr(yes) + "\n" +
+                                      i18n.tr("Não = entrar offline mesmo assim") + "\n\n" + extra + only)
         if r is None:
             return
         if not r:
             self.play(instances.get(name) or {"name": name}, checked=True, offline=True)
+            return
+        if kind != "shared":
+            self._play_linked(name)
             return
         worlds = messagebox.askyesno("Copiar a instância", "Copiar os mundos também?")
 
@@ -623,7 +636,20 @@ class App(ctk.CTk):
             self.play(new)
         self.task(work, done, "Não foi possível copiar")
 
-    def play(self, cfg, checked=False, offline=False):
+    def _play_linked(self, name):
+        """A própria instância, aberta pelo Horizon."""
+        def work():
+            self.progress("Preparando a instância...", None)
+            instances.bring_home(name)
+            instances.take_twin(name)
+            return instances.link_horizon(name)
+
+        def done(hname):
+            self.instances_changed()
+            self.play(instances.get(name) or {"name": name}, checked=True, through=hname)
+        self.task(work, done, "Não foi possível preparar a instância")
+
+    def play(self, cfg, checked=False, offline=False, through=None):
         name = cfg["name"]
         if name in self.running and self.running[name].poll() is None:
             messagebox.showinfo("Já aberto", f"'{name}' já está rodando.")
@@ -640,6 +666,12 @@ class App(ctk.CTk):
 
         if cfg["loader"] == "horizon":
             fn = lambda: horizon.play(name, self.progress, on_exit)
+        elif through:
+            def fn():
+                horizon.set_java_options(through, cfg.get("ram_mb"), cfg.get("jvm_extra") or "")
+                proc = horizon.play(through, self.progress, on_exit, java=True)
+                instances.update(name, last_played=time.time())
+                return proc
         elif cfg.get("engine") == "horizon":
             hname = cfg.get("horizon_instance", name)
             fn = lambda: horizon.play(hname, self.progress, on_exit, java=True)

@@ -42,7 +42,8 @@ class Principal(unittest.TestCase):
 
     def test_horizon_novo_oferece_a_copia(self):
         from core import horizon
-        nova("Conta")
+        from core import util
+        instances.create("Conta", "1.21", "fabric", 2048, shared_dir=util.minecraft_dir())
         auth.add_offline("Teste")
         jogou = []
 
@@ -69,6 +70,26 @@ class Principal(unittest.TestCase):
                 respostas["Conta Microsoft"] = True
                 self.app.play(instances.get("Conta"))
                 roda(lambda: "Conta H" in jogou)
+        self.assertFalse([a for a in avisos if a[0] == "showerror"])
+
+    def test_a_propria_instancia_abre_pelo_horizon(self):
+        from core import horizon
+        nova("Minha")
+        auth.add_offline("Teste")
+        abriu = []
+
+        def joga(h, *a, **k):
+            abriu.append(h)
+            return Processo()
+        with mock.patch.object(launch, "launch", mock.Mock(side_effect=horizon.NoSession("motivo"))), \
+                mock.patch.object(instances, "link_horizon", lambda n: "Minha (Chaortic)"), \
+                mock.patch.object(horizon, "set_java_options", lambda *a: None), \
+                mock.patch.object(horizon, "play", joga):
+            self.app.play(instances.get("Minha"), checked=True)
+            roda(lambda: abriu)
+            roda(lambda: not self.app.busy)
+        self.assertEqual(abriu, ["Minha (Chaortic)"])
+        self.assertIn("Minha", self.app.running)          # um card só
         self.assertFalse([a for a in avisos if a[0] == "showerror"])
 
     def test_pergunta_a_pasta_uma_vez(self):
