@@ -512,10 +512,6 @@ Ahora la instancia es {0}.\nCopia de los mods:\n{1}
 ⏳ The game is open: mod changes apply the next time it opens.
 ⏳ El juego está abierto: los cambios en los mods valen cuando se abra de nuevo.
 
-Não consegui mudar (o jogo está usando?):\n
-Couldn't change (is the game using it?):\n
-No pude cambiar (¿lo está usando el juego?):\n
-
 Perfil…
 Profile…
 Perfil…
@@ -1288,3 +1284,27 @@ Dependencia: {0}...
 Instalei o mod, mas não achei no Modrinth: {0}\nProcure na Loja pelo nome ou baixe no site do mod.
 I installed the mod, but couldn't find on Modrinth: {0}\nSearch the Store by name or download it from the mod's website.
 Instalé el mod, pero no encontré en Modrinth: {0}\nBúscalo en la Tienda por nombre o descárgalo de la web del mod.
+
+A busca pelo mod quebrado de '{0}' parou no meio e deixou mods desligados.\n\nVoltar os mods como estavam antes dela?\n(Não = deixar como estão agora)
+The broken mod search for '{0}' stopped halfway and left mods turned off.\n\nPut the mods back as they were before it?\n(No = leave them as they are now)
+La búsqueda del mod roto de '{0}' se quedó a medias y dejó mods apagados.\n\n¿Volver a poner los mods como estaban antes?\n(No = dejarlos como están ahora)
+
+Nenhum mod sozinho causa o problema: ele não apareceu em nenhum teste.\n\nVou voltar todos os mods como estavam.
+No single mod causes the problem: it did not show up in any test.\n\nI'll put all the mods back as they were.
+Ningún mod por sí solo causa el problema: no apareció en ninguna prueba.\n\nVolveré a poner todos los mods como estaban.
+
+O problema está num destes, que só funcionam juntos:\n\n   {0}\n\nVou voltar todos os mods como estavam.
+The problem is in one of these, which only work together:\n\n   {0}\n\nI'll put all the mods back as they were.
+El problema está en uno de estos, que solo funcionan juntos:\n\n   {0}\n\nVolveré a poner todos los mods como estaban.
+
+Esta instância não usa mods: ela não tem Fabric, Quilt, Forge nem NeoForge.
+This instance does not use mods: it has no Fabric, Quilt, Forge or NeoForge.
+Esta instancia no usa mods: no tiene Fabric, Quilt, Forge ni NeoForge.
+
+Sem conexão com o Modrinth. Tente de novo.
+No connection to Modrinth. Try again.
+Sin conexión con Modrinth. Inténtalo de nuevo.
+
+Não consegui atualizar:\n{0}
+I couldn't update:\n{0}
+No pude actualizar:\n{0}

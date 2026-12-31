@@ -28,6 +28,11 @@ def _q(v):
     return urllib.parse.quote(json.dumps(v, separators=(",", ":")))
 
 
+def _loaders(loader):
+    """O Paper também roda os plugins feitos para Spigot e Bukkit."""
+    return ["paper", "spigot", "bukkit"] if loader == "paper" else [loader]
+
+
 def search(query, mc_version=None, loader="fabric", project_type="mod", limit=30, index="relevance",
            category=None, offset=0):
     facets = [[f"project_type:{project_type}"]]
@@ -37,6 +42,8 @@ def search(query, mc_version=None, loader="fabric", project_type="mod", limit=30
         facets.append([f"versions:{mc_version}"])
     if loader and project_type == "mod":
         facets.append([f"categories:{loader}"])
+    elif loader and project_type == "plugin":
+        facets.append([f"categories:{x}" for x in _loaders(loader)])
     url = (f"{API}/search?query={urllib.parse.quote(query or '')}&limit={limit}"
            f"&offset={offset}&index={index}&facets={_q(facets)}")
     return util.get_json(url)["hits"]
@@ -45,7 +52,7 @@ def search(query, mc_version=None, loader="fabric", project_type="mod", limit=30
 def project_versions(project, mc_version, loader="fabric"):
     params = f"game_versions={_q([mc_version])}"
     if loader:
-        params += f"&loaders={_q([loader])}"
+        params += f"&loaders={_q(_loaders(loader))}"
     return util.get_json(f"{API}/project/{urllib.parse.quote(project)}/version?{params}")
 
 

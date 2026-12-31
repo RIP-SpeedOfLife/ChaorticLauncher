@@ -61,6 +61,8 @@ class ModsPage(ctk.CTkFrame):
         super().__init__(master, fg_color=T.BG, corner_radius=0)
         self.app = app
         self.mods, self.updates, self.ident_done = [], {}, False
+        self.ident_failed, self._ident = False, 0
+        self.bisect = None        # janela "Achar o mod quebrado" (uma por vez)
         self.grid_columnconfigure(1, weight=1)
         # ---- trilho da esquerda
         rail = ctk.CTkFrame(self, width=86, fg_color=T.PANEL, corner_radius=0)
@@ -131,9 +133,9 @@ class ModsPage(ctk.CTkFrame):
         return instances.mods_dir(c["name"]) if c else None
 
     def loader(self):
-        c = self.cfg()
-        lo = (c or {}).get("loader", "fabric")
-        return lo if lo in ("fabric", "forge", "neoforge", "quilt") else "fabric"
+        """Loader da instância, ou None se ela não usa mods (vanilla, OptiFine)."""
+        lo = (self.cfg() or {}).get("loader")
+        return lo if lo in ("fabric", "forge", "neoforge", "quilt") else None
 
     def mc(self):
         return (self.cfg() or {}).get("mc_version")
@@ -154,26 +156,54 @@ class ModsPage(ctk.CTkFrame):
             self._identify()
         self._refresh_counts()
         self.view(self.current)
+        if mm.bisect_pending(d):
+            self.after(200, self._offer_restore, self.cfg()["name"], d)
+
+    def _offer_restore(self, name, d):
+        """Uma busca pelo mod quebrado parou no meio (launcher fechado): mods ainda desligados."""
+        c = self.cfg()
+        if not c or c["name"] != name or not mm.bisect_pending(d) or \
+                name in self.app.running or (self.bisect and self.bisect.winfo_exists()):
+            return
+        if messagebox.askyesno("Achar o mod quebrado",
+                               f"A busca pelo mod quebrado de '{name}' parou no meio e deixou "
+                               "mods desligados.\n\nVoltar os mods como estavam antes dela?\n"
+                               "(Não = deixar como estão agora)"):
+            self._warn_locked(mm.bisect_restore(d))
+        else:
+            os.remove(os.path.join(d, mm.BISECT))
+        self.reload()
 
     def _identify(self):
         c, mods = self.cfg(), list(self.mods)
+        self._ident += 1
+        self.ident_failed = False
         if not c or not mods:
+            self.ident_done = True
             return
+        n, mc, loader = self._ident, c["mc_version"], self.loader()
 
         def work():
-            mm.identify(mods)
             try:
-                up = mm.check_updates(mods, c["mc_version"], self.loader())
-            except Exception:
-                up = {}
-            return mods, up
+                mm.identify(mods)
+                return (mm.check_updates(mods, mc, loader) if loader else {}), False
+            except Exception:             # sem internet
+                util.log_error()
+                return {}, True
 
         def done(r):
-            mods_, up = r
-            if mods_ is not self.mods and [m["file"] for m in mods_] != \
-                    [m["file"] for m in self.mods]:
+            if n != self._ident:          # outra instância, ou já procurou de novo
                 return
-            self.mods, self.updates, self.ident_done = mods_, up, True
+            known = {self._key(m): m for m in mods}
+            if set(known) != {self._key(m) for m in self.mods}:
+                self._identify()          # instalou ou tirou um mod enquanto procurava
+                return
+            for m in self.mods:           # a lista pode ser outra: ligou ou desligou algum
+                for k in ("sha1", "project", "slug", "title", "icon_url", "mr_version",
+                          "client_side", "server_side"):
+                    if k in known[self._key(m)]:
+                        m[k] = known[self._key(m)][k]
+            (self.updates, self.ident_failed), self.ident_done = r, True
             self._refresh_counts()
             v = self.views[self.current]
             if hasattr(v, "on_ident"):
@@ -220,6 +250,23 @@ class ModsPage(ctk.CTkFrame):
         v.on_show()
 
     # ------------------------------------------------------------ ações com dependências
+    def _warn_locked(self, names):
+        if names:
+            names = "\n".join(names)
+            messagebox.showwarning("Mods", f"Não consegui mudar (o jogo está usando?):\n{names}")
+
+    def _change(self, mods, fn):
+        """fn(mod) em cada um; avisa os que não deram (arquivo em uso) e atualiza a tela."""
+        fail = []
+        for m in mods:
+            try:
+                fn(m)
+            except OSError:
+                fail.append(m["name"])
+        self.changed()
+        self._warn_locked(fail)
+        return len(mods) - len(fail)
+
     def toggle(self, mod, on):
         if on:
             need = mm.requirements(self.mods, mod)
@@ -227,11 +274,9 @@ class ModsPage(ctk.CTkFrame):
                 names = ", ".join(m["name"] for m in need)
                 if not messagebox.askyesno("Dependências", f"{mod['name']} precisa de: {names}."
                                                            "\nLigar junto?"):
+                    self.view(self.current)       # o botão volta ao estado de verdade
                     return
-                for m in need:
-                    mm.set_enabled(m, True)
-            mm.set_enabled(mod, True)
-            self.changed()
+            self._change(need + [mod], lambda m: mm.set_enabled(m, True))
             missing = [p for p in mm.problems(self.mods, self.mc())
                        if p["kind"] == "missing" and p["mod"]["file"].replace(".disabled", "") ==
                        mod["file"].replace(".disabled", "") and not p.get("off")]
@@ -247,11 +292,9 @@ class ModsPage(ctk.CTkFrame):
                         "Outros mods precisam dele",
                         f"Estes mods precisam de {mod['name']}:\n{names}\n\nDesligar todos "
                         "juntos? (Não = cancelar)"):
+                    self.view(self.current)
                     return
-                for m in self._cascade(deps):
-                    mm.set_enabled(m, False)
-            mm.set_enabled(mod, False)
-            self.changed()
+            self._change(self._cascade(deps) + [mod], lambda m: mm.set_enabled(m, False))
 
     # ------------------------------------------------------------ em lote
     @staticmethod
@@ -288,18 +331,8 @@ class ModsPage(ctk.CTkFrame):
                     ("\n…" if len(deps) > 15 else "") + "\n\nContinuar?"):
                 return
             targets = [m for m in mods if m["enabled"]] + deps
-        done, fail = 0, []
-        for m in targets:
-            try:
-                mm.set_enabled(m, on)
-                done += 1
-            except OSError:
-                fail.append(m["name"])
-        self.changed()
+        done = self._change(targets, lambda m: mm.set_enabled(m, on))
         self.app.status.configure(text=f"{done} mod(s) {'ligados' if on else 'desligados'}")
-        if fail:
-            messagebox.showwarning("Mods", "Não consegui mudar (o jogo está usando?):\n" +
-                                   "\n".join(fail))
         if on:
             missing = sorted({p["dep"] for p in mm.problems(self.mods, self.mc())
                               if p["kind"] == "missing" and not p.get("off") and
@@ -323,15 +356,12 @@ class ModsPage(ctk.CTkFrame):
                    "\n".join("• " + d["name"] for d in deps[:12])
         if not messagebox.askyesno("Desinstalar", msg):
             return
-        for d in deps:
-            if d["enabled"]:
-                mm.set_enabled(d, False)
-        for m in mods:
-            try:
-                mm.uninstall(m)
-            except OSError:
-                pass
-        self.changed()
+        self._remove(mods, deps)
+
+    def _remove(self, mods, deps):
+        off = [d for d in deps if d["enabled"]]
+        self._change(off + mods, lambda m: mm.uninstall(m) if m in mods else
+                     mm.set_enabled(m, False))
 
     def _cascade(self, first):
         out, todo = [], list(first)
@@ -351,10 +381,7 @@ class ModsPage(ctk.CTkFrame):
                    ", ".join(m["name"] for m in deps[:12])
         if not messagebox.askyesno("Desinstalar", msg):
             return
-        for m in self._cascade(deps):
-            mm.set_enabled(m, False)
-        mm.uninstall(mod)
-        self.changed()
+        self._remove([mod], self._cascade(deps))
 
     def update_mod(self, mod):
         v = self.updates.get(mod.get("sha1"))
@@ -373,14 +400,15 @@ class ModsPage(ctk.CTkFrame):
         c = self.cfg()
         if not c:
             return
-        gd = instances.game_dir(c["name"])
+        # tudo da instância de agora: dá para escolher outra enquanto baixa
+        gd, d, loader = instances.game_dir(c["name"]), self.mods_dir(), self.loader()
 
         def work():
             if kind == "mod":
-                files, missing = mm.install_with_deps(slug, c["mc_version"], self.loader(),
-                                                      self.mods_dir(), self.app.progress)
+                files, missing = mm.install_with_deps(slug, c["mc_version"], loader, d,
+                                                      self.app.progress)
                 if missing:
-                    self.after(0, lambda: messagebox.showwarning(
+                    self.app.ui(lambda: messagebox.showwarning(
                         "Dependências",
                         "Instalei o mod, mas não achei no Modrinth: " + ", ".join(missing) +
                         "\nProcure na Loja pelo nome ou baixe no site do mod."))
@@ -402,15 +430,16 @@ class ModsPage(ctk.CTkFrame):
         self.app.task(work, done, "Não foi possível instalar")
 
     def install_deps(self, deps):
-        c = self.cfg()
+        c, folder, loader = self.cfg(), self.mods_dir(), self.loader()
 
         def work():
             got, fail = [], []
             for d in deps:
                 try:
-                    got += mm.install_missing(d, c["mc_version"], self.loader(),
-                                              self.mods_dir(), self.app.progress)
+                    got += mm.install_missing(d, c["mc_version"], loader, folder,
+                                              self.app.progress)
                 except Exception:
+                    util.log_error()
                     fail.append(d)
             return got, fail
 
@@ -751,19 +780,23 @@ class ModsList(ctk.CTkFrame):
             T.open_path(p)
 
     def _add_jar(self):
-        d = self.page.mods_dir()
-        if not d:
+        c = self.page.cfg()
+        if not c:
             return
         files = filedialog.askopenfilenames(filetypes=[("Mods", "*.jar")])
-        import shutil
-        for f in files:
-            shutil.copy2(f, d)
         if files:
-            self.page.changed()
+            try:
+                instances.add_mod_files(c["name"], files)
+            except OSError as e:
+                messagebox.showwarning("Mods", "Não consegui mudar (o jogo está usando?):\n"
+                                               f"{e}")
+            self.page.dirty = True
             self.page.reload()
 
     def _profile(self, v):
         d = self.page.mods_dir()
+        if not d:
+            return
         if v.startswith("💾"):
             dlg = ctk.CTkInputDialog(text="Nome do perfil (ex.: PvP, Técnico, Leve):",
                                      title="Salvar perfil")
@@ -779,8 +812,9 @@ class ModsList(ctk.CTkFrame):
         elif v.startswith("📋"):
             name = v[2:].strip()
             if messagebox.askyesno("Perfil", f"Ligar só os mods do perfil '{name}'?"):
-                mm.load_profile(d, name, self.page.mods)
+                fail = mm.load_profile(d, name, self.page.mods)
                 self.page.changed()
+                self.page._warn_locked(fail)
         self.on_show()
 
     def _bisect(self):
@@ -791,7 +825,14 @@ class ModsList(ctk.CTkFrame):
         if c["name"] in self.page.app.running:
             messagebox.showinfo("Achar o mod quebrado", "Feche o jogo primeiro.")
             return
-        BisectWindow(self.page)
+        w = self.page.bisect
+        if w and w.winfo_exists():
+            w.lift()
+            return
+        try:
+            self.page.bisect = BisectWindow(self.page)
+        except OSError as e:
+            messagebox.showwarning("Mods", f"Não consegui mudar (o jogo está usando?):\n{e}")
 
 
 class BisectWindow(ctk.CTkToplevel):
@@ -802,6 +843,7 @@ class BisectWindow(ctk.CTkToplevel):
         self.title("Achar o mod quebrado")
         self.geometry("560x340")
         self.transient(self.app)
+        self.finished = False
         self.b = mm.Bisect(page.mods_dir())
         ctk.CTkLabel(self, text="🔍 Achar o mod quebrado", font=("Segoe UI", 20, "bold"),
                      text_color=T.GOLD).pack(pady=(18, 4))
@@ -825,7 +867,13 @@ class BisectWindow(ctk.CTkToplevel):
         self._next()
 
     def _next(self):
-        t = self.b.next()
+        try:
+            t = self.b.next()
+        except OSError as e:
+            messagebox.showwarning("Mods", f"Não consegui mudar (o jogo está usando?):\n{e}",
+                                   parent=self)
+            self._cancel()
+            return
         self.page.changed()
         if t is None:
             self._found()
@@ -844,22 +892,45 @@ class BisectWindow(ctk.CTkToplevel):
         self._next()
 
     def _found(self):
-        name = self.b.suspects[0] if self.b.suspects else "?"
-        self.info.configure(text=f"Achei! O problema vem de:\n\n   {name}\n\nVou voltar os outros "
-                                 "mods como estavam e deixar esse desligado.")
-        self.b.restore()
-        for m in mm.list_mods(self.page.mods_dir()):
-            if m["file"].replace(".disabled", "") == name:
-                mm.set_enabled(m, False)
+        found = self.b.suspects
+        if not found:
+            text = ("Nenhum mod sozinho causa o problema: ele não apareceu em nenhum teste.\n\n"
+                    "Vou voltar todos os mods como estavam.")
+        elif len(found) == 1:
+            text = (f"Achei! O problema vem de:\n\n   {found[0]}\n\nVou voltar os outros "
+                    "mods como estavam e deixar esse desligado.")
+        else:
+            names = "\n   ".join(found)
+            text = (f"O problema está num destes, que só funcionam juntos:\n\n   {names}\n\nVou "
+                    "voltar todos os mods como estavam.")
+        self.info.configure(text=text)
+        self.finished = True
+        fail = self.b.restore()
+        for m in mm.list_mods(self.b.dir):
+            if [m["file"].replace(".disabled", "")] == found:
+                try:
+                    mm.set_enabled(m, False)
+                except OSError:
+                    fail.append(m["name"])
         self.page.changed()
+        self.page._warn_locked(fail)
         for w in (self.play, self.ok, self.bad):
             w.configure(state="disabled")
 
     def _cancel(self):
-        if self.b.suspects and self.b.step and not self.ok.cget("state") == "disabled":
-            self.b.restore()
+        if not self.finished:
+            self.finished = True
+            self.page._warn_locked(self.b.restore())
             self.page.changed()
         self.destroy()
+
+    def destroy(self):
+        # launcher fechando no meio da busca (se o jogo estiver usando os arquivos, a volta é
+        # oferecida na próxima vez)
+        if not self.finished and hasattr(self, "b"):
+            self.finished = True
+            self.b.restore()
+        super().destroy()
 
 
 # ====================================================================== loja
@@ -897,6 +968,7 @@ class Store(ctk.CTkFrame):
         for i in range(3):
             self.grid_area.grid_columnconfigure(i, weight=1, uniform="c")
         self.hits, self.cards, self.loaded_for = [], {}, None
+        self.req = self.offset = 0        # nº do último pedido; resultados já pedidos
 
     def on_show(self):
         key = (self.page.inst.get(), self.tab.get())
@@ -926,30 +998,46 @@ class Store(ctk.CTkFrame):
             return
         kind = STORE_TABS[self.tab.get()]
         self.loaded_for = (self.page.inst.get(), self.tab.get())
-        offset = len(self.hits) if more else 0
+        self.req += 1
+        req, offset = self.req, self.offset if more else 0
         q, cat, idx = self.q.get().strip(), CATEGORIES[self.cat.get()], SORTS[self.sort.get()]
         loader = self.page.loader() if kind == "mod" else None
+        if kind == "mod" and not loader:
+            self._clear()
+            self.info.configure(text="Esta instância não usa mods: ela não tem Fabric, Quilt, "
+                                     "Forge nem NeoForge.")
+            return
         self.info.configure(text="Carregando…")
 
         def work():
             return modrinth.search(q, c["mc_version"], loader, kind, 30, idx, cat, offset)
 
         def done(hits):
+            if req != self.req:           # já começou outra busca
+                return
             if not more:
-                self.hits = []
-                for w in self.grid_area.winfo_children():
-                    w.destroy()
-                self.cards = {}
-            inst = self._installed()
-            if self.hide.get():
-                hits = [h for h in hits if h["project_id"] not in inst]
+                self._clear()
+            self.offset = offset + len(hits)
+            inst = self._installed() if self.hide.get() else {}
+            hits = [h for h in hits if h["project_id"] not in inst and
+                    h["project_id"] not in self.cards]
             start = len(self.hits)
             self.hits += hits
             for i, h in enumerate(hits):
                 self._card(h, start + i, kind)
             self.info.configure(text=f"{len(self.hits)} resultados para {c['mc_version']}"
                                      + (f" ({loader})" if loader else ""))
-        self.page.app.bg(work, done)
+
+        def failed(_e):
+            if req == self.req:
+                self.loaded_for = None
+                self.info.configure(text="Sem conexão com o Modrinth. Tente de novo.")
+        self.page.app.bg(work, done, failed)
+
+    def _clear(self):
+        self.hits, self.cards, self.offset = [], {}, 0
+        for w in self.grid_area.winfo_children():
+            w.destroy()
 
     def _card(self, h, i, kind):
         card = ctk.CTkFrame(self.grid_area, fg_color=T.CARD, corner_radius=10, height=150)
@@ -1073,6 +1161,9 @@ class Updates(ctk.CTkFrame):
         if not self.page.ident_done:
             self.lbl.configure(text="Procurando atualizações no Modrinth…")
             return
+        if self.page.ident_failed:
+            self.lbl.configure(text="Sem conexão com o Modrinth. Tente de novo.")
+            return
         ups = [(m, self.page.updates[m["sha1"]]) for m in self.page.mods
                if m.get("sha1") in self.page.updates]
         self.lbl.configure(text=f"{len(ups)} mod(s) com atualização para "
@@ -1094,11 +1185,23 @@ class Updates(ctk.CTkFrame):
             return
 
         def work():
+            fail = []
             for m, v in ups:
-                mm.apply_update(m, v, self.page.app.progress)
-            return len(ups)
-        self.page.app.task(work, lambda n: (setattr(self.page, "dirty", True), self.page.reload()),
-                           "Atualização interrompida")
+                try:
+                    mm.apply_update(m, v, self.page.app.progress)
+                except Exception:
+                    util.log_error()
+                    fail.append(m.get("title") or m["name"])
+            return fail
+
+        def done(fail):
+            self.page.dirty = True
+            self.page.reload()
+            if fail:
+                names = "\n".join(fail)
+                messagebox.showwarning("Atualização interrompida",
+                                       f"Não consegui atualizar:\n{names}")
+        self.page.app.task(work, done, "Atualização interrompida")
 
 
 # ====================================================================== problemas
@@ -1160,26 +1263,35 @@ class VersionSwitch(ctk.CTkFrame):
         self.out = ctk.CTkTextbox(self, fg_color=T.PANEL, wrap="word")
         self.out.pack(fill="both", expand=True, padx=14, pady=(4, 12))
         self.result = None
+        self.shown = 0        # muda a cada vez que a tela é montada (outra instância, outra lista)
 
     def on_show(self):
         c = self.page.cfg()
         self.result = None
+        self.shown += 1
+        shown, loader = self.shown, self.page.loader()
         self.go.configure(state="disabled")
         self._write("Escolha a versão e clique em 'Conferir os mods'. Eu vejo no Modrinth se "
                     "cada mod ligado tem versão para ela (dá para subir ou descer de versão).\n\n"
                     "Antes de trocar, os mods atuais vão para uma pasta mods_backup_<data>.")
         if not c:
             return
-        self.cur.configure(text=f"{c['name']}: {c['mc_version']} ({self.page.loader()})  →")
+        self.cur.configure(text=f"{c['name']}: {c['mc_version']} ({c['loader']})  →")
+        self.target.set("carregando…")
 
         def work():
             from core import fabric, mojang
-            if self.page.loader() == "fabric":
+            if loader == "fabric":
                 return fabric.game_versions(False)
             vs, _ = mojang.version_list(False, False)
             return [v["id"] for v in vs]
-        self.page.app.bg(work, lambda vs: self.target.configure(values=vs[:120]) or
-                         self.target.set(vs[0] if vs else ""))
+
+        def done(vs):
+            if shown == self.shown:
+                self.target.configure(values=vs[:120])
+                self.target.set(vs[0] if vs else "")
+        self.page.app.bg(work, done, lambda _e: shown == self.shown and
+                         self.target.set("sem internet?"))
 
     def _write(self, s):
         self.out.configure(state="normal")
@@ -1189,16 +1301,18 @@ class VersionSwitch(ctk.CTkFrame):
 
     def check(self):
         c, t = self.page.cfg(), self.target.get().strip()
-        if not c or not t or t == c["mc_version"]:
+        if not c or not t or t == c["mc_version"] or t.endswith(("…", "?")):
             return
-        mods = list(self.page.mods)
+        mods, shown, loader = list(self.page.mods), self.shown, self.page.loader()
 
         def work():
-            return mm.version_check(mods, t, self.page.loader(), self.page.app.progress)
+            return mm.version_check(mods, t, loader, self.page.app.progress)
 
         def done(r):
+            if shown != self.shown:       # trocou de instância (ou os mods mudaram)
+                return
             ok, miss, unk = r
-            self.result = (t, ok, miss, unk)
+            self.result = (c["name"], t, ok, miss, unk)
             lines = [f"Para {t}:", f"  ✔ {len(ok)} mod(s) têm versão"]
             if miss:
                 lines += [f"  ✖ {len(miss)} sem versão para {t}:"] + \
@@ -1211,7 +1325,8 @@ class VersionSwitch(ctk.CTkFrame):
                 lines.append("Tudo certo: dá para trocar sem perder nenhum mod.")
             else:
                 lines.append("Dá para trocar mesmo assim: os que faltam ficam desligados.")
-            can = c.get("source") != "minecraft" and self.page.loader() in ("fabric", "quilt")
+            can = c.get("source") != "minecraft" and c.get("engine") != "horizon" and \
+                loader in ("fabric", "quilt")
             if not can:
                 lines.append("\n⚠ A troca automática é só para instâncias Fabric/Quilt do "
                              "launcher. Para as da .minecraft, troque a versão pelo launcher "
@@ -1221,13 +1336,15 @@ class VersionSwitch(ctk.CTkFrame):
         self.page.app.task(work, done, "Não foi possível conferir")
 
     def switch(self):
-        c = self.page.cfg()
-        if not self.result or not c:
+        if not self.result:
+            return
+        name, t, ok, miss, unk = self.result      # a instância que foi conferida
+        c = instances.get(name)
+        if not c:
             return
         if c["name"] in self.page.app.running:
             messagebox.showinfo("Trocar versão", "Feche o jogo primeiro.")
             return
-        t, ok, miss, unk = self.result
         if not messagebox.askyesno(
                 "Trocar versão", f"Trocar {c['name']} de {c['mc_version']} para {t}?\n\n"
                                  f"{len(ok)} mods serão baixados para {t}"
@@ -1237,20 +1354,22 @@ class VersionSwitch(ctk.CTkFrame):
                                                "versão mais nova podem não abrir numa mais velha: "
                                                "faça backup dos mundos antes de dar downgrade."):
             return
-        d = self.page.mods_dir()
+        d = instances.mods_dir(name)
 
         def work():
-            backup = mm.switch_version(d, ok, t, self.page.app.progress)
+            backup, fail = mm.switch_version(d, ok, t, self.page.app.progress), []
+            instances.update(name, mc_version=t, version_id=None)
             for m in miss + unk:
-                if os.path.exists(m["path"]):
-                    mm.set_enabled(m, False)
-            cfg = instances.get(c["name"])
-            cfg["mc_version"] = t
-            cfg["version_id"] = None
-            instances.save(cfg)
-            return backup
+                try:
+                    if os.path.exists(m["path"]):
+                        mm.set_enabled(m, False)
+                except OSError:
+                    fail.append(m["name"])
+            return backup, fail
 
-        def done(backup):
+        def done(r):
+            backup, fail = r
+            self.page._warn_locked(fail)
             messagebox.showinfo("Pronto", f"Agora a instância é {t}.\nBackup dos mods:\n{backup}")
             self.page.app.instances_changed()
             self.page.on_show()
