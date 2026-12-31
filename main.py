@@ -26,6 +26,7 @@ from ui.news import ConsoleWindow, NewsPage, NotesView
 from ui.servers import ServersPage
 from ui.modmanager import ModsPage
 from ui.datapacking_editor import DatapackPage
+from ui.worlds import WorldsPage
 from core import server, skins
 
 ENGINES = {"fabric": "Java + Fabric (mods de FPS)", "vanilla": "Java Vanilla",
@@ -100,14 +101,15 @@ class Pages(dict):
         super().__init__()
         self.app = app
         self.classes = {c.__name__: c for c in (
-            HomePage, MinecraftPage, ModsPage, ServersPage, DatapackPage, NewsPage, AjustesPage,
-            AccountsPage, HelpPage)}
+            HomePage, MinecraftPage, ModsPage, WorldsPage, ServersPage, DatapackPage, NewsPage,
+            AjustesPage, AccountsPage, HelpPage)}
 
     def __missing__(self, key):
         parent = "MinecraftPage" if key == "PlayView" else App.NESTED.get(key, (key,))[0]
         if parent in self or parent not in self.classes:
             raise KeyError(key)
         self[parent] = self.classes[parent](self.app.content, self.app)   # registra as abas dela
+        theme.park(self[parent])
         return self[key]
 
 
@@ -167,8 +169,26 @@ class App(ctk.CTk):
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.show("HomePage")
         self.after(80, self._pump)
-        if datapack.links():     # packs vinculados a mundos: o editor sincroniza em segundo plano
-            self.after(1200, lambda: self.pages["DatapackPage"])
+        # packs vinculados a mundos: o editor sincroniza em segundo plano, então vai primeiro
+        self._todo = sorted(self.pages.classes, key=lambda k: k != "DatapackPage" or
+                            not datapack.links())
+        self._pointer = None
+        self.after(1200, self._prebuild)
+
+    def _prebuild(self):
+        """Monta as outras telas uma por uma enquanto ninguém mexe: ao clicar, já estão prontas."""
+        at = self.winfo_pointerxy()
+        if at == self._pointer and not self.busy:
+            while self._todo and self._todo[0] in self.pages:
+                self._todo.pop(0)
+            if self._todo:
+                try:
+                    self.pages[self._todo.pop(0)]
+                except Exception:
+                    util.log_error()
+        self._pointer = at
+        if self._todo and not self.closing:
+            self.after(350, self._prebuild)
 
     def _fit_screen(self):
         """Tela pequena com zoom do Windows (ex.: 1280x720 em 150%): sem isto os botões do menu e
@@ -289,13 +309,14 @@ class App(ctk.CTk):
         top_items = [("HomePage", "🏠", "Início", None),
                      ("MinecraftPage", "", "Minecraft: Java", creeper),
                      ("ModsPage", "🧩", "Mods e Packs", None),
+                     ("WorldsPage", "🌍", "Mundos", None),
                      ("ServersPage", "🖧", "Servidores", None),
                      ("DatapackPage", "📜", "Datapacking Editor", None)]
         bottom_items = [("NewsPage", "📰", "Novidades", None),
                         ("AjustesPage", "⚙", "Ajustes e otimização", None),
                         ("HelpPage", "❓", "Ajuda", None)]
         for key, emoji, label, img in top_items:
-            self._nav_button(sb, key, emoji, label, img).pack(fill="x", padx=10, pady=2)
+            self._nav_button(sb, key, emoji, label, img).pack(fill="x", padx=10, pady=1)
         foot = ctk.CTkFrame(sb, fg_color="transparent")
         foot.pack(side="bottom", fill="x", pady=(2, 8))
         ctk.CTkLabel(foot, text=f"v{util.APP_VERSION}", text_color="#7a5a52",
@@ -313,7 +334,7 @@ class App(ctk.CTk):
 
     def _nav_button(self, parent, key, emoji, label, img):
         b = ctk.CTkButton(parent, text=(f"{emoji}  " if emoji else "  ") + label, anchor="w",
-                          height=42, corner_radius=10, image=img, compound="left",
+                          height=36, corner_radius=10, image=img, compound="left",
                           fg_color="transparent", hover_color=CARD, text_color=CREAM,
                           font=("Segoe UI", 14), command=lambda k=key: self.show(k))
         self.nav[key] = b
@@ -2354,6 +2375,10 @@ def main():
     if "--desinstalar" in sys.argv:
         from core import instalacao
         instalacao.run_uninstaller()
+        return
+    if "--mundo" in sys.argv:                 # desenho do mapa, sem janela
+        from core import worldmap
+        worldmap.run(sys.argv[sys.argv.index("--mundo") + 1])
         return
     app = App()
     app.mainloop()

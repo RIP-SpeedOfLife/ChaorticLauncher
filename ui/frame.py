@@ -107,7 +107,7 @@ class CustomFrame:
             __import__("core.auth", fromlist=["settings"]).settings().get("native_frame", False)
         self.maximized = False
         self._normal_geo = None
-        self._rs_job = self._rs_to = None
+        self._rs_to = self._outline = None      # redimensionando: tamanho novo e contorno
         if not self.enabled:
             self.body = ctk.CTkFrame(app, fg_color=T.BG, corner_radius=0)
             self.body.pack(fill="both", expand=True)
@@ -245,13 +245,13 @@ class CustomFrame:
             g.place(**place)
             g.bind("<ButtonPress-1>", lambda e, s=side: self._start_resize(e, s))
             g.bind("<B1-Motion>", self._resize)
+            g.bind("<ButtonRelease-1>", self._end_resize)
 
     def _start_resize(self, e, side):
         a = self.app
         self._rs = (side, e.x_root, e.y_root, a.winfo_rootx() - BORDER * 0,
                     a.winfo_rooty(), a.winfo_width(), a.winfo_height())
-        self.maximized = False
-        self._sync_glyph()
+        self._rs_to = None
 
     def _resize(self, e):
         side, x0, y0, gx, gy, gw, gh = self._rs
@@ -269,11 +269,30 @@ class CustomFrame:
         if "n" in side:
             h = max(min_h, gh - dy)
             y = gy + gh - h
-        # o mouse manda muito mais passos do que dá para desenhar: só o mais novo vale
-        self._rs_to = f"{w}x{h}+{x}+{y}"
-        if self._rs_job is None:
-            self._rs_job = self.app.after(15, self._apply_size)
+        # O Windows repinta a janela toda a cada pixel (uns 100 ms por passo, por mais leve que
+        # seja a tela). Então só um contorno segue o mouse, e a janela muda uma vez, ao soltar.
+        self._rs_to = (w, h, x, y)
+        self._show_outline()
 
-    def _apply_size(self):
-        self._rs_job = None
-        tk.Tk.geometry(self.app, self._rs_to)
+    def _show_outline(self):
+        w, h, x, y = self._rs_to
+        o = self._outline
+        if o is None:
+            o = self._outline = tk.Toplevel(self.app, bg=T.FRAME_RED)
+            o.withdraw()
+            o.overrideredirect(True)
+            o.attributes("-topmost", True, "-transparentcolor", "#010203")
+            tk.Frame(o, bg="#010203").pack(fill="both", expand=True, padx=BORDER, pady=BORDER)
+        o.geometry(f"{w}x{h}+{x}+{y}")
+        if o.state() == "withdrawn":
+            o.deiconify()
+
+    def _end_resize(self, _e=None):
+        if self._outline is not None:
+            self._outline.withdraw()
+        if self._rs_to:
+            w, h, x, y = self._rs_to
+            self.maximized = False
+            self._sync_glyph()
+            tk.Tk.geometry(self.app, f"{w}x{h}+{x}+{y}")
+        self._rs_to = None

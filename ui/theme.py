@@ -1,5 +1,6 @@
 """Cores, tema do customtkinter e imagens do Chaortic Launcher (compartilhado pelas telas)."""
 import os
+import tkinter as tk
 
 import customtkinter as ctk
 
@@ -102,7 +103,7 @@ def tree_style(master):
     except Exception:
         pass
     st.configure("Chaortic.Treeview", background=CARD, fieldbackground=CARD, foreground=CREAM,
-                 bordercolor=PANEL, borderwidth=0, rowheight=int(24 * scale),
+                 bordercolor=PANEL, lightcolor=PANEL, darkcolor=PANEL, borderwidth=0, rowheight=int(24 * scale),
                  font=("Segoe UI", 10))
     st.map("Chaortic.Treeview", background=[("selected", ACCENT)],
            foreground=[("selected", "#ffffff")])
@@ -110,7 +111,10 @@ def tree_style(master):
                  font=("Segoe UI", 10, "bold"), relief="flat")
     st.map("Chaortic.Treeview.Heading", background=[("active", CARD_H)])
     st.configure("Vertical.TScrollbar", background=CARD_H, troughcolor=PANEL,
-                 bordercolor=PANEL, arrowcolor=CREAM)
+                 bordercolor=PANEL, arrowcolor=CREAM, lightcolor=CARD_H, darkcolor=CARD_H,
+                 gripcount=0, relief="flat")
+    st.map("Vertical.TScrollbar", background=[("disabled", PANEL), ("active", ACCENT)],
+           lightcolor=[("disabled", PANEL)], darkcolor=[("disabled", PANEL)])
     return "Chaortic.Treeview"
 
 
@@ -146,14 +150,39 @@ for _cls in (ctk.CTkScrollbar, ctk.CTkOptionMenu):
     _no_forced_redraw(_cls)
 
 
+AWAY = -20000
+
+
+def park(w):
+    """Guarda a tela pronta fora da janela, com tamanho fixo: continua desenhada (voltar é só
+    mover) e não é recalculada quando a janela muda de tamanho."""
+    if w.winfo_manager() != "place" or w.place_info().get("x") != str(AWAY):
+        p = w.master
+        tk.Place.place_configure(w, x=AWAY, y=0, relwidth="", relheight="",
+                                 width=max(p.winfo_width(), 200), height=max(p.winfo_height(), 200))
+
+
+def front(w):
+    tk.Place.place_configure(w, x=0, y=0, width="", height="", relwidth=1, relheight=1)
+
+
+def is_front(w):
+    return w.winfo_manager() == "place" and w.place_info().get("x") == "0"
+
+
 def only(views, key):
-    """Deixa só views[key] na tela. As outras saem do layout: escondidas atrás, elas seriam
-    redesenhadas junto a cada passo ao redimensionar a janela (era isso que travava)."""
+    """Mostra views[key] e guarda as outras fora da janela."""
     show = views[key]
+    front(show)
     for v in {id(v): v for v in views.values()}.values():
-        if v is not show and v.winfo_manager():
-            v.grid_remove()
-    show.grid(row=0, column=0, sticky="nsew")
+        if v is not show:
+            park(v)
+
+
+def plain(text):
+    """Sem os códigos de cor do Minecraft (§a, §2...)."""
+    import re
+    return re.sub("§.", "", str(text))
 
 
 def human_size(n):

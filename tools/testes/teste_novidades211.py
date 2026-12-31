@@ -7,6 +7,7 @@ from tkinter import filedialog
 from unittest import mock
 
 from telas import app, avisos, respostas, roda
+from ui import theme
 from core import instances, launch, modmanager as mm, mrpack, util
 
 
@@ -37,11 +38,11 @@ class Telas(unittest.TestCase):
         for n in ("HomePage", "InstancesPage", "ModsPage", "SettingsPage", "HelpPage"):
             a.show(n)
             principal = a.NESTED.get(n, (n,))[0]
-            no_layout = [k for k in a.pages.classes if k in a.pages and a.pages[k].winfo_manager()]
+            no_layout = [k for k in a.pages.classes if k in a.pages and theme.is_front(a.pages[k])]
             self.assertEqual(no_layout, [principal])
         a.show("InstancesPage")
         v = a.pages["MinecraftPage"].views
-        self.assertEqual([k for k in v if v[k].winfo_manager()], ["Instâncias"])
+        self.assertEqual([k for k in v if theme.is_front(v[k])], ["Instâncias"])
         roda(lambda: not a.busy)
 
     def test_tela_desconhecida(self):

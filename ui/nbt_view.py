@@ -25,12 +25,14 @@ class NbtEditor(ctk.CTkToplevel):
     """readonly_reason: texto explicando por que não dá para salvar agora (ex.: servidor aberto),
     ou uma função que devolve esse texto (ou None): ela é consultada de novo ao salvar."""
 
-    def __init__(self, master, path, readonly_reason=None, on_saved=None):
+    def __init__(self, master, path, readonly_reason=None, on_saved=None, io=None, title=None):
         super().__init__(master, fg_color=T.BG)
         self.path, self.on_saved = path, on_saved
+        self.io = io                  # (ler, gravar) quando não é um arquivo inteiro (um chunk)
         self.readonly_reason = readonly_reason
         readonly_reason = self._locked()
-        self.title(f"NBT — {os.path.basename(path)}")
+        title = title or os.path.basename(path)
+        self.title(f"NBT — {title}")
         self.geometry("900x640")
         self.modified = False
         self.items = {}               # id da árvore -> caminho [chave/índice, ...]
@@ -42,7 +44,7 @@ class NbtEditor(ctk.CTkToplevel):
             return
         top = ctk.CTkFrame(self, fg_color=T.CARD, corner_radius=0)
         top.pack(fill="x")
-        ctk.CTkLabel(top, text=os.path.basename(path), font=("Segoe UI", 16, "bold"),
+        ctk.CTkLabel(top, text=title, font=("Segoe UI", 16, "bold"),
                      text_color=T.GOLD).pack(side="left", padx=14, pady=10)
         ctk.CTkLabel(top, text=f"compressão: {self.info['compression']}",
                      text_color=T.MUTED).pack(side="left")
@@ -93,7 +95,7 @@ class NbtEditor(ctk.CTkToplevel):
 
     def _load(self):
         self.mtime = T.file_mtime(self.path)
-        self.root_tag, self.info = nbt.load(self.path)
+        self.root_tag, self.info = self.io[0]() if self.io else nbt.load(self.path)
 
     # ------------------------------------------------------------ árvore
     def _tag_at(self, path):
@@ -301,7 +303,7 @@ class NbtEditor(ctk.CTkToplevel):
         if not T.confirm_overwrite(self, self.path, self.mtime):
             return
         try:
-            bak = nbt.save(self.root_tag, self.info)
+            bak = (self.io[1] if self.io else nbt.save)(self.root_tag, self.info)
         except Exception as e:
             messagebox.showerror("Salvar", f"Não foi possível salvar:\n{e}", parent=self)
             return

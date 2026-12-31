@@ -1743,7 +1743,7 @@ class DatapackPage(ctk.CTkFrame):
     # ------------------------------------------------------------ mudanças por fora
     def _watch_tick(self):
         try:
-            if self.winfo_ismapped() and self.pack and os.path.isdir(self.pack):
+            if self.winfo_ismapped() and self.winfo_x() >= 0 and self.pack and os.path.isdir(self.pack):
                 s = _sig(self.pack)
                 if s != self._sig:
                     self._fill_tree()

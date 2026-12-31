@@ -63,6 +63,7 @@ class ModsPage(ctk.CTkFrame):
         self.app = app
         self.mods, self.updates, self.ident_done = [], {}, False
         self.ident_failed, self._ident = False, 0
+        self._seen = None         # como a pasta estava na última leitura
         self.bisect = None        # janela "Achar o mod quebrado" (uma por vez)
         self.grid_columnconfigure(1, weight=1)
         # ---- trilho da esquerda
@@ -116,7 +117,19 @@ class ModsPage(ctk.CTkFrame):
         if self.inst.get() not in self._cfgs:
             last = auth_last()
             self.inst.set(last if last in self._cfgs else names[0])
+        if self._seen and self._seen == self._folder_sig() and self.ident_done and \
+                not self.ident_failed and not mm.bisect_pending(self.mods_dir()):
+            self._refresh_counts()       # nada mudou na pasta: a lista pronta continua valendo
+            return
         self.reload()
+
+    def _folder_sig(self):
+        d = self.mods_dir()
+        try:
+            return d, self.mc(), self.loader(), sorted(
+                (e.name, e.stat().st_mtime_ns, e.stat().st_size) for e in os.scandir(d))
+        except (OSError, TypeError):
+            return None
 
     def select_instance(self, name):
         self.on_show()
@@ -141,6 +154,7 @@ class ModsPage(ctk.CTkFrame):
 
     def reload(self, keep_ident=False):
         d = self.mods_dir()
+        self._seen = self._folder_sig()
         old = {m["file"].replace(".disabled", ""): m for m in self.mods} if keep_ident else {}
         self.mods = mm.list_mods(d) if d else []
         for m in self.mods:

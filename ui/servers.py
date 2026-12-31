@@ -11,7 +11,7 @@ import customtkinter as ctk
 from core import i18n, modrinth, server, util
 
 from . import theme as T
-from .nbt_view import NbtEditor, PlayerWindow
+from .nbt_view import NbtEditor
 
 TEXT_EXT = {".properties", ".json", ".json5", ".yml", ".yaml", ".toml", ".txt", ".cfg",
             ".conf", ".ini", ".log", ".mcmeta", ".csv", ".md", ".sk", ".js", ".properties"}
@@ -874,6 +874,12 @@ class ServerView(ctk.CTkFrame):
             return
         NbtEditor(self, p, readonly_reason=self._nbt_busy)
 
+    def _player(self, path, name):
+        from .playeredit import PlayerEditor
+        from .worlds import ServerWorld
+        PlayerEditor(self, {"name": name, "path": path, "sub": []},
+                     ServerWorld(self.cfg, self._nbt_busy))
+
     def _load_players(self):
         for w in self.plist.winfo_children():
             w.destroy()
@@ -905,8 +911,7 @@ class ServerView(ctk.CTkFrame):
                 side="left", padx=12, pady=8)
             ctk.CTkLabel(row, text="   ".join(tags), text_color=T.MUTED).pack(side="left")
             ctk.CTkButton(row, text="Ver", width=70, fg_color=T.ACCENT,
-                          command=lambda f=f, n=name: PlayerWindow(
-                              self, f, n, online=n in online, readonly_reason=self._nbt_busy)).pack(
+                          command=lambda f=f, n=name: self._player(f, n)).pack(
                 side="right", padx=8)
             if r and len(name) <= 16 and "…" not in name:
                 for label, cmd in (("Kick", f"kick {name}"), ("OP", f"op {name}")):
