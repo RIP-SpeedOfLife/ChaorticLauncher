@@ -23,6 +23,23 @@ def put(z, name, data, how=zipfile.ZIP_DEFLATED):
     z.writestr(i, data)
 
 
+def flat(jar):
+    """O mesmo .jar sem compactar por dentro, para o xz render mais."""
+    with zipfile.ZipFile(io.BytesIO(jar)) as a, zipfile.ZipFile(new := io.BytesIO(), "w") as z:
+        for n in a.namelist():
+            if not n.endswith("/"):
+                put(z, n, a.read(n), zipfile.ZIP_STORED)
+    return new.getvalue()
+
+
+def solid(path, files):
+    """Zip sem compactar dentro de um xz: bem menor que um zip comum."""
+    with zipfile.ZipFile(b := io.BytesIO(), "w") as z:
+        for name, data in files:
+            put(z, name, data, zipfile.ZIP_STORED)
+    open(path, "wb").write(lzma.compress(b.getvalue(), preset=6))
+
+
 def main(src, ndk, abi="arm64-v8a"):
     out = os.path.join(HERE, "app", "pecas", abi)
     os.makedirs(out + "/assets/pecas", exist_ok=True)
@@ -31,23 +48,21 @@ def main(src, ndk, abi="arm64-v8a"):
     data = open(os.path.join(src, "jre", name), "rb").read()
     if hashlib.sha256(data).hexdigest() != SHA[name]:
         sys.exit("O Java baixado não confere: " + name)
-    with tarfile.open(fileobj=io.BytesIO(data)) as t, \
-            zipfile.ZipFile(solid := io.BytesIO(), "w") as z:
-        for m in sorted(t.getmembers(), key=lambda m: m.name):
-            n = m.name.removeprefix("./")
-            if m.isfile() and not n.startswith(SKIP):
-                put(z, n, t.extractfile(m).read(), zipfile.ZIP_STORED)
-    # zip sem compactar dentro de um xz: 13 MB a menos que um zip comum
-    open(out + "/assets/pecas/jre8.zip.xz", "wb").write(lzma.compress(solid.getvalue(), preset=6))
-    with zipfile.ZipFile(out + "/assets/pecas/lwjgl.zip", "w") as z:
-        for j in sorted(os.listdir(os.path.join(src, "lwjgl"))):
-            if j.endswith(".jar"):
-                put(z, j, open(os.path.join(src, "lwjgl", j), "rb").read())
-    with zipfile.ZipFile(out + "/assets/pecas/lwjgl34.zip", "w") as z:          # para a 26.1 e a 26.2
-        put(z, "lwjgl.jar", open(os.path.join(src, "lwjgl34", "lwjgl.jar"), "rb").read())
-        with zipfile.ZipFile(os.path.join(src, "aar", "lwjgl-3.4.1-natives-release.aar")) as a:
-            for so in ("liblwjgl", "liblwjgl_opengl", "liblwjgl_stb", "liblwjgl_tinyfd", "libfreetype"):
-                put(z, so + ".so", a.read(f"assets/components/lwjgl-3.4.1-natives/{abi}/{so}.so"))
+    pecas = out + "/assets/pecas/"
+    for old in os.listdir(pecas):
+        os.remove(pecas + old)
+    with tarfile.open(fileobj=io.BytesIO(data)) as t:
+        solid(pecas + "jre8.zip.xz", [
+            (n, t.extractfile(m).read()) for m in sorted(t.getmembers(), key=lambda m: m.name)
+            if m.isfile() and not (n := m.name.removeprefix("./")).startswith(SKIP)])
+    solid(pecas + "lwjgl.zip.xz", [
+        (j, flat(open(os.path.join(src, "lwjgl", j), "rb").read()))
+        for j in sorted(os.listdir(os.path.join(src, "lwjgl"))) if j.endswith(".jar")])
+    with zipfile.ZipFile(os.path.join(src, "aar", "lwjgl-3.4.1-natives-release.aar")) as a:     # 26.1 e 26.2
+        solid(pecas + "lwjgl34.zip.xz", [
+            ("lwjgl.jar", flat(open(os.path.join(src, "lwjgl34", "lwjgl.jar"), "rb").read()))] + [
+            (so + ".so", a.read(f"assets/components/lwjgl-3.4.1-natives/{abi}/{so}.so"))
+            for so in ("liblwjgl", "liblwjgl_opengl", "liblwjgl_stb", "liblwjgl_tinyfd", "libfreetype")])
     for aar, prefix, want in (
             ("MobileGlues-release", f"jni/{abi}/", None), ("SimpleFPEWrapper-release", f"jni/{abi}/", None),
             ("openal-soft-release", f"jni/{abi}/", None),

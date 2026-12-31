@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "4";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "5";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
@@ -115,8 +115,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!mark.isFile() || !Installer.read(mark).equals(stamp)) {
             for (File d : new File[]{Jre.dir(files, 8), lwjgl, lwjgl34}) Jre.wipe(d);
             unzip("pecas/jre8.zip.xz", Jre.dir(files, 8));
-            unzip("pecas/lwjgl.zip", lwjgl);
-            unzip("pecas/lwjgl34.zip", lwjgl34);
+            unzip("pecas/lwjgl.zip.xz", lwjgl);
+            unzip("pecas/lwjgl34.zip.xz", lwjgl34);
             write(mark, stamp);
         }
         File root = DownloadService.root(this), game = dir(this), tmp = new File(getCacheDir(), "jogo");
