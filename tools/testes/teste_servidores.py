@@ -222,7 +222,6 @@ class Paper(unittest.TestCase):
         antes = copias()
         paperconf.apply_vanilla(self.root)              # todo início de servidor passa aqui
         self.assertEqual(copias(), antes)
-        time.sleep(1.1)
         paperconf.reset_defaults(self.root)
         self.assertNotIn("max-tnt-per-tick", ler(self.sp))
         self.assertIn("mob-spawn-range: 6", ler(self.sp))

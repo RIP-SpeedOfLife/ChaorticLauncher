@@ -197,7 +197,10 @@ def _spigot_overrides(path):
 def backup(server_root):
     """Copia os .yml do Paper e o spigot.yml para config/backup-<data>/ e devolve a pasta."""
     dest = os.path.join(config_dir(server_root), "backup-" + time.strftime("%Y%m%d-%H%M%S"))
-    os.makedirs(dest, exist_ok=True)
+    base, i = dest, 2
+    while os.path.exists(dest):
+        dest, i = f"{base}-{i}", i + 1
+    os.makedirs(dest)
     for f in FILES:
         p = os.path.join(config_dir(server_root), f)
         if os.path.isfile(p):

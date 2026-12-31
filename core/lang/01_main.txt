@@ -138,9 +138,9 @@ Offline: só o nick. Funciona em singleplayer, LAN e servidores sem verificaçã
 Offline: just a nickname. Works in singleplayer, LAN and servers without account verification.
 Offline: solo el nick. Funciona en un jugador, LAN y servidores sin verificación de cuenta.
 
-Conta Microsoft original (skin, servidores premium, Realms): crie a instância com o motor "Java com conta Microsoft (via Horizon)" e, no ⚙ → aba Horizon, clique em "Entrar com conta Microsoft no Horizon". Aparece um código: cole em microsoft.com/link.
-Original Microsoft account (skin, premium servers, Realms): create the instance with the "Java with Microsoft account (via Horizon)" engine and, in ⚙ → Horizon tab, click "Sign in to Horizon with Microsoft". A code appears: paste it at microsoft.com/link.
-Cuenta Microsoft original (skin, servidores premium, Realms): crea la instancia con el motor "Java con cuenta Microsoft (vía Horizon)" y, en ⚙ → pestaña Horizon, haz clic en "Iniciar sesión con Microsoft en Horizon". Aparece un código: pégalo en microsoft.com/link.
+Conta Microsoft original (skin, servidores premium, Realms): em Contas, clique em "Entrar com Microsoft" e cole o código no site que abrir. Vale para todas as instâncias. O login é feito pelo Horizon, que precisa estar instalado.
+Original Microsoft account (skin, premium servers, Realms): in Accounts, click "Sign in with Microsoft" and paste the code on the site that opens. It works for every instance. The sign-in is done by Horizon, which must be installed.
+Cuenta Microsoft original (skin, servidores premium, Realms): en Cuentas, haz clic en "Iniciar sesión con Microsoft" y pega el código en la web que se abre. Vale para todas las instancias. El inicio de sesión lo hace Horizon, que tiene que estar instalado.
 
 O launcher nunca pede nem guarda a sua senha: o login é feito no site da Microsoft.
 The launcher never asks for or stores your password: you sign in on Microsoft's website.
@@ -202,9 +202,9 @@ Sem internet: a primeira vez de cada versão precisa baixar o jogo; depois abre 
 No internet: the first time for each version needs to download the game; after that it opens offline.
 Sin internet: la primera vez de cada versión hay que descargar el juego; después abre offline.
 
-Login Microsoft não vai: confira a data/hora do PC e tente de novo pelo botão do Horizon.
-Microsoft login fails: check the PC's date/time and try again with the Horizon button.
-El inicio de sesión de Microsoft falla: revisa la fecha/hora del PC e inténtalo de nuevo con el botón de Horizon.
+Login Microsoft não vai: confira a data/hora do PC e tente de novo em Contas.
+Microsoft login fails: check the PC's date/time and try again in Accounts.
+El inicio de sesión de Microsoft falla: revisa la fecha/hora del PC e inténtalo de nuevo en Cuentas.
 
 Erro do launcher: ele grava dados/erro.txt. Mande esse arquivo para quem te ajuda.
 Launcher error: it writes dados/erro.txt. Send that file to whoever is helping you.
@@ -858,9 +858,9 @@ Haz clic en un tema para abrirlo. Si nada funciona, usa los botones del final y 
 Last error:\n
 Último error:\n
 
-Estes servidores estão ligados:\n
-These servers are running:\n
-Estos servidores están encendidos:\n
+Estes servidores estão ligados:\n  {0}\n\nParar (salvando os mundos) e sair?
+These servers are running:\n  {0}\n\nStop them (saving the worlds) and quit?
+Estos servidores están encendidos:\n  {0}\n\n¿Detenerlos (guardando los mundos) y salir?
 
 Servidor {0} parado
 Server {0} stopped
@@ -1214,3 +1214,62 @@ Atualizar formato do pack.mcmeta para esta versão
 Update pack.mcmeta format for this version
 Actualizar el formato de pack.mcmeta para esta versión
 
+O jogo ainda está aberto:\n  {0}\n\nEle continua rodando, mas o tempo jogado e o log desta partida se perdem.\nFechar o launcher mesmo assim?
+The game is still open:\n  {0}\n\nIt keeps running, but this session's play time and log are lost.\nClose the launcher anyway?
+El juego sigue abierto:\n  {0}\n\nSeguirá funcionando, pero se pierden el tiempo jugado y el registro de esta partida.\n¿Cerrar el launcher de todos modos?
+
+Jogo aberto
+Game open
+Juego abierto
+
+Tarefa em andamento
+Task in progress
+Tarea en curso
+
+O launcher ainda está trabalhando (download, instalação ou cópia). Se fechar agora, isso fica pela metade.\n\nFechar mesmo assim?
+The launcher is still working (download, installation or copy). If you close it now, that is left half done.\n\nClose anyway?
+El launcher sigue trabajando (descarga, instalación o copia). Si lo cierras ahora, quedará a medias.\n\n¿Cerrar de todos modos?
+
+Servidor não respondeu
+Server did not respond
+El servidor no respondió
+
+Estes servidores não pararam:\n  {0}\n\nForçar o fechamento? O que eles ainda não salvaram se perde.
+These servers did not stop:\n  {0}\n\nForce them to close? Anything they haven't saved yet is lost.
+Estos servidores no se detuvieron:\n  {0}\n\n¿Forzar el cierre? Se pierde lo que aún no hayan guardado.
+
+O launcher está fechando.
+The launcher is closing.
+El launcher se está cerrando.
+
+Instância
+Instance
+Instancia
+
+'{0}' não existe mais.
+'{0}' no longer exists.
+'{0}' ya no existe.
+
+Não consegui criar a instância: {0}
+I couldn't create the instance: {0}
+No pude crear la instancia: {0}
+
+Não foi possível duplicar
+Couldn't duplicate
+No se pudo duplicar
+
+Copiando a instância (mundos e mods)...
+Copying the instance (worlds and mods)...
+Copiando la instancia (mundos y mods)...
+
+Não consegui excluir: algum arquivo está em uso (jogo ou pasta aberta?). Nada foi apagado.\n\n{0}
+I couldn't delete it: a file is in use (game or folder open?). Nothing was deleted.\n\n{0}
+No pude eliminarla: algún archivo está en uso (¿juego o carpeta abiertos?). No se borró nada.\n\n{0}
+
+Não consegui mudar (o jogo está usando?):\n{0}
+I couldn't change it (is the game using it?):\n{0}
+No pude cambiarlo (¿lo está usando el juego?):\n{0}
+
+Esta pasta não existe:\n{0}\n\nEscolha a sua .minecraft ou deixe em branco para usar a padrão.
+This folder does not exist:\n{0}\n\nChoose your .minecraft or leave it blank to use the default one.
+Esta carpeta no existe:\n{0}\n\nElige tu .minecraft o déjalo en blanco para usar la predeterminada.

@@ -6,7 +6,7 @@ import queue
 import subprocess
 import sys
 import threading
-import traceback
+import time
 import webbrowser
 from tkinter import filedialog, messagebox
 
@@ -107,8 +107,12 @@ class App(ctk.CTk):
         self.geometry(f"{w}x{h}+{int((sw - w) / 2)}+{int(max(0, (sh - h) / 2 - 20))}")
         self.minsize(min(1000, w), min(620, h))
         _with_icon(self)
+        self.report_callback_exception = util.log_error     # erro num botão: dados/erro.txt
         self._q = queue.Queue()
         self.busy = False
+        self.closing = False
+        self.restart_after_close = False
+        self.starting = set()  # servidores sendo ligados (o processo ainda pode não existir)
         self.running = {}     # nome da instância -> processo
         self.game_logs = {}   # nome da instância -> linhas do log (console)
         self.servers = {}     # nome do servidor -> server.Running
@@ -156,7 +160,7 @@ class App(ctk.CTk):
                 try:
                     fn(*a)
                 except Exception:
-                    traceback.print_exc()
+                    util.log_error()
         except queue.Empty:
             pass
         self.after(80, self._pump)
@@ -176,10 +180,10 @@ class App(ctk.CTk):
         self.ui(upd)
 
     def task(self, fn, done=None, error_title="Erro"):
-        """Roda fn() em segundo plano; done(resultado) volta na interface."""
-        if self.busy:
-            messagebox.showinfo("Aguarde", "Já tem uma tarefa em andamento.")
-            return
+        """Roda fn() em segundo plano; done(resultado) volta na interface. Só uma por vez:
+        devolve False se já houver outra."""
+        if self.closing or self.warn_busy():
+            return False
         self.busy = True
 
         def worker():
@@ -187,20 +191,31 @@ class App(ctk.CTk):
                 r = fn()
                 self.ui(self._finish, True, r, done, None, error_title)
             except Exception as e:
-                traceback.print_exc()
+                util.log_error()
                 self.ui(self._finish, False, None, done, e, error_title)
 
         threading.Thread(target=worker, daemon=True).start()
+        return True
 
-    def bg(self, fn, done=None):
-        """Tarefa leve em segundo plano, sem travar as outras (erros só no console)."""
+    def warn_busy(self):
+        """True (e avisa) se já houver uma tarefa: chamar antes de fechar uma janela que vai
+        começar outra, para não perder o que foi preenchido."""
+        if self.busy:
+            messagebox.showinfo("Aguarde", "Já tem uma tarefa em andamento.")
+        return self.busy
+
+    def bg(self, fn, done=None, failed=None):
+        """Tarefa leve em segundo plano, sem travar as outras. Erros vão para dados/erro.txt e
+        para failed(erro), se houver."""
         def worker():
             try:
                 r = fn()
                 if done:
                     self.ui(done, r)
-            except Exception:
-                traceback.print_exc()
+            except Exception as e:
+                util.log_error()
+                if failed:
+                    self.ui(failed, e)
         threading.Thread(target=worker, daemon=True).start()
 
     def _finish(self, ok, r, done, err, title):
@@ -212,7 +227,7 @@ class App(ctk.CTk):
             self.status.configure(text="Pronto")
             if done:
                 done(r)
-        else:
+        elif not self.closing:
             self.status.configure(text="Erro — veja a mensagem")
             messagebox.showerror(title, friendly_error(err))
 
@@ -343,56 +358,124 @@ class App(ctk.CTk):
         super().destroy()
 
     def on_close(self):
+        if self.closing:
+            return
+        if not self._can_close():
+            self.restart_after_close = False
+            return
+        self.closing = True
+        if not self.starting and not any(r.alive() or not r.finished.is_set()
+                                         for r in self.servers.values()):
+            self.destroy()
+            return
+        self.progress("Parando os servidores (salvando os mundos)...", None)
+
+        def stop_all():
+            limit = time.time() + 20      # um que ainda estava ligando desiste ou aparece aqui
+            while self.starting and time.time() < limit:
+                time.sleep(0.1)
+            self.ui(self._close_end, [n for n, r in list(self.servers.items()) if not r.stop()])
+        threading.Thread(target=stop_all, daemon=True).start()
+
+    def _can_close(self):
+        """Pergunta o que for preciso antes de fechar. False = o usuário quer continuar."""
         dpe = self.pages.get("DatapackPage")
         if dpe and not dpe._confirm_leave():      # arquivos do editor sem salvar
-            return
+            return False
         alive = [n for n, r in self.servers.items() if r.alive()]
-        if alive:
-            if not messagebox.askyesno("Servidores ligados",
-                                       "Estes servidores estão ligados:\n  " + "\n  ".join(alive) +
-                                       "\n\nParar (salvando os mundos) e sair?"):
-                return
-            self.progress("Parando os servidores (salvando os mundos)...", None)
+        names = "\n  ".join(alive)
+        if alive and not messagebox.askyesno(
+                "Servidores ligados", f"Estes servidores estão ligados:\n  {names}\n\n"
+                                      "Parar (salvando os mundos) e sair?"):
+            return False
+        games = [n for n, p in self.running.items() if p.poll() is None]
+        names = "\n  ".join(games)
+        if games and not messagebox.askyesno(
+                "Jogo aberto", f"O jogo ainda está aberto:\n  {names}\n\nEle continua rodando, mas "
+                               "o tempo jogado e o log desta partida se perdem.\nFechar o launcher "
+                               "mesmo assim?"):
+            return False
+        return not self.busy or messagebox.askyesno(
+            "Tarefa em andamento", "O launcher ainda está trabalhando (download, instalação ou "
+                                   "cópia). Se fechar agora, isso fica pela metade.\n\nFechar "
+                                   "mesmo assim?")
 
-            def stop_all():
-                for n in alive:
-                    self.servers[n].stop()
-                self.ui(self.destroy)
-            threading.Thread(target=stop_all, daemon=True).start()
+    def _close_end(self, stuck):
+        if not stuck:
+            self.destroy()
             return
-        self.destroy()
+        if not self._ask_kill(stuck):
+            self.closing = self.restart_after_close = False
+            self.progress("Pronto", 0)
+            return
+
+        def kill_all():
+            for n in stuck:
+                self.servers[n].kill()
+            self.ui(self.destroy)
+        threading.Thread(target=kill_all, daemon=True).start()
+
+    def _ask_kill(self, names):
+        names = "\n  ".join(names)
+        return messagebox.askyesno(
+            "Servidor não respondeu", f"Estes servidores não pararam:\n  {names}\n\nForçar o "
+                                      "fechamento? O que eles ainda não salvaram se perde.")
 
     # ------------------------------------------------------------ servidores
     def start_server(self, cfg):
         name = cfg["name"]
-        if name in self.servers and self.servers[name].alive():
+        if name in self.starting or name in self.servers and self.servers[name].alive():
             return
 
-        def started(run):
-            self.servers[name] = run
+        def progress(text, frac=None):
+            if self.closing:              # server.start avisa logo antes de abrir o processo
+                raise RuntimeError("O launcher está fechando.")
+            self.progress(text, frac)
 
+        def work():
+            try:
+                run = server.start(cfg, progress)
+                self.servers[name] = run          # já conta como ligado para quem for fechar
+                return run
+            finally:
+                self.starting.discard(name)
+
+        def started(run):
             def watch(line):
                 if line is None or ("Done (" in line and "For help" in line):
                     self.ui(self.pages["ServersPage"].server_state_changed, name)
             run.listeners.append(watch)
             self.status.configure(text=f"Servidor {name} iniciando...")
             self.pages["ServersPage"].server_state_changed(name)
-        self.task(lambda: server.start(cfg, self.progress), started,
-                  "Não foi possível ligar o servidor")
+        self.starting.add(name)
+        if not self.task(work, started, "Não foi possível ligar o servidor"):
+            self.starting.discard(name)
 
     def stop_server(self, name):
         r = self.servers.get(name)
         if not r:
             return
         self.status.configure(text=f"Parando {name} (salvando o mundo)...")
-        self.bg(r.stop, lambda _r: (self.status.configure(text=f"Servidor {name} parado"),
-                                    self.pages["ServersPage"].server_state_changed(name)))
+
+        def done(stopped):
+            if stopped is False and not self.closing:
+                if self._ask_kill([name]):
+                    self.bg(r.kill, done)
+                return
+            self.status.configure(text=f"Servidor {name} parado")
+            self.pages["ServersPage"].server_state_changed(name)
+        self.bg(r.stop, done)
 
     # ------------------------------------------------------------ jogar
     def play(self, cfg):
         name = cfg["name"]
         if name in self.running and self.running[name].poll() is None:
             messagebox.showinfo("Já aberto", f"'{name}' já está rodando.")
+            return
+        cfg = instances.get(name)         # a tela pode ter uma cópia velha
+        if cfg is None:
+            messagebox.showwarning("Instância", f"'{name}' não existe mais.")
+            self.instances_changed()
             return
         st = auth.settings()
 
@@ -420,7 +503,8 @@ class App(ctk.CTk):
             fn = lambda: launch.launch(cfg, self.progress, on_exit, on_output)
 
         def started(proc):
-            self.running[name] = proc
+            if proc.poll() is None:       # se já fechou, _game_closed cuida do resto
+                self.running[name] = proc
             self.status.configure(text=f"{name} em execução")
             if st.get("close_on_launch", True):
                 self.minimize()
@@ -434,7 +518,7 @@ class App(ctk.CTk):
             try:
                 cb(name, code)
             except Exception:
-                traceback.print_exc()
+                util.log_error()
         if name in self.relaunch:      # "reabrir quando eu fechar" (gerenciador de mods)
             self.relaunch.discard(name)
             cfg = instances.get(name)
@@ -680,7 +764,7 @@ class NewInstanceDialog(ctk.CTkToplevel):
 
         def done(r):
             ids, latest = r
-            if self._engine_key() != eng or not ids:
+            if not self.winfo_exists() or self._engine_key() != eng or not ids:
                 return
             self.version.configure(values=ids[:800])
             self.version.set(latest["release"] if latest["release"] in ids else ids[0])
@@ -689,16 +773,18 @@ class NewInstanceDialog(ctk.CTkToplevel):
             try:
                 r = load()
                 self.app.ui(done, r)
-            except Exception as e:
-                self.app.ui(lambda: self.version.set("sem internet?"))
-                print(e)
+            except Exception:
+                util.log_error()
+                self.app.ui(lambda: self.winfo_exists() and self.version.set("sem internet?"))
 
         threading.Thread(target=worker, daemon=True).start()
 
     def create(self):
         eng = self._engine_key()
         ver = self.version.get().strip()
-        if eng != "horizon" and (not ver or " " in ver or ver.startswith("(")):
+        if ver not in mojang.installed_versions(mojang.layout_minecraft()) \
+                if eng == "minecraft" else \
+                eng != "horizon" and (not ver or " " in ver or ver.startswith("(")):
             messagebox.showwarning("Versão", "Escolha uma versão válida.", parent=self)
             return
         name = self.name.get().strip() or ("Horizon" if eng == "horizon" else f"Minecraft {ver}")
@@ -715,6 +801,8 @@ class NewInstanceDialog(ctk.CTkToplevel):
                 messagebox.showwarning("Horizon", "Instale o Horizon primeiro (Configurações → "
                                                   "Baixar Horizon).", parent=self)
                 return
+            if self.app.warn_busy():
+                return
             copy = ("mods", "config") if self.shared.get() else ()
             want = (bool(self.fps.get()), bool(self.iris.get()), bool(self.dh.get()))
             self.destroy()
@@ -728,26 +816,39 @@ class NewInstanceDialog(ctk.CTkToplevel):
                                                      horizons=want[2])
                 return None
 
-            self.app.task(work_h, lambda r: self.page.refresh(), "Horizon")
+            self.app.task(work_h, lambda r: self.app.instances_changed(), "Horizon")
             return
         shared_dir = util.minecraft_dir() if self.shared.get() and eng != "horizon" else None
         if eng == "minecraft":
-            cfg = instances.create_from_minecraft(ver, self.name.get().strip() or None,
-                                                  shared=bool(shared_dir))
+            try:
+                instances.create_from_minecraft(ver, self.name.get().strip() or None,
+                                                shared=bool(shared_dir))
+            except OSError as e:
+                self._create_failed(e)
+                return
             self.destroy()
-            self.page.refresh()
+            self.app.instances_changed()
             return
         use_dh = bool(self.dh.get()) and eng == "fabric"
         ram = instances.recommended_ram()
         if use_dh:
             ram = max(ram, 4096)
-        cfg = instances.create(name, ver if eng != "horizon" else "horizon", eng, ram,
-                               fps_options=bool(self.opt.get()) and eng != "horizon",
-                               shared_dir=shared_dir)
         want_fps = bool(self.fps.get()) and eng == "fabric"
         want_iris = bool(self.iris.get()) and eng == "fabric"
+        more = eng == "horizon" or want_fps or use_dh or want_iris
+        if more and self.app.warn_busy():
+            return
+        try:
+            cfg = instances.create(name, ver if eng != "horizon" else "horizon", eng, ram,
+                                   fps_options=bool(self.opt.get()) and eng != "horizon",
+                                   shared_dir=shared_dir)
+        except OSError as e:
+            self._create_failed(e)
+            return
         self.destroy()
-        self.page.refresh()
+        self.app.instances_changed()
+        if not more:
+            return
 
         def work():
             if eng == "horizon":
@@ -761,7 +862,7 @@ class NewInstanceDialog(ctk.CTkToplevel):
                         try:
                             modrinth.install(slug, ver, "fabric", md, self.app.progress)
                             res[0].append(slug)
-                        except Exception:
+                        except LookupError:
                             res[1].append(slug)
                     return res
                 return modrinth.install_fps_pack(ver, instances.mods_dir(cfg["name"]),
@@ -770,13 +871,16 @@ class NewInstanceDialog(ctk.CTkToplevel):
             return None
 
         def done(r):
-            self.page.refresh()
+            self.app.instances_changed()
             if r and r[1]:
                 messagebox.showinfo("Pacote FPS",
                                     f"Instalados: {len(r[0])}.\nSem versão para {ver}: "
                                     + ", ".join(r[1]))
 
         self.app.task(work, done)
+
+    def _create_failed(self, e):
+        messagebox.showerror("Erro", f"Não consegui criar a instância: {e}", parent=self)
 
 
 class ImportMinecraftDialog(ctk.CTkToplevel):
@@ -852,18 +956,22 @@ class ImportMinecraftDialog(ctk.CTkToplevel):
             gd = (gdir or util.minecraft_dir()) if shared else None
             if (vid, gd or "") in self._existing:
                 continue
-            instances.create_from_minecraft(vid, name, shared=shared, game_dir_path=gd,
-                                            java_args=jargs)
+            try:
+                instances.create_from_minecraft(vid, name, shared=shared, game_dir_path=gd,
+                                                java_args=jargs)
+            except OSError as e:
+                messagebox.showerror("Erro", f"Não consegui criar a instância: {e}", parent=self)
+                continue
             n += 1
         self.destroy()
-        self.page.refresh()
+        self.app.instances_changed()
         self.app.status.configure(text=f"{n} instância(s) importada(s) do Minecraft")
 
 
 class EditInstanceDialog(ctk.CTkToplevel):
     def __init__(self, app, page, cfg):
         super().__init__(app, fg_color=BG)
-        self.app, self.page, self.cfg = app, page, instances.get(cfg["name"])
+        self.app, self.page, self.cfg = app, page, instances.get(cfg["name"]) or cfg
         self.title(f"Editar — {cfg['name']}")
         self.geometry("640x640")
         self.transient(app)
@@ -890,13 +998,14 @@ class EditInstanceDialog(ctk.CTkToplevel):
             total = util.total_ram_mb()
             self.ram_lbl = ctk.CTkLabel(t, text="", text_color=MUTED)
             self.ram_lbl.pack(anchor="w", padx=10, pady=(12, 2))
-            maxr = max(2048, min(total - 2048, 16384))
+            maxr = max(2048, min(total - 2048, 16384)) // 512 * 512
             self.ram = ctk.CTkSlider(t, from_=1024, to=maxr, number_of_steps=(maxr - 1024) // 512,
                                      command=self._ram_changed, progress_color=ACCENT,
                                      button_color=ACCENT)
-            self.ram.set(min(self.cfg.get("ram_mb", 3072), maxr))
+            self.ram_mb = int(self.cfg.get("ram_mb", 3072))   # só muda se mexer no controle
+            self.ram.set(min(self.ram_mb, maxr))
             self.ram.pack(fill="x", padx=10)
-            self._ram_changed(self.ram.get())
+            self._ram_label()
             ctk.CTkLabel(t, text=f"Seu PC tem {total // 1024} GB. Mais RAM nem sempre é mais FPS: "
                                  f"3–4 GB é o ideal com o pacote FPS; 6 GB+ com Distant Horizons.",
                          text_color=MUTED, wraplength=560, justify="left").pack(anchor="w", padx=10)
@@ -919,14 +1028,31 @@ class EditInstanceDialog(ctk.CTkToplevel):
                       command=self.delete).pack(side="left")
 
     def _ram_changed(self, v):
-        self.ram_lbl.configure(text=f"Memória RAM: {int(v) // 512 * 512 / 1024:.1f} GB")
+        self.ram_mb = round(v / 512) * 512
+        self._ram_label()
+
+    def _ram_label(self):
+        self.ram_lbl.configure(text=f"Memória RAM: {self.ram_mb / 1024:.1f} GB")
+
+    def _in_use(self):
+        """Com o jogo aberto não dá para renomear nem excluir a pasta."""
+        p = self.app.running.get(self.cfg["name"])
+        if p is None or p.poll() is not None:
+            return False
+        messagebox.showinfo("Jogo aberto", "Feche o jogo primeiro.", parent=self)
+        return True
 
     def save(self):
-        new = self.name.get().strip()
+        old = self.cfg["name"]
+        typed = self.name.get().strip()
+        new = old if typed in ("", old) else instances.unique_name(typed, old)
+        if new != old and self._in_use():
+            return
+        changes = {}
         if self.cfg["loader"] != "horizon":
-            self.cfg["ram_mb"] = int(self.ram.get()) // 512 * 512
-            self.cfg["fullscreen"] = bool(self.fs.get())
-            self.cfg["jvm_extra"] = self.jvm.get().strip()
+            changes = {"ram_mb": self.ram_mb, "fullscreen": bool(self.fs.get()),
+                       "jvm_extra": self.jvm.get().strip()}
+            self.cfg.update(changes)
         if self.cfg.get("engine") == "horizon":
             try:  # memória e argumentos valem no Horizon, que é quem abre o jogo
                 horizon.set_java_options(self.cfg.get("horizon_instance", self.cfg["name"]),
@@ -934,30 +1060,48 @@ class EditInstanceDialog(ctk.CTkToplevel):
             except Exception as e:
                 messagebox.showwarning("Horizon", f"Não consegui passar a RAM ao Horizon: {e}",
                                        parent=self)
-        instances.save(self.cfg)
-        if new and new != self.cfg["name"]:
+        instances.update(old, **changes)
+        if new != old:
+            hname = None
             try:
                 if self.cfg["loader"] == "horizon" or self.cfg.get("engine") == "horizon":
-                    hname = self.cfg.get("horizon_instance", self.cfg["name"])
+                    hname = self.cfg.get("horizon_instance", old)
                     try:
                         horizon.run("instance", "rename", hname, new)
-                        if self.cfg.get("engine") == "horizon":
-                            self.cfg["horizon_instance"] = new
-                            instances.save(self.cfg)
                     except Exception:
-                        pass
-                instances.rename(self.cfg["name"], new)
-            except OSError as e:
+                        hname = None
+                        # o motor Rust acha a instância pelo nome: os dois têm de mudar juntos
+                        # (o Java guarda o nome do Horizon em horizon_instance)
+                        if self.cfg["loader"] == "horizon":
+                            raise
+                instances.rename(old, new)
+                if hname and self.cfg.get("engine") == "horizon":
+                    instances.update(new, horizon_instance=new)
+            except Exception as e:
+                if hname:
+                    try:
+                        horizon.run("instance", "rename", new, hname)
+                    except Exception:
+                        util.log_error()
                 messagebox.showerror("Erro", f"Não foi possível renomear: {e}", parent=self)
         self.destroy()
-        self.page.refresh()
+        self.app.instances_changed()
 
     def duplicate(self):
-        instances.duplicate(self.cfg["name"])
+        name = self.cfg["name"]
+        if self.app.warn_busy():
+            return
         self.destroy()
-        self.page.refresh()
+
+        def work():                       # os mundos podem ser grandes
+            self.app.progress("Copiando a instância (mundos e mods)...", None)
+            return instances.duplicate(name)
+        self.app.task(work, lambda _n: self.app.instances_changed(),
+                      "Não foi possível duplicar")
 
     def delete(self):
+        if self._in_use():
+            return
         if instances.uses_shared_dir(self.cfg):
             msg = (f"Remover '{self.cfg['name']}' do launcher?\n\nA pasta do jogo "
                    f"({self.cfg['game_dir']}) NÃO será apagada: seus mundos e mods continuam lá.")
@@ -966,11 +1110,20 @@ class EditInstanceDialog(ctk.CTkToplevel):
                    "Isso não pode ser desfeito.")
         if not messagebox.askyesno("Excluir", msg, parent=self):
             return
-        if self.cfg["loader"] == "horizon":
-            horizon.delete_instance(self.cfg["name"])
-        instances.delete(self.cfg["name"])
+        try:
+            if self.cfg["loader"] == "horizon":
+                horizon.delete_instance(self.cfg["name"])
+            instances.delete(self.cfg["name"])
+        except OSError as e:
+            messagebox.showerror("Excluir", "Não consegui excluir: algum arquivo está em uso "
+                                            f"(jogo ou pasta aberta?). Nada foi apagado.\n\n{e}",
+                                 parent=self)
+            return
+        except RuntimeError as e:
+            messagebox.showerror("Excluir", str(e), parent=self)
+            return
         self.destroy()
-        self.page.refresh()
+        self.app.instances_changed()
 
     # ---- Mods
     def _mods_tab(self, t):
@@ -1007,30 +1160,39 @@ class EditInstanceDialog(ctk.CTkToplevel):
             ctk.CTkButton(r, text="🗑", width=34, fg_color="transparent", hover_color=RED,
                           command=lambda f=m["file"]: self._remove(f)).pack(side="right", padx=6)
 
-    def _toggle(self, f):
-        instances.toggle_mod(self.cfg["name"], f)
+    def _change_mods(self, fn, *a):
+        try:
+            fn(self.cfg["name"], *a)
+        except OSError as e:
+            messagebox.showwarning("Mods", f"Não consegui mudar (o jogo está usando?):\n{e}",
+                                   parent=self)
         self._refresh_mods()
+
+    def _toggle(self, f):
+        self._change_mods(instances.toggle_mod, f)
 
     def _remove(self, f):
         if not messagebox.askyesno("Remover mod", f"Remover {f}?\n(vai para dados\\lixeira, "
                                                   "dá para recuperar)", parent=self):
             return
-        instances.remove_mod(self.cfg["name"], f)
-        self._refresh_mods()
+        self._change_mods(instances.remove_mod, f)
 
     def _add_jar(self):
         files = filedialog.askopenfilenames(parent=self, filetypes=[("Mods", "*.jar")])
         if files:
-            instances.add_mod_files(self.cfg["name"], files)
-            self._refresh_mods()
+            self._change_mods(instances.add_mod_files, files)
 
     def _fps_pack(self):
         ver, md = self.cfg["mc_version"], instances.mods_dir(self.cfg["name"])
-        self.app.task(lambda: modrinth.install_fps_pack(ver, md, self.app.progress),
-                      lambda r: (self._refresh_mods(),
-                                 messagebox.showinfo("Pacote FPS", f"Instalados: {len(r[0])}" + (
-                                     f"\nSem versão para {ver}: {', '.join(r[1])}" if r[1] else ""),
-                                                     parent=self)))
+
+        def done(r):
+            here = self.winfo_exists()        # a janela pode ter sido fechada no meio
+            if here:
+                self._refresh_mods()
+            messagebox.showinfo("Pacote FPS", f"Instalados: {len(r[0])}" + (
+                f"\nSem versão para {ver}: {', '.join(r[1])}" if r[1] else ""),
+                                parent=self if here else self.app)
+        self.app.task(lambda: modrinth.install_fps_pack(ver, md, self.app.progress), done)
 
     def _goto_store(self):
         self.destroy()
@@ -1086,7 +1248,7 @@ class EditInstanceDialog(ctk.CTkToplevel):
             d.destroy()
             name = self.cfg["name"]
             self.app.task(lambda: [instances.import_world(name, p) for p in paths],
-                          lambda r: self._refresh_worlds())
+                          lambda r: self.winfo_exists() and self._refresh_worlds())
 
         ctk.CTkButton(d, text="Importar selecionados", fg_color=ACCENT, command=go).pack(pady=12)
 
@@ -1357,8 +1519,12 @@ class OptimizePage(ctk.CTkFrame):
             self.log.delete("1.0", "end")
             self.log.insert("end", "O otimizador funciona no Windows e no Linux.\n")
             return
-        self.app.task(lambda: (self.opt.status(), self.opt.heavy_processes()),
-                      self._show_status)
+        self._update_status(clear=True)
+
+    def _update_status(self, clear=False):
+        """clear=False: acrescenta o estado sem apagar o resultado que acabou de sair."""
+        self.app.bg(lambda: (self.opt.status(), self.opt.heavy_processes()),
+                    lambda r: self._show_status(r, clear))
 
     def _status_text(self, st):
         if self.linux:
@@ -1376,10 +1542,12 @@ class OptimizePage(ctk.CTkFrame):
                 f"Gravação Game Bar: {'desligada' if st.get('dvr_off') else 'ligada'}\n"
                 f"Agendamento de GPU: {'ligado' if st.get('hags') else 'desligado'}\n")
 
-    def _show_status(self, r):
+    def _show_status(self, r, clear=True):
         st, procs = r
-        self.log.delete("1.0", "end")
-        self.log.insert("end", self._status_text(st))
+        if clear:
+            self.log.delete("1.0", "end")
+        self.log.insert("end", ("" if clear else "\n") + self._status_text(st))
+        self.log.see("end")
         for w in self.procs.winfo_children():
             w.destroy()
         self.procs.grid_columnconfigure(0, weight=1)
@@ -1393,21 +1561,22 @@ class OptimizePage(ctk.CTkFrame):
         opts = {k: bool(sw.get()) for k, sw in self.switches.items()}
         if self.linux:
             self.app.task(lambda: linuxopt.apply(log=self._log, **opts),
-                          lambda r: self.on_show())
+                          lambda r: self._update_status())
             return
         hz = horizon.find_exe()
         extras = [hz] if hz else []
         st = auth.settings()
         st["auto_gpu"] = opts["gpu"]
         auth.save_settings(st)
-        self.app.task(lambda: winopt.apply(extras, log=self._log, **opts), lambda r: self.on_show())
+        self.app.task(lambda: winopt.apply(extras, log=self._log, **opts),
+                      lambda r: self._update_status())
 
     def restore(self):
         if not self.linux:
             st = auth.settings()
             st["auto_gpu"] = False
             auth.save_settings(st)
-        self.app.task(lambda: self.opt.restore(log=self._log), lambda r: self.on_show())
+        self.app.task(lambda: self.opt.restore(log=self._log), lambda r: self._update_status())
 
     def hags(self):
         if messagebox.askyesno("Agendamento de GPU acelerado por hardware",
@@ -1520,18 +1689,13 @@ class SettingsPage(ctk.CTkFrame):
                                   progress_color=ACCENT)
         self.gpu = ctk.CTkSwitch(f, text="Forçar GPU dedicada automaticamente a cada jogo",
                                  progress_color=ACCENT)
-        for sw, key in ((self.close, "close_on_launch"), (self.high, "high_priority"),
-                        (self.gpu, "auto_gpu")):
-            if st.get(key, True):
-                sw.select()
+        for sw in (self.close, self.high, self.gpu):
             sw.pack(anchor="w", padx=14, pady=8)
         self.icon_alt = ctk.CTkSwitch(f, text="Ícone alternativo (a arte no lugar do creeper)",
                                       progress_color=ACCENT)
         self.native = ctk.CTkSwitch(f, text="Usar a moldura padrão do Windows (reinicie o "
                                             "launcher)", progress_color=ACCENT)
-        for sw, key in ((self.icon_alt, "icon_alt"), (self.native, "native_frame")):
-            if st.get(key, False):
-                sw.select()
+        for sw in (self.icon_alt, self.native):
             if sw is self.native and util.os_name() != "windows":
                 continue                      # moldura própria só existe no Windows
             sw.pack(anchor="w", padx=14, pady=8)
@@ -1555,18 +1719,9 @@ class SettingsPage(ctk.CTkFrame):
         ctk.CTkLabel(mc, text="Pasta do Minecraft (.minecraft)").grid(row=0, column=0, padx=14,
                                                                      pady=12, sticky="w")
         self.mcdir = ctk.CTkEntry(mc, height=34)
-        self.mcdir.insert(0, util.minecraft_dir())
         self.mcdir.grid(row=0, column=1, sticky="ew")
         ctk.CTkButton(mc, text="Procurar", width=90, fg_color=CARD, border_width=1,
                       command=self._browse_mc).grid(row=0, column=2, padx=(8, 14))
-
-        m = ctk.CTkFrame(self, fg_color=CARD, corner_radius=14)
-        m.pack(fill="x", padx=24, pady=6)
-        m.grid_columnconfigure(1, weight=1)
-        ctk.CTkLabel(m, text="Microsoft Client ID (Azure)").grid(row=0, column=0, padx=14, pady=12)
-        self.cid = ctk.CTkEntry(m, height=34)
-        self.cid.insert(0, st.get("ms_client_id", ""))
-        self.cid.grid(row=0, column=1, sticky="ew", padx=(0, 14))
 
         row = ctk.CTkFrame(self, fg_color="transparent")
         row.pack(fill="x", padx=24, pady=14)
@@ -1576,8 +1731,21 @@ class SettingsPage(ctk.CTkFrame):
                       command=lambda: open_folder(util.DATA)).pack(side="left", padx=10)
         ctk.CTkLabel(self, text=f"{util.APP_TITLE} {util.APP_VERSION} • dados em {util.DATA}",
                      text_color=MUTED).pack(side="bottom", pady=10)
+        self._load()
+
+    def _load(self):
+        """Põe na tela o que está gravado (outras telas também mudam, ex.: Otimizar PC)."""
+        st = auth.settings()
+        for sw, key, default in ((self.close, "close_on_launch", True),
+                                 (self.high, "high_priority", True), (self.gpu, "auto_gpu", True),
+                                 (self.icon_alt, "icon_alt", False),
+                                 (self.native, "native_frame", False)):
+            (sw.select if st.get(key, default) else sw.deselect)()
+        self.mcdir.delete(0, "end")
+        self.mcdir.insert(0, util.minecraft_dir())
 
     def on_show(self):
+        self._load()
         self.hpath.delete(0, "end")
         self.hpath.insert(0, horizon.find_exe() or "")
 
@@ -1611,6 +1779,12 @@ class SettingsPage(ctk.CTkFrame):
     def save(self):
         st = auth.settings()
         mcd = self.mcdir.get().strip()
+        if mcd and not os.path.isdir(mcd) and os.path.normcase(mcd) != os.path.normcase(
+                util.default_minecraft_dir()):
+            messagebox.showwarning("Configurações", f"Esta pasta não existe:\n{mcd}\n\nEscolha a "
+                                                    "sua .minecraft ou deixe em branco para usar "
+                                                    "a padrão.", parent=self)
+            return
         st["minecraft_dir"] = "" if not mcd or os.path.normcase(mcd) == os.path.normcase(
             util.default_minecraft_dir()) else mcd
         st["close_on_launch"] = bool(self.close.get())
@@ -1618,7 +1792,6 @@ class SettingsPage(ctk.CTkFrame):
         st["auto_gpu"] = bool(self.gpu.get())
         st["icon_alt"] = bool(self.icon_alt.get())
         st["native_frame"] = bool(self.native.get())
-        st["ms_client_id"] = self.cid.get().strip()
         st["horizon_path"] = self.hpath.get().strip()
         auth.save_settings(st)
         _with_icon(self.app)
@@ -1699,7 +1872,10 @@ class PlayBar(ctk.CTkFrame):
     def _console(self):
         c = self.current()
         if c:
-            ConsoleWindow(self.app, c["name"])
+            w = ConsoleWindow(self.app, c["name"])
+            i18n.raw(w.text)              # linhas do jogo aparecem como o jogo escreveu
+            if self.app.game_logs.get(c["name"]):
+                w._redraw()
 
 
 class MinecraftPage(ctk.CTkFrame):
@@ -1748,6 +1924,8 @@ class MinecraftPage(ctk.CTkFrame):
         self.underline.place(in_=b, relx=0, rely=1.0, relwidth=1, anchor="sw")
         self.views[tab].tkraise()
         v = self.views[tab]
+        if isinstance(v, NotesView) and not self.app.busy and not v.side.winfo_children():
+            v.loaded = False              # a última tentativa foi recusada ou falhou
         if hasattr(v, "on_show"):
             v.on_show()
         elif hasattr(v, "refresh"):
@@ -1800,7 +1978,7 @@ class PlayView(ctk.CTkFrame):
                 ctk.CTkButton(c, text="Ler notas", width=90, fg_color=PANEL, hover_color=CARD_H,
                               command=lambda e=e: self._open(e)).pack(anchor="w", padx=12,
                                                                     pady=10)
-        self.app.bg(news.fetch_notes, done)
+        self.app.bg(news.fetch_notes, done, lambda _e: setattr(self, "loaded", False))
 
     def _open(self, entry):
         mp = self.app.pages["MinecraftPage"]
@@ -1941,9 +2119,9 @@ HELP = [
     ]),
     ("👤 Contas", [
         "Offline: só o nick. Funciona em singleplayer, LAN e servidores sem verificação de conta.",
-        "Conta Microsoft original (skin, servidores premium, Realms): crie a instância com o motor "
-        "\"Java com conta Microsoft (via Horizon)\" e, no ⚙ → aba Horizon, clique em \"Entrar com "
-        "conta Microsoft no Horizon\". Aparece um código: cole em microsoft.com/link.",
+        "Conta Microsoft original (skin, servidores premium, Realms): em Contas, clique em \"Entrar "
+        "com Microsoft\" e cole o código no site que abrir. Vale para todas as instâncias. O login "
+        "é feito pelo Horizon, que precisa estar instalado.",
         "O launcher nunca pede nem guarda a sua senha: o login é feito no site da Microsoft.",
     ]),
     ("🗂 Usar o meu Minecraft", [
@@ -1973,7 +2151,7 @@ HELP = [
         "\"O Windows protegeu o computador\": o launcher não tem assinatura digital paga. Clique em "
         "Mais informações → Executar assim mesmo (só se você recebeu de alguém de confiança).",
         "Sem internet: a primeira vez de cada versão precisa baixar o jogo; depois abre offline.",
-        "Login Microsoft não vai: confira a data/hora do PC e tente de novo pelo botão do Horizon.",
+        "Login Microsoft não vai: confira a data/hora do PC e tente de novo em Contas.",
         "Erro do launcher: ele grava dados/erro.txt. Mande esse arquivo para quem te ajuda.",
     ]),
     ("📁 Onde ficam as coisas", [
@@ -2093,7 +2271,5 @@ if __name__ == "__main__":
     try:
         main()
     except Exception:
-        log = os.path.join(util.DATA, "erro.txt")
-        with open(log, "w", encoding="utf-8") as f:
-            traceback.print_exc(file=f)
+        util.log_error()
         raise

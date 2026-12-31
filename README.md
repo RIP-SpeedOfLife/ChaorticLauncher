@@ -99,16 +99,12 @@ ChaorticLauncher/
 
 - Instale o Horizon pela página oficial: https://playhorizon.dev/docs/install
 - Se o launcher não achar o `horizon-launcher.exe` sozinho, indique o arquivo em **Configurações**.
-- O Horizon precisa de **conta Microsoft com o Minecraft Java comprado** (o login é feito pelo próprio Horizon: botão ⚙ da instância → "Entrar com conta Microsoft no Horizon").
+- O Horizon precisa de **conta Microsoft com o Minecraft Java comprado** (o login é feito em **Contas → Entrar com Microsoft**).
 - Ele roda a versão que o Horizon suporta e não usa mods Fabric.
 
-## Login Microsoft no motor Java (opcional)
+## Login Microsoft
 
-A Microsoft exige um "Client ID" de aplicativo para logins de terceiros:
-1. Acesse https://portal.azure.com → *App registrations* → *New registration* (conta pessoal).
-2. Em *Authentication*, ative **"Allow public client flows"**.
-3. Copie o *Application (client) ID* e cole em **Configurações → Microsoft Client ID**.
-4. Apps novos podem precisar de aprovação da Mojang para acessar a API do Minecraft (formulário em https://aka.ms/mce-reviewappid).
+Em **Contas → Entrar com Microsoft**: copie o código, entre no site da Microsoft e pronto; a conta vale para todas as instâncias. O login é feito pelo Horizon (que precisa estar instalado): a senha não passa pelo launcher e o token fica só na memória.
 
 Sem isso, use a conta offline (singleplayer, LAN e servidores offline).
 
