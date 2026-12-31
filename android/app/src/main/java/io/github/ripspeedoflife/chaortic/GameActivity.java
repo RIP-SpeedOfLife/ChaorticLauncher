@@ -1,7 +1,6 @@
 package io.github.ripspeedoflife.chaortic;
 
 import android.app.Activity;
-import android.app.ActivityManager;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -22,19 +21,12 @@ import android.widget.TextView;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "13";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
@@ -43,10 +35,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private boolean shown;
     private float scale;
     private int width, height;
-
-    static File dir(Context c) {
-        return new File(DownloadService.root(c).getParentFile(), "jogo");
-    }
 
     static File log(Context c) {
         return new File(c.getFilesDir(), "jogo.log");
@@ -67,6 +55,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Build.VERSION.SDK_INT >= 28)
             getWindow().getAttributes().layoutInDisplayCutoutMode =
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        if (settings(this).getBoolean("steady", false)
+                && getSystemService(android.os.PowerManager.class).isSustainedPerformanceModeSupported())
+            getWindow().setSustainedPerformanceMode(true);
         scale = getIntent().getIntExtra("scale", 60) / 100f;
         FrameLayout f = new FrameLayout(this);
         f.setBackgroundColor(Color.BLACK);
@@ -87,10 +78,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             status.setVisibility(View.GONE);
             return;
         }
-        String id = getIntent().getStringExtra("id"), nick = getIntent().getStringExtra("nick");
+        String folder = getIntent().getStringExtra("instance"), nick = getIntent().getStringExtra("nick");
         new Thread(() -> {
             try {
-                Runnable r = prepare(id, nick);
+                Runnable r = prepare(Instance.open(DownloadService.base(this), folder), nick);
                 runOnUiThread(() -> {
                     ready = r;
                     go();
@@ -109,36 +100,16 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     // ---------- preparar ----------
-    /** O Java 8 vem sem letras, e até a 1.5.2 o jogo não abre sem ao menos uma: empresta a do Android. */
-    private static void font(File to) throws IOException {
-        File from = new File("/system/fonts/Roboto-Regular.ttf");
-        if (!from.isFile()) {
-            File[] l = new File("/system/fonts").listFiles((d, n) -> n.endsWith(".ttf"));
-            if (l == null || l.length == 0) return;
-            from = l[0];
-        }
-        if (!to.isDirectory() && !to.mkdirs()) throw new IOException(to.getPath());
-        java.nio.file.Files.copy(from.toPath(), new File(to, "letra.ttf").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-    }
-
-    private Runnable prepare(String id, String nick) throws Exception {
-        File files = getFilesDir();
-        File mark = new File(files, "pecas.txt");
-        String natives = getApplicationInfo().nativeLibraryDir, abi = cpu(this);
-        String stamp = PIECES + " " + abi;
-        if (!mark.isFile() || !Installer.read(mark).equals(stamp)) {
-            for (String d : new String[]{"jre8", "lwjgl", "lwjgl2", "lwjgl34"}) {
-                Jre.wipe(new File(files, d));
-                unzip("pecas/" + d + ".zip.xz", new File(files, d));
-            }
-            font(new File(files, "jre8/lib/fonts"));
-            write(mark, stamp);
-        }
-        File root = DownloadService.root(this), game = dir(this), tmp = new File(getCacheDir(), "jogo");
-        for (File d : new File[]{game, tmp}) if (!d.isDirectory() && !d.mkdirs()) throw new IOException(d.getPath());
-        JSONObject v = new JSONObject(Installer.read(Mojang.jsonFile(root, id)));
+    private Runnable prepare(Instance it, String nick) throws Exception {
+        File files = getFilesDir(), root = DownloadService.root(this), game = it.game(), tmp = Machine.tmp(this);
+        String natives = Machine.natives(this);
+        Machine.unpack(this);
+        Worlds.mkdirs(game);
+        JSONObject v = new JSONObject(Installer.read(Mojang.jsonFile(root, it.version())));
+        String mc = v.optString("jar", it.version());
         Installer.complete(root, v);
         Installer.legacyAssets(root, game, v);
+        Launch.loaderFiles(it.loader(), game);
         int major = Jre.need(v), kind = Launch.lwjgl(v);
         boolean bits64 = android.os.Process.is64Bit();
         int[] last = {-1};
@@ -147,64 +118,28 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (p == last[0]) return;
             last[0] = p;
             runOnUiThread(() -> status.setText(getString(R.string.downloading, "Java " + major, p)));
-        }), files, major, abi);
+        }), files, major, Machine.cpu(this));
         if (last[0] >= 0) runOnUiThread(() -> status.setText(R.string.opening));
-        File jre = Jre.dir(files, major);
-        ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
-        getSystemService(ActivityManager.class).getMemoryInfo(m);
+        int ram = it.info.optInt("ram");
+        if (ram <= 0) ram = Launch.ram(Machine.memoryMb(this), bits64);
         Launch l = new Launch(v, root, game, Launch.pieces(files, kind),
-                kind >= 34 ? new File(files, "lwjgl34").getPath() : natives, natives, tmp, nick,
-                Launch.ram(m.totalMem >> 20, bits64), bits64);
+                kind >= 34 ? new File(files, "lwjgl34").getPath() : natives, natives, tmp, nick, ram, bits64);
         File options = new File(game, "options.txt");
         String lang = Locale.getDefault().getLanguage();
-        String first = Launch.firstOptions(id, lang.equals("pt") ? "pt_br" : lang.equals("es") ? "es_es" : "en_us");
-        if (!options.exists() && first != null) write(options, first);
-        else if (options.exists()) Launch.fixLang(options, id);
-
-        File libs = Jre.libs(jre);
-        String vm = new File(libs, "server/libjvm.so").isFile() ? "server/libjvm" : "client/libjvm";
-        String[] load = {major > 8 ? "libjli" : "jli/libjli", vm, "libverify", "libjava", "libzip", "libnet", "libnio"};
-        for (int i = 0; i < load.length; i++) load[i] = new File(libs, load[i] + ".so").getPath();
-        File mg = new File(files, "mobileglues");
-        if (!mg.isDirectory() && !mg.mkdirs()) throw new IOException(mg.getPath());
-        String[] env = {"HOME", game.getPath(), "TMPDIR", tmp.getPath(), "JAVA_HOME", jre.getPath(),
-                "MG_DIR_PATH", mg.getPath(), "CHAOS_GL", natives + "/libmobileglues.so", "LIBGL_ES", "3",
-                "SFPEW_EGL", natives + "/libmobileglues.so"};
-        write(exit(this), "?");                         // continua assim se o jogo cair de repente
+        String first = Launch.firstOptions(mc, lang.equals("pt") ? "pt_br" : lang.equals("es") ? "es_es" : "en_us");
+        if (!options.exists() && first != null) Worlds.write(options, first);
+        else if (options.exists()) Launch.fixLang(options, mc);
+        it.put("played", System.currentTimeMillis());
         return () -> {
-            if (kind == 2 && l.mainClass.equals("net/minecraft/client/main/Main"))      // a 1.6 não acompanha a janela
+            if (kind == 2 && mc.startsWith("1.6"))      // a 1.6 não acompanha a janela
                 l.args.addAll(List.of("--width", "" + width, "--height", "" + height));
-            if (Game.start(log(this).getPath(), exit(this).getPath(), env, load, l.options.toArray(new String[0]),
-                    l.mainClass, l.args.toArray(new String[0])) != 0)
-                status.setText(getString(R.string.open_failed, "thread"));
-        };
-    }
-
-    private static void write(File f, String s) throws IOException {
-        try (FileOutputStream o = new FileOutputStream(f)) {
-            o.write(s.getBytes(StandardCharsets.UTF_8));
-        }
-    }
-
-    /** "arm64" ou "x86_64" */
-    static String cpu(Context c) {
-        return new File(c.getApplicationInfo().nativeLibraryDir).getName();
-    }
-
-    private void unzip(String asset, File to) throws IOException {
-        byte[] b = new byte[65536];
-        try (InputStream in = getAssets().open(asset);
-             ZipInputStream z = new ZipInputStream(asset.endsWith(".xz") ? new org.tukaani.xz.XZInputStream(in) : in)) {
-            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
-                if (e.isDirectory()) continue;
-                Mojang.safe(e.getName());
-                File f = new File(to, e.getName()), d = f.getParentFile();
-                if (!d.isDirectory() && !d.mkdirs()) throw new IOException(d.getPath());
-                try (OutputStream o = new FileOutputStream(f)) {
-                    for (int r; (r = z.read(b)) > 0; ) o.write(b, 0, r);
-                }
+            try {
+                if (Machine.start(this, major, game, log(this), exit(this), l.options, l.mainClass, l.args) == 0) return;
+                throw new IOException("thread");
+            } catch (IOException e) {
+                status.setText(getString(R.string.open_failed, e.toString()));
             }
-        }
+        };
     }
 
     // ---------- tela ----------

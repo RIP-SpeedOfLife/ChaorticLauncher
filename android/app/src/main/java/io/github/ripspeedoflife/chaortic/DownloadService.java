@@ -20,7 +20,8 @@ public final class DownloadService extends Service {
     static final int IDLE = 0, PREPARING = 1, RUNNING = 2, DONE = 3, FAILED = 4, CANCELED = 5;
     static volatile int state = IDLE;
     static volatile int percent;
-    static volatile Mojang.Version version;
+    static volatile Task task;
+    static volatile String step = "";               // o que está sendo baixado agora
     static volatile Throwable error;
     static Runnable listener;                       // só a tela principal usa, na thread da tela
 
@@ -31,14 +32,31 @@ public final class DownloadService extends Service {
         return state == PREPARING || state == RUNNING;
     }
 
-    static File root(Context c) {
-        File f = c.getExternalFilesDir(null);
-        return new File(f != null ? f : c.getFilesDir(), "minecraft");
+    /** O que baixar: a versão, com qual carregador de mods, e o nome da instância que será criada. */
+    record Task(Mojang.Version version, String loader, String name) {
+        String title() {
+            return loader.equals("vanilla") ? version.id() : version.id() + " " + Loaders.name(loader);
+        }
     }
 
-    static void start(Context c, Mojang.Version v) {
+    /** A pasta de tudo o que é do jogo; o PC enxerga pelo cabo USB. */
+    static File base(Context c) {
+        File f = c.getExternalFilesDir(null);
+        return f != null ? f : c.getFilesDir();
+    }
+
+    static File root(Context c) {
+        return new File(base(c), "minecraft");
+    }
+
+    static File trash(Context c) {
+        return new File(base(c), "lixeira");
+    }
+
+    static void start(Context c, Task t) {
         if (active()) return;
-        version = v;
+        task = t;
+        step = t.title();
         error = null;
         percent = 0;
         state = PREPARING;
@@ -59,8 +77,8 @@ public final class DownloadService extends Service {
                     new NotificationChannel("dl", getString(R.string.channel), NotificationManager.IMPORTANCE_LOW));
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, note(), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         else startForeground(1, note());
-        if (version == null || job != null) return START_NOT_STICKY;
-        Mojang.Version v = version;
+        if (task == null || job != null) return START_NOT_STICKY;
+        Task t = task;
         job = new Installer(root(this), (done, total) -> {
             int p = (int) Math.max(0, Math.min(100, done * 100 / total));
             if (state != RUNNING || p != percent) {
@@ -73,10 +91,7 @@ public final class DownloadService extends Service {
         new Thread(() -> {
             int end;
             try {
-                j.install(v);
-                org.json.JSONObject meta = new org.json.JSONObject(Installer.read(Mojang.jsonFile(root(this), v.id())));
-                if (Launch.playable(meta))
-                    Jre.install(j, getFilesDir(), Jre.need(meta), GameActivity.cpu(this));
+                work(j, t);
                 end = DONE;
             } catch (Installer.Canceled e) {
                 end = CANCELED;
@@ -96,6 +111,30 @@ public final class DownloadService extends Service {
         return START_NOT_STICKY;
     }
 
+    private void work(Installer j, Task t) throws Exception {
+        File root = root(this);
+        String mc = t.version().id(), id = mc;
+        // primeiro descobre se existe, para não baixar o jogo à toa
+        String loader = t.loader().equals("vanilla") ? "" : Loaders.best(t.loader(), mc);
+        j.install(t.version());
+        org.json.JSONObject meta = new org.json.JSONObject(Installer.read(Mojang.jsonFile(root, mc)));
+        if (Launch.playable(meta)) {
+            if (Jre.need(meta) > 8) step = "Java " + Jre.need(meta);
+            Jre.install(j, getFilesDir(), Jre.need(meta), Machine.cpu(this));
+        }
+        if (!loader.isEmpty()) {
+            step = Loaders.name(t.loader());
+            state = PREPARING;
+            changed();
+            id = Loaders.install(j, root, t.loader(), mc, loader, (base, jar, to) -> {
+                state = PREPARING;                          // aqui não há como saber a porcentagem
+                changed();
+                StepsService.run(this, j, base, jar, to);
+            });
+        }
+        if (t.name() != null) Instance.create(base(this), t.name(), id, mc, t.loader());
+    }
+
     /** O Android 15 limita o tempo deste tipo de serviço: para limpo e dá para continuar depois. */
     @Override
     public void onTimeout(int startId, int type) {
@@ -112,7 +151,7 @@ public final class DownloadService extends Service {
     }
 
     private Notification note() {
-        String id = version == null ? "" : version.id();
+        String id = step;
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, "dl")
                 : new Notification.Builder(this);
         return b.setSmallIcon(android.R.drawable.stat_sys_download)

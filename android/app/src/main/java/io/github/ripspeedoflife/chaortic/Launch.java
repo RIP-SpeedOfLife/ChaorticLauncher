@@ -7,9 +7,9 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /** Monta o comando do jogo. Sem Android aqui para poder testar no PC. */
@@ -77,7 +77,7 @@ final class Launch {
     Launch(JSONObject v, File root, File game, List<File> jars, String own, String natives, File tmp, String nick, int ramMb,
            boolean bits64)
             throws JSONException, IOException {
-        String id = v.getString("id");
+        String id = v.getString("id"), base = v.optString("jar", id);
         List<String> cp = new ArrayList<>();
         for (File j : jars) cp.add(j.getPath());
         boolean applet = applet(v);
@@ -91,7 +91,7 @@ final class Launch {
             }
             cp.add(new File(root, i.path()).getPath());
         }
-        cp.add(new File(root, "versions/" + id + "/" + id + ".jar").getPath());
+        cp.add(new File(root, "versions/" + base + "/" + base + ".jar").getPath());
 
         options.add("-Xms" + Math.min(256, ramMb) + "m");
         options.add("-Xmx" + ramMb + "m");
@@ -126,11 +126,13 @@ final class Launch {
         prop("log4j2.formatMsgNoLookups", "true");
         prop("minecraft.launcher.brand", "ChaorticLauncher");
         prop("jna.tmpdir", tmp.getPath());
-        if (kind >= 34) prop("jna.boot.library.path", own);         // a JNA do jogo só traz a de Linux comum
+        prop("jna.boot.library.path", natives);         // a JNA do jogo só traz a de Linux comum
         prop("io.netty.native.workdir", tmp.getPath());
         JSONArray jvm = v.has("arguments") ? v.getJSONObject("arguments").optJSONArray("jvm") : null;
         for (int i = 0; jvm != null && i < jvm.length(); i++)       // permissões que o Java novo pede
             if (jvm.get(i) instanceof String s && s.startsWith("--")) options.add(s);
+        loaderOptions(v.optJSONArray("loaderJvm"), Map.of("library_directory", new File(root, "libraries").getPath(),
+                "classpath_separator", ":", "version_name", base, "natives_directory", natives));
         prop("fml.earlyprogresswindow", "false");
         JSONObject log = v.optJSONObject("logging");
         log = log == null ? null : log.optJSONObject("client");
@@ -162,6 +164,38 @@ final class Launch {
         }
     }
 
+    /** O que o Fabric ou o Forge pedem ao Java. Ligado por dentro do app, ele só entende "--opção=valor". */
+    private void loaderOptions(JSONArray a, Map<String, String> vars) throws JSONException {
+        for (int i = 0; a != null && i < a.length(); i++) {
+            if (!(a.get(i) instanceof String s)) continue;
+            s = s.trim();
+            if (s.equals("-p") || s.startsWith("--") && !s.contains("=")) {
+                if (++i >= a.length() || !(a.get(i) instanceof String value)) break;
+                s = (s.equals("-p") ? "--module-path" : s) + "=" + value;
+            }
+            for (Map.Entry<String, String> e : vars.entrySet()) s = s.replace("${" + e.getKey() + "}", e.getValue());
+            options.add(s.replaceFirst("^(-D[^=]+=) +", "$1"));
+        }
+    }
+
+    /** O que tem de estar na pasta antes de abrir com Forge: a tela de carregar dele desenha em outra linha, e aqui não dá. */
+    static void loaderFiles(String loader, File game) throws IOException {
+        if (loader.equals("forge") || loader.equals("neoforge")) {
+            line(new File(game, "config/splash.properties"), "enabled", "=", "false");
+            line(new File(game, "config/fml.toml"), "earlyWindowControl", " = ", "false");
+        }
+    }
+
+    /** Troca (ou cria) uma linha "chave = valor", deixando o resto do arquivo como está. */
+    static void line(File f, String key, String eq, String value) throws IOException {
+        String s = f.isFile() ? Installer.read(f) : "", now = key + eq + value;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^" + java.util.regex.Pattern.quote(key)
+                + "[ \\t]*[=:].*$").matcher(s);
+        String out = m.find() ? s.substring(0, m.start()) + now + s.substring(m.end()) : now + "\n" + s;
+        if (out.equals(s)) return;
+        Worlds.write(f, out);
+    }
+
     private void prop(String k, String v) {
         options.add("-D" + k + "=" + v);
     }
@@ -183,7 +217,7 @@ final class Launch {
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^lang:([a-z]{2,3})_([a-z]{2})(?=\\r?$)").matcher(s);
         if (!m.find()) return;
         String to = "lang:" + m.group(1) + "_" + m.group(2).toUpperCase(java.util.Locale.ROOT);
-        Files.write(options.toPath(), (s.substring(0, m.start()) + to + s.substring(m.end())).getBytes(StandardCharsets.UTF_8));
+        Worlds.write(options, s.substring(0, m.start()) + to + s.substring(m.end()));
     }
 
     /** Primeira vez: começa leve. Depois vale o que a pessoa escolher no jogo. */

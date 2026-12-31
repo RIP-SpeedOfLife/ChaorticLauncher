@@ -1,6 +1,5 @@
 package io.github.ripspeedoflife.chaortic;
 
-import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -8,10 +7,6 @@ import android.content.ClipboardManager;
 import android.content.pm.FeatureInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.RippleDrawable;
-import android.content.res.ColorStateList;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Process;
@@ -20,7 +15,6 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowInsets;
 import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -30,10 +24,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Spinner;
-import android.widget.Toast;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -42,17 +34,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-public final class MainActivity extends Activity {
-    private static final int ACCENT = 0xFFC8141E, GOLD = 0xFFF5BE14, CARD = 0xFF2A0F08, CARD_H = 0xFF4A2015,
-            CREAM = 0xFFFFF4C8, MUTED = 0xFFC9B7AC;
-    private static final int HOME = 0, VERSIONS = 1, PHONE = 2;
+public final class MainActivity extends Ui {
+    private static final int HOME = 0, VERSIONS = 1, BOOST = 2, PHONE = 3;
 
     private static List<Mojang.Version> versions;       // fica enquanto o app estiver vivo
     private boolean loading, failed, snapshots;
     private String query = "";
     private int tab = HOME;
     private FrameLayout page;
-    private final Button[] tabs = new Button[3];
+    private final Button[] tabs = new Button[4];
     private LinearLayout bar;
     private TextView barText;
     private ProgressBar barProgress;
@@ -68,25 +58,25 @@ public final class MainActivity extends Activity {
         page = new FrameLayout(this);
         all.addView(page, new LinearLayout.LayoutParams(-1, 0, 1));
         all.addView(downloadBar());
-        LinearLayout nav = new LinearLayout(this);
+        LinearLayout nav = line();
         nav.setPadding(dp(8), dp(6), dp(8), dp(6));
-        int[] names = {R.string.home, R.string.versions, R.string.phone};
-        for (int i = 0; i < 3; i++) {
+        int[] names = {R.string.home, R.string.versions, R.string.boost, R.string.phone};
+        for (int i = 0; i < 4; i++) {
             int n = i;
             tabs[i] = button(getString(names[i]), CARD, CREAM, v -> show(n));
-            nav.addView(tabs[i], weight());
+            tabs[i].setPadding(dp(4), 0, dp(4), 0);
+            LinearLayout.LayoutParams p = weight();
+            p.height = dp(48);
+            nav.addView(tabs[i], p);
         }
         all.addView(nav);
-        all.setOnApplyWindowInsetsListener((v, in) -> {
-            if (Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars()
-                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
-            } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(),
-                    in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
-            return in;
-        });
+        insets(all);
         setContentView(all);
+        try {
+            Instance.migrate(DownloadService.base(this), Installer.installed(DownloadService.root(this)));
+        } catch (java.io.IOException e) {
+            toast(why(e));
+        }
         show(tab);
     }
 
@@ -114,15 +104,15 @@ public final class MainActivity extends Activity {
     // ---------- páginas ----------
     private void show(int n) {
         tab = n;
-        for (int i = 0; i < 3; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
+        for (int i = 0; i < 4; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
         page.removeAllViews();
         list = null;
-        page.addView(n == HOME ? home() : n == VERSIONS ? versionsPage() : phone());
+        page.addView(n == HOME ? home() : n == VERSIONS ? versionsPage() : n == BOOST ? boost() : phone());
     }
 
     private View home() {
         LinearLayout c = body();
-        LinearLayout top = new LinearLayout(this);
+        LinearLayout top = line();
         top.setGravity(Gravity.CENTER_VERTICAL);
         ImageView logo = new ImageView(this);
         logo.setImageResource(R.drawable.logo);
@@ -154,44 +144,30 @@ public final class MainActivity extends Activity {
         });
         me.addView(nick);
         me.addView(text(getString(R.string.nick_note), 13, MUTED, false));
-        LinearLayout q = new LinearLayout(this);
-        q.setGravity(Gravity.CENTER_VERTICAL);
-        q.addView(text(getString(R.string.sharpness), 15, CREAM, false), weight());
-        Spinner sp = new Spinner(this);
-        String[] names = new String[SCALES.length];
-        for (int i = 0; i < names.length; i++) names[i] = SCALES[i] + "%";
-        android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, names);
-        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        sp.setAdapter(ad);
-        sp.setMinimumHeight(dp(48));
-        for (int i = 0; i < SCALES.length; i++) if (SCALES[i] == scale()) sp.setSelection(i);
-        sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            public void onItemSelected(android.widget.AdapterView<?> a, View v, int i, long l) {
-                GameActivity.settings(MainActivity.this).edit().putInt("scale", SCALES[i]).apply();
-            }
-
-            public void onNothingSelected(android.widget.AdapterView<?> a) {
-            }
-        });
-        q.addView(sp);
-        me.addView(q);
-        me.addView(text(getString(R.string.sharpness_note), 13, MUTED, false));
-        c.addView(title(R.string.installed));
-        List<String> have = Installer.installed(DownloadService.root(this));
-        if (have.isEmpty()) c.addView(text(getString(R.string.none), 15, MUTED, false));
-        for (String id : have) {
+        c.addView(title(R.string.instances));
+        List<Instance> all = Instance.list(DownloadService.base(this));
+        if (all.isEmpty()) c.addView(text(getString(R.string.none), 15, MUTED, false));
+        for (Instance it : all) {
             LinearLayout k = card(c);
-            k.addView(text(id, 18, CREAM, true));
-            LinearLayout r = new LinearLayout(this);
-            boolean can = playable(id);
+            k.addView(text(it.name(), 18, CREAM, true));
+            k.addView(text(it.mc() + (it.modded() ? "  ·  " + Loaders.name(it.loader()) : ""), 14, MUTED, false));
+            LinearLayout r = line();
+            boolean can = playable(it.version());
             Button play = button(getString(can ? R.string.play : R.string.play_soon), can ? GOLD : CARD_H,
-                    can ? 0xFF2A1500 : MUTED, can ? v -> play(id) : null);
+                    can ? 0xFF2A1500 : MUTED, can ? v -> play(it) : null);
             play.setEnabled(can);
-            r.addView(play, weight());
-            r.addView(button(getString(R.string.delete), CARD_H, CREAM, v -> askDelete(id)));
+            LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(-1, -2);
+            wide.setMargins(dp(4), dp(8), dp(4), dp(4));
+            k.addView(play, wide);
+            r.addView(button(getString(it.modded() ? R.string.mods : R.string.packs), CARD_H, CREAM, v -> open(it, InstanceActivity.MODS)), weight());
+            r.addView(button(getString(R.string.worlds), CARD_H, CREAM, v -> open(it, InstanceActivity.WORLDS)), weight());
+            Button more = button("⋮", CARD_H, CREAM, v -> more(it));
+            more.setContentDescription(getString(R.string.more));
+            more.setMinWidth(dp(48));
+            r.addView(more);
             k.addView(r);
         }
+        c.addView(button(getString(R.string.new_instance), ACCENT, Color.WHITE, v -> show(VERSIONS)));
         TextView d = text(getString(R.string.disclaimer), 12, MUTED, false);
         d.setPadding(0, dp(24), 0, 0);
         c.addView(d);
@@ -331,9 +307,8 @@ public final class MainActivity extends Activity {
             ((TextView) t.getChildAt(1)).setText(v.release() ? v.date() : v.date() + "  ·  " + v.type());
             Button b = (Button) r.getChildAt(1);
             boolean has = have.contains(v.id());
-            b.setText(R.string.download);
-            b.setVisibility(has ? View.GONE : View.VISIBLE);
-            b.setOnClickListener(x -> download(v));
+            b.setText(R.string.create);
+            b.setOnClickListener(x -> create(v));
             r.getChildAt(2).setVisibility(has ? View.VISIBLE : View.GONE);
             r.getChildAt(2).setPadding(0, dp(12), dp(8), dp(12));
             return r;
@@ -383,6 +358,170 @@ public final class MainActivity extends Activity {
     }
 
     // ---------- jogar ----------
+    private void open(Instance it, int what) {
+        startActivity(new android.content.Intent(this, InstanceActivity.class)
+                .putExtra("instance", it.home.getName()).putExtra("tab", what));
+    }
+
+    private void more(Instance it) {
+        choose(it.name(), new String[]{getString(R.string.boost), getString(R.string.rename), getString(R.string.delete)}, i -> {
+            if (i == 0) {
+                chosen = it.home.getName();
+                show(BOOST);
+            } else if (i == 1) askText(R.string.rename, it.name(), n -> {
+                try {
+                    it.put("name", n);
+                } catch (java.io.IOException e) {
+                    toast(why(e));
+                }
+                show(HOME);
+            });
+            else delete(it);
+        });
+    }
+
+    /** A pasta vai para a lixeira do app; a versão do jogo só é apagada se nenhuma outra instância usar. */
+    private void delete(Instance it) {
+        if (DownloadService.active()) {
+            toast(getString(R.string.busy));
+            return;
+        }
+        if (!closed()) return;
+        ask(getString(it.info.optString("dir").isEmpty() ? R.string.delete_ask : R.string.delete_shared, it.name()), R.string.delete, () -> work(() -> {
+            File base = DownloadService.base(this), root = DownloadService.root(this);
+            it.trash(DownloadService.trash(this));
+            Set<String> used = new HashSet<>();
+            for (Instance o : Instance.list(base)) {
+                used.add(o.version());
+                used.add(o.mc());
+            }
+            for (String v : new String[]{it.version(), it.mc()})
+                if (!used.contains(v) && Installer.installed(root).contains(v)) Installer.delete(root, v);
+            return null;
+        }, x -> show(HOME)));
+    }
+
+    // ---------- otimizar ----------
+    private String chosen;                              // a instância aberta na aba
+
+    private View boost() {
+        LinearLayout c = body();
+        c.addView(title(R.string.boost));
+        c.addView(text(getString(R.string.boost_note), 14, MUTED, false));
+        LinearLayout k = card(c);
+        k.addView(text(getString(R.string.whole_phone), 17, CREAM, true));
+        String[] names = new String[SCALES.length];
+        int sel = 2;
+        for (int i = 0; i < names.length; i++) {
+            names[i] = SCALES[i] + "%";
+            if (SCALES[i] == scale()) sel = i;
+        }
+        row(k, getString(R.string.sharpness), spinner(names, sel,
+                i -> GameActivity.settings(this).edit().putInt("scale", SCALES[i]).apply()));
+        k.addView(text(getString(R.string.sharpness_note), 13, MUTED, false));
+        if (getSystemService(android.os.PowerManager.class).isSustainedPerformanceModeSupported()) {
+            k.addView(toggle(getString(R.string.steady), GameActivity.settings(this).getBoolean("steady", false),
+                    on -> GameActivity.settings(this).edit().putBoolean("steady", on).apply()));
+            k.addView(text(getString(R.string.steady_note), 13, MUTED, false));
+        }
+        List<Instance> all = Instance.list(DownloadService.base(this));
+        if (all.isEmpty()) {
+            c.addView(text(getString(R.string.none), 15, MUTED, false));
+            return scroll(c);
+        }
+        String[] n = new String[all.size()];
+        int at = 0;
+        for (int i = 0; i < n.length; i++) {
+            n[i] = all.get(i).name();
+            if (all.get(i).home.getName().equals(chosen)) at = i;
+        }
+        Instance it = all.get(at);
+        c.addView(title(R.string.one_instance));
+        c.addView(spinner(n, at, i -> {
+            chosen = all.get(i).home.getName();
+            show(BOOST);
+        }));
+
+        LinearLayout v = card(c);
+        v.addView(text(getString(R.string.video), 17, CREAM, true));
+        v.addView(text(getString(R.string.video_note), 13, MUTED, false));
+        int[] labels = {R.string.video_weak, R.string.video_fast, R.string.video_fair};
+        LinearLayout r = line();
+        for (int i = 0; i < 3; i++) {
+            String level = Boost.LEVELS[i];
+            boolean on = level.equals(Boost.level(it));
+            r.addView(button(getString(labels[i]), on ? ACCENT : CARD_H, on ? Color.WHITE : CREAM, x -> video(it, level)), weight());
+        }
+        v.addView(r);
+        if (!Boost.level(it).isEmpty()) v.addView(button(getString(R.string.undo), CARD_H, CREAM, x -> video(it, null)));
+
+        LinearLayout m = card(c);
+        boolean bits64 = Process.is64Bit();
+        long total = Machine.memoryMb(this);
+        int max = Boost.maxRam(total, bits64), good = Launch.ram(total, bits64), now = it.info.optInt("ram", good);
+        TextView ram = text(getString(R.string.ram, now), 17, CREAM, true);
+        m.addView(ram);
+        android.widget.SeekBar bar = new android.widget.SeekBar(this);
+        bar.setMax((max - 512) / 64);
+        bar.setProgress((now - 512) / 64);
+        bar.setPadding(dp(16), dp(16), dp(16), dp(16));
+        bar.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(android.widget.SeekBar s, int p, boolean user) {
+                ram.setText(getString(R.string.ram, 512 + p * 64));
+            }
+
+            public void onStartTrackingTouch(android.widget.SeekBar s) {
+            }
+
+            public void onStopTrackingTouch(android.widget.SeekBar s) {
+                try {
+                    it.put("ram", 512 + s.getProgress() * 64);
+                } catch (java.io.IOException e) {
+                    toast(why(e));
+                }
+            }
+        });
+        m.addView(bar);
+        m.addView(text(getString(R.string.ram_note, good), 13, MUTED, false));
+
+        LinearLayout f = card(c);
+        f.addView(text(getString(R.string.fast_mods), 17, CREAM, true));
+        f.addView(text(getString(it.modded() ? R.string.fast_mods_note : R.string.fast_mods_no), 13, MUTED, false));
+        if (it.modded()) f.addView(button(getString(R.string.install), GOLD, 0xFF2A1500, x -> fastMods(it)));
+        return scroll(c);
+    }
+
+    private void video(Instance it, String level) {
+        if (!closed()) return;
+        try {
+            if (level == null) Boost.undo(it);
+            else {
+                int n = Boost.video(it, level);
+                toast(n < 0 ? getString(R.string.video_first) : getString(R.string.video_done, n));
+            }
+        } catch (Exception e) {
+            toast(why(e));
+        }
+        show(BOOST);
+    }
+
+    private void fastMods(Instance it) {
+        if (!closed()) return;
+        work(() -> {
+            int n = 0;
+            Installer job = new Installer(it.game(), (d, t) -> { });
+            Set<String> have = new HashSet<>();
+            for (Mods.Mod m : Mods.list(it.game(), "mod")) have.add(m.id().replace("-", "").replace("_", ""));
+            for (String[] any : Boost.MODS) for (String slug : any) {
+                if (have.contains(slug.replace("-", ""))) break;
+                List<String> got = Mods.install(job, it.game(), slug, it.mc(), it.loader(), "mod", DownloadService.trash(this));
+                n += got.size();
+                if (!got.isEmpty()) break;
+            }
+            return n;
+        }, n -> toast(getString(R.string.mods_done, n)));
+    }
+
     private static final int[] SCALES = {40, 50, 60, 75, 100};
 
     private int scale() {
@@ -393,13 +532,13 @@ public final class MainActivity extends Activity {
         try {
             org.json.JSONObject v = new org.json.JSONObject(
                     Installer.read(Mojang.jsonFile(DownloadService.root(this), id)));
-            return Launch.playable(v) && Jre.exists(Jre.need(v), GameActivity.cpu(this));
+            return Launch.playable(v) && Jre.exists(Jre.need(v), Machine.cpu(this));
         } catch (Exception e) {
             return false;
         }
     }
 
-    private void play(String id) {
+    private void play(Instance it) {
         String nick = GameActivity.settings(this).getString("nick", "");
         if (!Launch.goodNick(nick)) {
             toast(getString(R.string.nick_bad));
@@ -409,14 +548,29 @@ public final class MainActivity extends Activity {
             toast(getString(R.string.busy));
             return;
         }
-        startActivity(new android.content.Intent(this, GameActivity.class).putExtra("id", id)
+        try {
+            last(it.home.getName());
+        } catch (java.io.IOException ignored) {
+        }
+        startActivity(new android.content.Intent(this, GameActivity.class).putExtra("instance", it.home.getName())
                 .putExtra("nick", nick).putExtra("scale", scale()));
     }
 
-    private boolean gameAlive() {
-        List<ActivityManager.RunningAppProcessInfo> l = getSystemService(ActivityManager.class).getRunningAppProcesses();
-        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName.endsWith(":game")) return true;
-        return false;
+    private File lastGame;
+
+    /** Lembra qual instância abriu, para o registro de erro saber onde procurar. */
+    private void last(String folder) throws java.io.IOException {
+        Worlds.write(new File(getFilesDir(), "ultima.txt"), folder);
+    }
+
+    private String lastName() {
+        try {
+            Instance it = Instance.open(DownloadService.base(this), Installer.read(new File(getFilesDir(), "ultima.txt")));
+            lastGame = it.game();
+            return it.version();
+        } catch (Exception e) {
+            return "?";
+        }
     }
 
     /** Se o último jogo caiu, oferece mandar o registro. */
@@ -444,7 +598,7 @@ public final class MainActivity extends Activity {
     }
 
     private String report(String code) {
-        StringBuilder s = new StringBuilder("Chaortic Android 0.2 - saída ").append(code).append('\n')
+        StringBuilder s = new StringBuilder("Chaortic Android ").append(BuildConfig.VERSION_NAME).append(" - ").append(lastName()).append(" - saída ").append(code).append('\n')
                 .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ")
                 .append(Build.VERSION.RELEASE).append('\n');
         if (Build.VERSION.SDK_INT >= 30)
@@ -457,7 +611,7 @@ public final class MainActivity extends Activity {
                     break;
                 }
         s.append("\n== jogo ==\n").append(tail(GameActivity.log(this), 40000, false));
-        File java = new File(GameActivity.dir(this), "java-erro.log");
+        File java = new File(lastGame, "java-erro.log");
         if (java.isFile()) s.append("\n== java ==\n").append(tail(java, 12000, true));
         return s.toString();
     }
@@ -472,7 +626,27 @@ public final class MainActivity extends Activity {
     }
 
     // ---------- baixar e apagar ----------
-    private void download(Mojang.Version v) {
+    private void create(Mojang.Version v) {
+        LinearLayout c = body();
+        EditText name = input(v.id(), false);
+        row(c, getString(R.string.name), name);
+        Spinner loader = spinner(Loaders.NAMES, 0, i -> {
+            String now = name.getText().toString();
+            for (String l : Loaders.NAMES) if (now.equals(v.id()) || now.equals(v.id() + " " + l)) {
+                name.setText(i == 0 ? v.id() : v.id() + " " + Loaders.NAMES[i]);
+                break;
+            }
+        });
+        row(c, getString(R.string.loader), loader);
+        c.addView(text(getString(R.string.loader_note), 13, MUTED, false));
+        new AlertDialog.Builder(this).setTitle(getString(R.string.create_title, v.id())).setView(c)
+                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.create, (d, w) -> {
+                    String n = name.getText().toString().trim();
+                    download(new DownloadService.Task(v, Loaders.KINDS[loader.getSelectedItemPosition()], n.isEmpty() ? v.id() : n));
+                }).show();
+    }
+
+    private void download(DownloadService.Task v) {
         if (DownloadService.active()) {
             toast(getString(R.string.busy));
             return;
@@ -482,28 +656,6 @@ public final class MainActivity extends Activity {
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
         DownloadService.start(this, v);
         refresh();
-    }
-
-    private void askDelete(String id) {
-        if (DownloadService.active()) {
-            toast(getString(R.string.busy));
-            return;
-        }
-        new AlertDialog.Builder(this).setMessage(getString(R.string.delete_ask, id))
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.delete, (d, w) -> new Thread(() -> {
-                    Exception bad = null;
-                    try {
-                        Installer.delete(DownloadService.root(this), id);
-                    } catch (Exception e) {
-                        bad = e;
-                    }
-                    Exception b = bad;
-                    runOnUiThread(() -> {
-                        if (b != null) toast(b.toString());
-                        if (tab == HOME) show(HOME);
-                    });
-                }, "delete").start()).show();
     }
 
     private View downloadBar() {
@@ -524,15 +676,15 @@ public final class MainActivity extends Activity {
 
     private void refresh() {
         int s = DownloadService.state;
-        Mojang.Version v = DownloadService.version;
+        DownloadService.Task v = DownloadService.task;
         boolean on = DownloadService.active();
         bar.setVisibility(s == DownloadService.IDLE || v == null ? View.GONE : View.VISIBLE);
         if (v != null) {
             barText.setText(switch (s) {
-                case DownloadService.PREPARING -> getString(R.string.preparing, v.id());
-                case DownloadService.RUNNING -> getString(R.string.downloading, v.id(), DownloadService.percent);
-                case DownloadService.DONE -> getString(R.string.done, v.id());
-                case DownloadService.FAILED -> getString(R.string.failed, v.id(), why(DownloadService.error));
+                case DownloadService.PREPARING -> getString(R.string.preparing, DownloadService.step);
+                case DownloadService.RUNNING -> getString(R.string.downloading, DownloadService.step, DownloadService.percent);
+                case DownloadService.DONE -> getString(R.string.done, v.title());
+                case DownloadService.FAILED -> getString(R.string.failed, v.title(), why(DownloadService.error));
                 default -> getString(R.string.canceled);
             });
             barProgress.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -554,99 +706,5 @@ public final class MainActivity extends Activity {
             else if (list != null) list.update();
         }
         lastState = s;
-    }
-
-    private String why(Throwable e) {
-        if (e instanceof Installer.NoSpace n) return getString(R.string.no_space, n.mb);
-        if (e instanceof java.net.SocketException || e instanceof java.net.UnknownHostException
-                || e instanceof java.net.SocketTimeoutException || e instanceof javax.net.ssl.SSLException)
-            return getString(R.string.net_error);
-        return String.valueOf(e);
-    }
-
-    // ---------- peças ----------
-    private int dp(float v) {
-        return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private LinearLayout column() {
-        LinearLayout l = new LinearLayout(this);
-        l.setOrientation(LinearLayout.VERTICAL);
-        return l;
-    }
-
-    private LinearLayout body() {
-        LinearLayout l = column();
-        l.setPadding(dp(16), dp(16), dp(16), dp(8));
-        return l;
-    }
-
-    private View scroll(View v) {
-        ScrollView s = new ScrollView(this);
-        s.addView(v);
-        return s;
-    }
-
-    private LinearLayout.LayoutParams weight() {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1);
-        p.setMargins(dp(4), dp(4), dp(4), dp(4));
-        return p;
-    }
-
-    private LinearLayout card(LinearLayout into) {
-        LinearLayout k = column();
-        k.setPadding(dp(16), dp(14), dp(16), dp(14));
-        k.setBackground(shape(CARD));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, dp(10), 0, dp(4));
-        into.addView(k, p);
-        return k;
-    }
-
-    private TextView title(int id) {
-        TextView t = text(getString(id), 20, GOLD, true);
-        t.setPadding(0, dp(18), 0, dp(4));
-        return t;
-    }
-
-    private TextView text(String s, int sp, int color, boolean bold) {
-        TextView t = new TextView(this);
-        t.setText(s);
-        t.setTextSize(sp);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
-        return t;
-    }
-
-    private Button button(String s, int color, int fg, View.OnClickListener click) {
-        Button b = new Button(this, null, 0, android.R.style.Widget_Material_Button_Borderless);
-        b.setText(s);
-        b.setAllCaps(false);
-        b.setTextSize(15);
-        b.setMinHeight(dp(48));
-        b.setPadding(dp(12), 0, dp(12), 0);
-        b.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-        p.setMargins(dp(4), dp(4), dp(4), dp(4));
-        b.setLayoutParams(p);
-        paint(b, color, fg);
-        if (click != null) b.setOnClickListener(click);
-        return b;
-    }
-
-    private void paint(Button b, int color, int fg) {
-        b.setTextColor(fg);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40FFFFFF), shape(color), null));
-    }
-
-    private GradientDrawable shape(int color) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(color);
-        g.setCornerRadius(dp(12));
-        return g;
-    }
-
-    private void toast(String s) {
-        Toast.makeText(this, s, Toast.LENGTH_LONG).show();
     }
 }

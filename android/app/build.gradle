@@ -12,6 +12,7 @@ android {
     }
     androidResources { noCompress 'zip', 'xz' }
     packaging { jniLibs { useLegacyPackaging = true } }
+    buildFeatures { buildConfig true }
     namespace 'io.github.ripspeedoflife.chaortic'
     compileSdk 36
     buildToolsVersion '36.0.0'
@@ -19,8 +20,8 @@ android {
         applicationId 'io.github.ripspeedoflife.chaortic'
         minSdk 24
         targetSdk 36
-        versionCode 3
-        versionName '0.3.0-teste'
+        versionCode 4
+        versionName '0.4.0-teste'
         ndk { abiFilters abi }
     }
     testOptions.unitTests.includeAndroidResources = true

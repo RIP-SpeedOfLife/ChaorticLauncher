@@ -20,7 +20,7 @@ SHA["jre8-arm.tar.xz"] = "9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fad
 SHA["jre8-x86.tar.xz"] = "b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e1967524b28f75af"
 CPU = {"arm64-v8a": ("arm64", "aarch64-linux-android"), "armeabi-v7a": ("arm", "arm-linux-androideabi"),
        "x86_64": ("x86_64", "x86_64-linux-android"), "x86": ("x86", "i686-linux-android")}
-SKIP = ("bin/", "man/", "lib/fonts/", "lib/images/", "lib/jfr", "lib/applet/", "lib/jexec", "lib/ext/nashorn.jar",
+SKIP = ("bin/", "man/", "lib/fonts/", "lib/images/", "lib/jfr", "lib/applet/", "lib/jexec",
         "lib/management-agent.jar", "lib/ext/cldrdata.jar", "lib/psfont")
 
 
@@ -40,11 +40,11 @@ def part(jar, starts):
     return out.getvalue()
 
 
-def flat(jar):
+def flat(jar, skip="*"):
     """O mesmo .jar sem compactar por dentro, para o xz render mais."""
     with zipfile.ZipFile(io.BytesIO(jar)) as a, zipfile.ZipFile(new := io.BytesIO(), "w") as z:
         for n in a.namelist():
-            if not n.endswith(("/", ".SF", ".RSA", ".DSA", "INDEX.LIST")):      # índice e selos do jar original
+            if not n.endswith(("/", ".SF", ".RSA", ".DSA", "INDEX.LIST")) and not n.startswith(skip):      # índice e selos do jar original
                 put(z, n, a.read(n), zipfile.ZIP_STORED)
     return new.getvalue()
 
@@ -80,7 +80,7 @@ def velho(src, rt):
             if n.startswith("org/lwjgl/opengl/") and n.endswith(".class"):
                 put(z, n, (same if n == table else a).read(n), zipfile.ZIP_STORED)
     return [("boot/applet.jar", boot.getvalue()), ("0-chaos.jar", new.getvalue()), ("2-opengl.jar", gl.getvalue())] + [
-        (to, flat(open(os.path.join(lib, f), "rb").read()))
+        (to, flat(open(os.path.join(lib, f), "rb").read(), "META-INF/versions/"))      # o Forge antigo tenta ler e reclama
         for to, f in (("1-lwjglx.jar", "lwjglx.jar"), ("lwjgl-openal.jar", "openal.jar"))]
 
 
@@ -115,8 +115,8 @@ def main(src, ndk, abi="arm64-v8a", fast=""):
                                       ("org/lwjgl/opengl/", "android/util/")))] + [
             (so + ".so", a.read(f"assets/components/lwjgl-3.4.1-natives/{abi}/{so}.so"))
             for so in ("liblwjgl", "liblwjgl_opengl", "liblwjgl_stb", "liblwjgl_tinyfd", "libfreetype")] + [
-            ("libspirv-cross.so", open(os.path.join(src, "feitas", abi, "libspirv-cross.so"), "rb").read()),
-            ("libjnidispatch.so", jna.read(f"jni/{abi}/libjnidispatch.so"))])
+            ("libspirv-cross.so", open(os.path.join(src, "feitas", abi, "libspirv-cross.so"), "rb").read())])
+        open(f"{out}/lib/{abi}/libjnidispatch.so", "wb").write(jna.read(f"jni/{abi}/libjnidispatch.so"))
         # a base da 3.4.1 com outro nome, para a libchaoslwjgl (pontes.c) completar o que a 3.4.3 pede
         core = a.read(f"assets/components/lwjgl-3.4.1-natives/{abi}/liblwjgl.so")
         open(f"{out}/lib/{abi}/liblwjgm.so", "wb").write(core)

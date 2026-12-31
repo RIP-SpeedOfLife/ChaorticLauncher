@@ -24,7 +24,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** Baixa uma versão, confere cada arquivo e apaga versões sem tocar no que as outras usam. */
-final class Installer {
+class Installer {
     static final class Canceled extends IOException {
     }
 
@@ -52,6 +52,17 @@ final class Installer {
         this.progress = progress;
     }
 
+    /** O mesmo trabalho (cancela junto), em outra pasta. */
+    Installer at(File dir) {
+        Installer me = this;
+        return new Installer(dir, progress) {
+            @Override
+            void check() throws Canceled {
+                me.check();
+            }
+        };
+    }
+
     void cancel() {
         stop = true;
     }
@@ -60,7 +71,11 @@ final class Installer {
         Mojang.safe(v.id());
         File json = Mojang.jsonFile(root, v.id());
         fetch(new Mojang.Item(v.url(), "versions/" + v.id() + "/" + v.id() + ".json", v.sha1(), 0));
-        JSONObject meta = new JSONObject(read(json));
+        fill(new JSONObject(read(json)));
+    }
+
+    /** Baixa tudo o que a versão usa e marca como pronta. */
+    void fill(JSONObject meta) throws Exception {
         List<Mojang.Item> files = Mojang.gameFiles(meta);
         JSONObject x = meta.optJSONObject("assetIndex");
         if (x != null) {
@@ -96,7 +111,7 @@ final class Installer {
             pool.shutdownNow();
         }
         check();
-        File ok = marker(root, v.id());
+        File ok = marker(root, meta.getString("id"));
         if (!ok.exists() && !ok.createNewFile()) throw new IOException("marker");
     }
 
@@ -110,8 +125,9 @@ final class Installer {
                 && (i.sha1().isEmpty() || sha1(f).equals(i.sha1()));
     }
 
-    private void fetch(Mojang.Item i) throws Exception {
+    void fetch(Mojang.Item i) throws Exception {
         if (good(i)) return;
+        if (i.url().isEmpty()) throw new IOException(i.path());         // quem devia ter criado este é o instalador do Forge
         File out = new File(root, i.path());
         File dir = out.getParentFile();
         if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory()) throw new IOException(dir.getPath());
@@ -260,7 +276,7 @@ final class Installer {
         for (Mojang.Item i : mine) if (!keep.contains(i.path())) new File(root, i.path()).delete();
         File dir = new File(root, "versions/" + id);
         File[] rest = dir.listFiles();
-        if (rest != null) for (File f : rest) f.delete();
+        if (rest != null) for (File f : rest) if (!keep.contains("versions/" + id + "/" + f.getName())) f.delete();
         dir.delete();
     }
 }

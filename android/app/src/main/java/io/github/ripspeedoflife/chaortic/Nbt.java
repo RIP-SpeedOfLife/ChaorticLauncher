@@ -125,10 +125,7 @@ final class Nbt {
                 o.write(b);
                 o.getFD().sync();
             }
-            if (!tmp.renameTo(file)) {
-                tmp.delete();
-                throw new IOException(file.getName());
-            }
+            Worlds.replace(tmp, file);
         }
     }
 

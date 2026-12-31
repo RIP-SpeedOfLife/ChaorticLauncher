@@ -35,7 +35,7 @@ public class ScreensTest {
         return null;
     }
 
-    private static void photo(MainActivity a, String name) throws Exception {
+    private static void photo(android.app.Activity a, String name) throws Exception {
         Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
         View v = a.getWindow().getDecorView();
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
@@ -70,7 +70,7 @@ public class ScreensTest {
             }
             assertNotNull(find(w, "26.2"));
             photo(a, n + "versoes");
-            DownloadService.version = new Mojang.Version("26.2", "release", "", "", "");
+            DownloadService.start(a, new DownloadService.Task(new Mojang.Version("26.2", "release", "", "", ""), "fabric", "Teste"));
             DownloadService.percent = 42;
             DownloadService.state = DownloadService.RUNNING;
             DownloadService.listener.run();
@@ -80,6 +80,16 @@ public class ScreensTest {
             DownloadService.listener.run();
             find(w, a.getString(R.string.phone)).performClick();
             photo(a, n + "celular");
+            find(w, a.getString(R.string.boost)).performClick();
+            photo(a, n + "otimizar");
+            File base = DownloadService.base(a);
+            Instance it = Instance.create(base, "Com mods", "fabric-x", "1.21.1", "fabric");
+            Worlds.write(new File(it.game(), "mods/um-mod.jar"), "x");
+            for (int tab = 0; tab < 2; tab++) try (var i = Robolectric.buildActivity(InstanceActivity.class, new android.content.Intent()
+                    .putExtra("instance", it.home.getName()).putExtra("tab", tab)).setup()) {
+                photo(i.get(), n + (tab == 0 ? "mods" : "mundos"));
+            }
+            find(w, a.getString(R.string.phone)).performClick();
             c.recreate();
             assertNotNull(find(c.get().getWindow().getDecorView(), c.get().getString(R.string.what_runs)));
         } finally {

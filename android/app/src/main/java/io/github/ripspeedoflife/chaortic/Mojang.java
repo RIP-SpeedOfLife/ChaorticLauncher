@@ -55,7 +55,7 @@ final class Mojang {
     /** Jar do jogo, bibliotecas e lista de assets. As partes nativas de PC ficam de fora. */
     static List<Item> gameFiles(JSONObject v) throws JSONException, IOException {
         Map<String, Item> out = new LinkedHashMap<>();
-        String id = v.getString("id");
+        String id = v.optString("jar", v.getString("id"));             // com Fabric ou Forge, o jogo é o da versão original
         JSONObject c = v.getJSONObject("downloads").getJSONObject("client");
         add(out, c, "versions/" + id + "/" + id + ".jar");
         JSONArray libs = v.optJSONArray("libraries");
@@ -91,7 +91,7 @@ final class Mojang {
     private static void add(Map<String, Item> out, JSONObject d, String path)
             throws JSONException, IOException {
         safe(path);
-        out.put(path, new Item(d.getString("url"), path, d.optString("sha1"), d.optLong("size")));
+        out.put(path, new Item(d.optString("url"), path, d.optString("sha1"), d.optLong("size")));
     }
 
     /** Nenhum caminho vindo da internet pode sair da pasta do jogo. */

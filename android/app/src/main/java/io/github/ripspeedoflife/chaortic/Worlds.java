@@ -48,6 +48,18 @@ final class Worlds {
         if (d != null && !d.isDirectory() && !d.mkdirs() && !d.isDirectory()) throw new IOException(d.getPath());
     }
 
+    static void write(File f, String s) throws IOException {
+        mkdirs(f.getParentFile());
+        try (OutputStream o = new FileOutputStream(f)) {
+            o.write(s.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
+    }
+
+    /** Troca o arquivo pelo novo. O Android troca de uma vez; o Windows, dos testes, só depois de apagar. */
+    static void replace(File part, File to) throws IOException {
+        if (!part.renameTo(to) && !(to.delete() && part.renameTo(to))) throw new IOException(to.getPath());
+    }
+
     static void pour(InputStream in, OutputStream out) throws IOException {
         byte[] b = new byte[65536];
         for (int r; (r = in.read(b)) > 0; ) out.write(b, 0, r);

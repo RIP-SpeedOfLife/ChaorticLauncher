@@ -114,7 +114,8 @@ static void *run(void *unused) {
     int bad = (*e)->ExceptionCheck(e);
     if (bad) (*e)->ExceptionDescribe(e);
     fflush(NULL);
-    (*vm)->DestroyJavaVM(vm);
+    // o jogo só acaba quando as outras threads dele acabam; o instalador do NeoForge deixa uma parada para sempre
+    if (bad || !getenv("CHAOS_PASSOS")) (*vm)->DestroyJavaVM(vm);
     leave(bad ? 1 : 0);
     return NULL;
 }
