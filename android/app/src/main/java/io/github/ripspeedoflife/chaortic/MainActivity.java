@@ -32,6 +32,7 @@ import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import java.io.File;
@@ -101,6 +102,7 @@ public final class MainActivity extends Activity {
         DownloadService.listener = this::refresh;
         lastState = -1;
         refresh();
+        lastGame();
     }
 
     @Override
@@ -130,6 +132,51 @@ public final class MainActivity extends Activity {
         top.addView(name);
         c.addView(top);
         card(c).addView(text(getString(R.string.test_note), 15, CREAM, false));
+        c.addView(title(R.string.player));
+        LinearLayout me = card(c);
+        EditText nick = new EditText(this);
+        nick.setHint(R.string.nick);
+        nick.setSingleLine(true);
+        nick.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        nick.setTextColor(CREAM);
+        nick.setHintTextColor(MUTED);
+        nick.setText(GameActivity.settings(this).getString("nick", ""));
+        nick.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence a, int b, int d, int e) {
+            }
+
+            public void onTextChanged(CharSequence a, int b, int d, int e) {
+            }
+
+            public void afterTextChanged(Editable e) {
+                GameActivity.settings(MainActivity.this).edit().putString("nick", e.toString().trim()).apply();
+            }
+        });
+        me.addView(nick);
+        me.addView(text(getString(R.string.nick_note), 13, MUTED, false));
+        LinearLayout q = new LinearLayout(this);
+        q.setGravity(Gravity.CENTER_VERTICAL);
+        q.addView(text(getString(R.string.sharpness), 15, CREAM, false), weight());
+        Spinner sp = new Spinner(this);
+        String[] names = new String[SCALES.length];
+        for (int i = 0; i < names.length; i++) names[i] = SCALES[i] + "%";
+        android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, names);
+        ad.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        sp.setAdapter(ad);
+        sp.setMinimumHeight(dp(48));
+        for (int i = 0; i < SCALES.length; i++) if (SCALES[i] == scale()) sp.setSelection(i);
+        sp.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(android.widget.AdapterView<?> a, View v, int i, long l) {
+                GameActivity.settings(MainActivity.this).edit().putInt("scale", SCALES[i]).apply();
+            }
+
+            public void onNothingSelected(android.widget.AdapterView<?> a) {
+            }
+        });
+        q.addView(sp);
+        me.addView(q);
+        me.addView(text(getString(R.string.sharpness_note), 13, MUTED, false));
         c.addView(title(R.string.installed));
         List<String> have = Installer.installed(DownloadService.root(this));
         if (have.isEmpty()) c.addView(text(getString(R.string.none), 15, MUTED, false));
@@ -137,8 +184,10 @@ public final class MainActivity extends Activity {
             LinearLayout k = card(c);
             k.addView(text(id, 18, CREAM, true));
             LinearLayout r = new LinearLayout(this);
-            Button play = button(getString(R.string.play_soon), CARD_H, MUTED, null);
-            play.setEnabled(false);
+            boolean can = playable(id);
+            Button play = button(getString(can ? R.string.play : R.string.play_soon), can ? GOLD : CARD_H,
+                    can ? 0xFF2A1500 : MUTED, can ? v -> play(id) : null);
+            play.setEnabled(can);
             r.addView(play, weight());
             r.addView(button(getString(R.string.delete), CARD_H, CREAM, v -> askDelete(id)));
             k.addView(r);
@@ -331,6 +380,95 @@ public final class MainActivity extends Activity {
 
     private void line(StringBuilder s, int name, String value) {
         s.append(getString(name)).append(": ").append(value).append('\n');
+    }
+
+    // ---------- jogar ----------
+    private static final int[] SCALES = {40, 50, 60, 75, 100};
+
+    private int scale() {
+        return GameActivity.settings(this).getInt("scale", 60);
+    }
+
+    private boolean playable(String id) {
+        if (!Process.is64Bit()) return false;               // as peças de 32 bits ainda não estão no app
+        try {
+            return Launch.playable(new org.json.JSONObject(
+                    Installer.read(Mojang.jsonFile(DownloadService.root(this), id))));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void play(String id) {
+        String nick = GameActivity.settings(this).getString("nick", "");
+        if (!Launch.goodNick(nick)) {
+            toast(getString(R.string.nick_bad));
+            return;
+        }
+        if (DownloadService.active()) {
+            toast(getString(R.string.busy));
+            return;
+        }
+        startActivity(new android.content.Intent(this, GameActivity.class).putExtra("id", id)
+                .putExtra("nick", nick).putExtra("scale", scale()));
+    }
+
+    private boolean gameAlive() {
+        List<ActivityManager.RunningAppProcessInfo> l = getSystemService(ActivityManager.class).getRunningAppProcesses();
+        if (l != null) for (ActivityManager.RunningAppProcessInfo p : l) if (p.processName.endsWith(":game")) return true;
+        return false;
+    }
+
+    /** Se o último jogo caiu, oferece mandar o registro. */
+    private void lastGame() {
+        File f = GameActivity.exit(this);
+        if (!f.isFile() || gameAlive()) return;
+        String code;
+        try {
+            code = Installer.read(f).trim();
+        } catch (Exception e) {
+            code = "?";
+        }
+        f.delete();
+        if (code.equals("0")) return;
+        String report = report(code);
+        new AlertDialog.Builder(this).setTitle(R.string.crashed).setMessage(R.string.crashed_text)
+                .setNegativeButton(R.string.close, null)
+                .setPositiveButton(R.string.send_log, (d, w) -> startActivity(android.content.Intent.createChooser(
+                        new android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(android.content.Intent.EXTRA_TEXT, report), null)))
+                .setNeutralButton(R.string.copy_log, (d, w) -> {
+                    getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("log", report));
+                    toast(getString(R.string.copied));
+                }).show();
+    }
+
+    private String report(String code) {
+        StringBuilder s = new StringBuilder("Chaortic Android 0.2 - saída ").append(code).append('\n')
+                .append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append(", Android ")
+                .append(Build.VERSION.RELEASE).append('\n');
+        if (Build.VERSION.SDK_INT >= 30)
+            for (android.app.ApplicationExitInfo x : getSystemService(ActivityManager.class)
+                    .getHistoricalProcessExitReasons(null, 0, 5))
+                if (x.getProcessName().endsWith(":game")) {
+                    s.append("motivo ").append(x.getReason()).append(" status ").append(x.getStatus())
+                            .append(" memória ").append(x.getRss() >> 10).append(" MB: ")
+                            .append(x.getDescription()).append('\n');
+                    break;
+                }
+        s.append("\n== jogo ==\n").append(tail(GameActivity.log(this), 40000, false));
+        File java = new File(GameActivity.dir(this), "java-erro.log");
+        if (java.isFile()) s.append("\n== java ==\n").append(tail(java, 12000, true));
+        return s.toString();
+    }
+
+    private static String tail(File f, int max, boolean start) {
+        try {
+            String t = Installer.read(f);
+            return t.length() <= max ? t : start ? t.substring(0, max) : t.substring(t.length() - max);
+        } catch (Exception e) {
+            return "(" + e + ")";
+        }
     }
 
     // ---------- baixar e apagar ----------

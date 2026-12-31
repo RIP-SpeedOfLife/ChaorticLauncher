@@ -3,7 +3,7 @@
     <string name="home">Home</string>
     <string name="versions">Versions</string>
     <string name="phone">My device</string>
-    <string name="test_note">Test version. It already downloads and checks the Minecraft Java files. Opening the game does not work yet.</string>
+    <string name="test_note">Test version. It downloads Minecraft Java and tries to open 1.13 to 1.16.5. Other versions do not open yet.</string>
     <string name="installed">Downloaded</string>
     <string name="none">Nothing downloaded yet. Pick one in Versions.</string>
     <string name="play_soon">▶ Play (soon)</string>
@@ -46,4 +46,18 @@
     <string name="channel">Downloads</string>
     <string name="r_32">⚠ 32-bit: worth trying, but little memory is left for the game</string>
     <string name="r_gl">⚠ No Vulkan 1.2: only in OpenGL mode, slower</string>
+    <string name="play">▶ Play</string>
+    <string name="player">Player</string>
+    <string name="nick">Your nickname</string>
+    <string name="nick_note">No account: works for singleplayer, LAN and servers without verification.</string>
+    <string name="nick_bad">Write a nickname with 3 to 16 letters, numbers or _.</string>
+    <string name="sharpness">Screen sharpness</string>
+    <string name="sharpness_note">Lower = more FPS.</string>
+    <string name="opening">Opening Minecraft…\nThe first time takes longer.</string>
+    <string name="open_failed">Did not open: %1$s</string>
+    <string name="crashed">The game closed with an error</string>
+    <string name="crashed_text">The log shows what happened. It has your nickname and device model.</string>
+    <string name="send_log">Send log</string>
+    <string name="copy_log">Copy</string>
+    <string name="close">Close</string>
 </resources>

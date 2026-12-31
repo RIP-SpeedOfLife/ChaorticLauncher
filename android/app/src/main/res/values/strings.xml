@@ -3,7 +3,7 @@
     <string name="home">Início</string>
     <string name="versions">Versões</string>
     <string name="phone">Meu aparelho</string>
-    <string name="test_note">Versão de teste. Já baixa e confere os arquivos do Minecraft Java. Abrir o jogo ainda não funciona.</string>
+    <string name="test_note">Versão de teste. Já baixa o Minecraft Java e tenta abrir da 1.13 até a 1.16.5. As outras ainda não abrem.</string>
     <string name="installed">Baixadas</string>
     <string name="none">Nada baixado ainda. Escolha uma em Versões.</string>
     <string name="play_soon">▶ Jogar (em breve)</string>
@@ -46,4 +46,18 @@
     <string name="channel">Downloads</string>
     <string name="r_32">⚠ 32 bits: dá para tentar, mas sobra pouca memória para o jogo</string>
     <string name="r_gl">⚠ Sem Vulkan 1.2: só pelo modo OpenGL, mais lento</string>
+    <string name="play">▶ Jogar</string>
+    <string name="player">Jogador</string>
+    <string name="nick">Seu nick</string>
+    <string name="nick_note">Sem conta: serve para um jogador, LAN e servidores sem verificação.</string>
+    <string name="nick_bad">Escreva um nick de 3 a 16 letras, números ou _.</string>
+    <string name="sharpness">Nitidez da tela</string>
+    <string name="sharpness_note">Menor = mais FPS.</string>
+    <string name="opening">Abrindo o Minecraft…\nNa primeira vez demora mais.</string>
+    <string name="open_failed">Não abriu: %1$s</string>
+    <string name="crashed">O jogo fechou com erro</string>
+    <string name="crashed_text">O registro mostra o que aconteceu. Ele tem o seu nick e o modelo do aparelho.</string>
+    <string name="send_log">Mandar registro</string>
+    <string name="copy_log">Copiar</string>
+    <string name="close">Fechar</string>
 </resources>

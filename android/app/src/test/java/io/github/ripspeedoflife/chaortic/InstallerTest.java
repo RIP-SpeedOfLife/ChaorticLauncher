@@ -183,6 +183,30 @@ public class InstallerTest {
         }
     }
 
+    /** O comando de abrir o jogo, com o JSON verdadeiro da 1.16.5. */
+    @Test public void comandoDoJogo() throws Exception {
+        List<Mojang.Version> l = Mojang.parseVersions(Installer.get(Mojang.manifest));
+        for (String id : new String[]{"1.12.2", "1.13", "1.16.5", "1.17.1", "26.2"}) {
+            Mojang.Version v = l.stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
+            JSONObject j = new JSONObject(Installer.get(v.url()));
+            assertEquals(id, id.equals("1.13") || id.equals("1.16.5"), Launch.playable(j));
+            if (!id.equals("1.16.5")) continue;
+            File lw = tmp.newFolder("lw");
+            new File(lw, "lwjgl.jar").createNewFile();
+            Launch c = new Launch(j, new File("/r"), new File("/g"), lw, "/n", new File("/t"), "Teste_1", 1024);
+            String o = String.join("\n", c.options), a = String.join(" ", c.args);
+            assertEquals("net/minecraft/client/main/Main", c.mainClass);
+            assertFalse(o, o.contains("${") || a.contains("${"));
+            assertFalse(o.contains("org/lwjgl") || o.contains("org" + File.separator + "lwjgl"));
+            assertTrue(o.contains("lwjgl.jar") && o.contains("log_configs") && o.contains("-Xmx1024m"));
+            assertTrue(a, a.contains("--username Teste_1 --version 1.16.5") && a.contains("--assetIndex 1.16"));
+            assertFalse(a.contains("--demo"));
+            assertTrue(Mojang.gameFiles(j).stream().anyMatch(x -> x.path().startsWith("assets/log_configs/")));
+        }
+        assertEquals(Integer.valueOf(1216), Integer.valueOf(Launch.ram(3700)));
+        assertTrue(Launch.goodNick("Speed_1") && !Launch.goodNick("a b") && !Launch.goodNick("oi"));
+    }
+
     /** Baixa uma versão inteira de verdade. Só roda com a variável CHAORTIC_REAL (ex.: 1.8.9). */
     @Test public void downloadReal() throws Exception {
         String id = System.getenv("CHAORTIC_REAL");

@@ -1,6 +1,17 @@
 plugins { id 'com.android.application' }
 
+// gradle -Pabi=x86_64 gera a versão do emulador; o normal é celular e tablet de 64 bits
+def abi = findProperty('abi') ?: 'arm64-v8a'
+
 android {
+    ndkVersion '27.3.13750724'
+    externalNativeBuild { ndkBuild { path 'src/main/jni/Android.mk' } }
+    sourceSets.main {
+        jniLibs.srcDirs = ["pecas/$abi/lib"]
+        assets.srcDirs = ["pecas/$abi/assets"]
+    }
+    androidResources { noCompress 'zip' }
+    packaging { jniLibs { useLegacyPackaging = true } }
     namespace 'io.github.ripspeedoflife.chaortic'
     compileSdk 36
     buildToolsVersion '36.0.0'
@@ -8,8 +19,9 @@ android {
         applicationId 'io.github.ripspeedoflife.chaortic'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '0.1.0-teste'
+        versionCode 2
+        versionName '0.2.0-teste'
+        ndk { abiFilters abi }
     }
     testOptions.unitTests.includeAndroidResources = true
     buildTypes {

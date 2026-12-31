@@ -147,6 +147,12 @@ final class Installer {
         }
     }
 
+    /** Baixa o que faltar fora dos assets (ex.: versões baixadas por um app mais antigo). */
+    static void complete(File root, JSONObject meta) throws Exception {
+        Installer i = new Installer(root, (d, t) -> { });
+        for (Mojang.Item f : Mojang.gameFiles(meta)) if (!new File(root, f.path()).isFile()) i.fetch(f);
+    }
+
     static HttpURLConnection open(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);

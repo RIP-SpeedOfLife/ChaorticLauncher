@@ -68,6 +68,10 @@ final class Mojang {
         }
         JSONObject x = v.optJSONObject("assetIndex");
         if (x != null) add(out, x, "assets/indexes/" + x.getString("id") + ".json");
+        JSONObject log = v.optJSONObject("logging");
+        log = log == null ? null : log.optJSONObject("client");
+        log = log == null ? null : log.optJSONObject("file");
+        if (log != null) add(out, log, "assets/log_configs/" + log.getString("id"));
         return new ArrayList<>(out.values());
     }
 
