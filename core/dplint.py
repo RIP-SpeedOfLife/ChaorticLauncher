@@ -6,6 +6,7 @@ import re
 
 from . import datapack as dp
 from . import mcfunction as mf
+from . import util
 
 FILE_RE = re.compile(r"^[a-z0-9_.\-]+$")
 
@@ -81,7 +82,7 @@ def _ingredients(obj):
     elif isinstance(obj, dict):
         if "item" in obj:
             yield obj["item"]
-        if "tag" in obj:
+        if isinstance(obj.get("tag"), str):
             yield "#" + obj["tag"]
         if "items" in obj:
             yield from _ingredients(obj["items"])
@@ -168,6 +169,8 @@ def _check_meta(meta, fmt, minor, mc):
         j = json.loads(text)
     except json.JSONDecodeError as e:
         return [_p(meta, e.lineno - 1, e.colno - 1, e.colno, f"JSON inválido: {_pt(e.msg)}")]
+    except UnicodeDecodeError:
+        return [_p(meta, 0, 0, 1, "O arquivo não está em UTF-8.", "error")]
     except OSError:
         return []
     pk = j.get("pack") if isinstance(j, dict) else None
@@ -293,7 +296,15 @@ def _check_json(f, text, folder, ctx, idx, vd, fmt):
         line = e.lineno - 1
         return [_p(f, line, e.colno - 1, e.colno, f"JSON inválido: {_pt(e.msg)}")]
     out = []
+    try:
+        _check_data(j, out, f, text, folder, ctx, idx, vd, fmt)
+    except (TypeError, AttributeError, ValueError, KeyError, IndexError, RecursionError):
+        out.append(_p(f, 0, 0, 1, "Estrutura inesperada: algum valor não é do tipo que o jogo "
+                                  "espera aqui.", "warning"))
+    return out
 
+
+def _check_data(j, out, f, text, folder, ctx, idx, vd, fmt):
     def bad(needle, msg, sev="error", fix=None):
         line, col = _pos(text, needle)
         out.append(_p(f, line, col, col + len(needle), msg, sev, fix))
@@ -310,7 +321,7 @@ def _check_json(f, text, folder, ctx, idx, vd, fmt):
         vals = j.get("values") if isinstance(j, dict) else None
         if not isinstance(vals, list):
             bad("{", "Uma tag precisa de \"values\": [ ... ].")
-            return out
+            return
         kind = folder[5:]
         reg = {"function": "function", "block": "minecraft:block", "item": "minecraft:item",
                "entity_type": "minecraft:entity_type", "fluid": "minecraft:fluid",
@@ -378,12 +389,12 @@ def _check_json(f, text, folder, ctx, idx, vd, fmt):
         _walk_loot(j, items)
         for it in items:
             item_ok(it)
-    return out
 
 
 # ------------------------------------------------------------------ correções rápidas
 def apply_fix(pack, prob, mc):
-    """Executa a correção sugerida. Retorna o caminho afetado (ou None)."""
+    """Executa a correção sugerida. Retorna o caminho afetado (ou None). O que mudou de lugar
+    fica em prob["moved"]: [(antes, depois)]."""
     fix = prob.get("fix") or ""
     f = prob["file"]
     if fix == "plural":
@@ -400,29 +411,50 @@ def apply_fix(pack, prob, mc):
         else:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             os.rename(f, dst)
+        prob["moved"] = [(f, dst)]
         return dst
     if fix == "lowercase":
-        parent, name = os.path.split(f)
-        new = re.sub(r"[^a-z0-9_.\-]", "_", name.lower().replace(" ", "_"))
-        dst = os.path.join(parent, new)
-        if dst != f and not os.path.exists(dst):
-            os.rename(f, dst)
-        return dst
+        # do arquivo para cima: a pasta também pode ser a culpada
+        data = os.path.join(pack, "data")
+        moves = []
+        while os.path.dirname(f) != f and os.path.normcase(f) != os.path.normcase(data):
+            parent, name = os.path.split(f)
+            dst = os.path.join(parent, re.sub(r"[^a-z0-9_.\-]", "_",
+                                              name.lower().replace(" ", "_")))
+            if dst != f:
+                if other_file(f, dst):
+                    raise FileExistsError(f"Já existe '{os.path.basename(dst)}' nessa pasta. "
+                                          "Renomeie um dos dois.")
+                moves.append((f, dst))
+            f = parent
+        new = prob["file"]
+        for src, dst in moves:
+            os.rename(src, dst)
+            new = dst + new[len(src):]
+        prob["moved"] = moves
+        return new
     if fix == "mcmeta":
         vi = dp.info(mc)
         cur = {}
         try:
-            cur = json.load(open(f, encoding="utf-8-sig"))
-        except Exception:
+            with open(f, encoding="utf-8-sig") as fh:
+                cur = json.load(fh)
+        except FileNotFoundError:
             pass
-        desc = (cur.get("pack") or {}).get("description", "") if isinstance(cur, dict) else ""
-        new = dp.pack_mcmeta(vi["format"], vi["minor"], desc or os.path.basename(pack))
-        if isinstance(cur, dict):
-            for k, v in cur.items():
-                if k != "pack":
-                    new[k] = v
-        with open(f, "w", encoding="utf-8") as fh:
-            json.dump(new, fh, indent=2, ensure_ascii=False)
+        except ValueError:          # gravar por cima jogaria fora o que a pessoa escreveu
+            raise ValueError("O pack.mcmeta não é um JSON válido. Arrume o erro (ou exclua o "
+                             "arquivo) e tente de novo.") from None
+        cur = cur if isinstance(cur, dict) else {}
+        old = cur.get("pack") if isinstance(cur.get("pack"), dict) else {}
+        new = dp.pack_mcmeta(vi["format"], vi["minor"],
+                             old.get("description") or os.path.basename(pack))["pack"]
+        _keep_range(old, new, vi)
+        for k, v in old.items():
+            if k not in new and k not in ("pack_format", "supported_formats", "min_format",
+                                          "max_format"):
+                new[k] = v
+        dp.backup(f, again=True)
+        util.write_json(f, {**cur, "pack": new})
         return f
     if fix.startswith("create_fn:"):
         rid = fix.split(":", 1)[1]
@@ -436,6 +468,32 @@ def apply_fix(pack, prob, mc):
                 fh.write(f"# {rid}\n")
         return p
     return None
+
+
+def other_file(src, dst):
+    """dst já existe e não é o próprio src (no Windows e no Mac 'A' e 'a' são o mesmo)."""
+    return os.path.lexists(dst) and not (os.path.exists(dst) and os.path.samefile(src, dst))
+
+
+def _keep_range(old, new, vi):
+    """O pack que já servia para várias versões continua servindo: a faixa só cresce."""
+    fmt = vi["format"]
+    if fmt < 82:
+        sf = old.get("supported_formats")
+        lo, hi = (sf.get("min_inclusive"), sf.get("max_inclusive")) if isinstance(sf, dict) \
+            else sf if isinstance(sf, list) and len(sf) == 2 else (None, None)
+        if type(lo) is int and type(hi) is int and lo <= hi:
+            new["supported_formats"] = [min(lo, fmt), max(hi, fmt)]
+        return
+    lo, hi = ((v if isinstance(v, list) else [v]) for v in (old.get("min_format"),
+                                                            old.get("max_format")))
+    if not all(1 <= len(v) <= 2 and all(type(x) is int for x in v) for v in (lo, hi)) or \
+            not 82 <= lo[0] <= hi[0]:
+        return                              # faixa antiga (antes do 82) usa outros campos
+    if lo[0] < fmt:
+        new["min_format"] = old["min_format"]
+    if hi[0] > fmt or (hi[0] == fmt and len(hi) == 2 and hi[1] > vi["minor"]):
+        new["max_format"] = old["max_format"]
 
 
 def _merge(src, dst):

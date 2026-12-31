@@ -607,6 +607,10 @@ def refs(text):
     """Referências a funções (function ns:x / schedule function ns:x)."""
     out = []
     for n, line in logical_lines(text):
+        if line.lstrip().startswith("#"):
+            continue
+        say = re.search(r"(?:^\s*\$?|\srun\s+)(?:say|me|msg|tell|w|teammsg|tm)\s", line)
+        line = line[:say.start()] if say else line        # dali em diante é conversa
         for m in re.finditer(r"(?:^|\s)function\s+(#?[a-z0-9_.\-]+:[a-z0-9_.\-/]+)", line):
             out.append((n, m.start(1), m.end(1), m.group(1)))
     return out

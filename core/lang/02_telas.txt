@@ -1308,3 +1308,19 @@ Sin conexión con Modrinth. Inténtalo de nuevo.
 Não consegui atualizar:\n{0}
 I couldn't update:\n{0}
 No pude actualizar:\n{0}
+
+Os packs daqui estão em .zip.\nEscolha um em Pack para descompactar e editar.
+The packs here are .zip files.\nChoose one in Pack to unzip and edit it.
+Los packs de aquí están en .zip.\nElige uno en Pack para descomprimirlo y editarlo.
+
+Não consegui salvar
+I couldn't save
+No pude guardar
+
+Nada para corrigir
+Nothing to fix
+Nada que corregir
+
+Exportar
+Export
+Exportar

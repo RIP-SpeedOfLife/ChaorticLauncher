@@ -11,7 +11,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 import customtkinter as ctk
 
 from core import datapack as dp
-from core import dphelp, dplint
+from core import dphelp, dplint, i18n
 from core import mcfunction as mf
 from core import util
 
@@ -41,13 +41,17 @@ def _sig(path):
     return hash(tuple(sorted(out, key=str)))
 
 
+def _kind(path):
+    return "mcfunction" if path.endswith(".mcfunction") else (
+        "json" if path.endswith((".json", ".mcmeta")) else "text")
+
+
 # ====================================================================== editor de código
 class CodeEditor(tk.Frame):
     def __init__(self, master, page, path):
         super().__init__(master, bg=ED_BG)
         self.page, self.path = page, path
-        self.kind = "mcfunction" if path.endswith(".mcfunction") else (
-            "json" if path.endswith((".json", ".mcmeta")) else "text")
+        self.kind = _kind(path)
         self.problems = []
         self.dirty = False
         self.gutter = tk.Canvas(self, width=46, bg=GUTTER, highlightthickness=0)
@@ -77,9 +81,14 @@ class CodeEditor(tk.Frame):
             with open(path, encoding="utf-8") as f:
                 content = f.read()
         except UnicodeDecodeError:
-            content = "(arquivo binário — não dá para editar como texto)"
-            self.text.configure(state="disabled")
+            content = i18n.tr("(arquivo binário — não dá para editar como texto)")
+            binary = True
+        else:
+            binary = False
+        i18n.raw(self.text)
         self.text.insert("1.0", content)
+        if binary:
+            self.text.configure(state="disabled")
         self.text.edit_reset()
         self.text.edit_modified(False)
         self.mtime = self._disk_mtime()
@@ -114,10 +123,7 @@ class CodeEditor(tk.Frame):
 
     # ---------- arquivo
     def _disk_mtime(self):
-        try:
-            return os.path.getmtime(self.path)
-        except OSError:
-            return None
+        return T.file_mtime(self.path)
 
     def content(self):
         return self.text.get("1.0", "end-1c")
@@ -125,10 +131,12 @@ class CodeEditor(tk.Frame):
     def save(self):
         if str(self.text.cget("state")) == "disabled":
             return True
+        if not T.confirm_overwrite(self, self.path, self.mtime):
+            return False
         data = self.content()
         try:
-            with open(self.path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(data)
+            dp.backup(self.path, again=self._disk_mtime() != self.mtime)
+            dp.write_text(self.path, data)
         except OSError as e:
             messagebox.showerror("Salvar", str(e))
             return False
@@ -548,6 +556,7 @@ class DatapackPage(ctk.CTkFrame):
         self.all_problems = []
         self._sig = None
         self._watcher = None
+        self._index_cache = None
         try:
             self.k = ctk.ScalingTracker.get_window_scaling(app)
         except Exception:
@@ -656,6 +665,8 @@ class DatapackPage(ctk.CTkFrame):
         self._build_assistant(self.asst)
         body.add(self.asst, width=int(270 * k), minsize=int(220 * k), stretch="never")
         self.body = body
+        if dp.links():
+            self._start_watcher()
         self._watch_tick()
 
     # ------------------------------------------------------------ estilo
@@ -838,6 +849,10 @@ class DatapackPage(ctk.CTkFrame):
         self.target = t
         self.tsel.set(label)
         self._close_all()
+        self.pack = None            # o pack do lugar anterior não vale mais
+        self.all_problems = []
+        self._fill_tree()
+        self._fill_problems()
         ws = t["kind"] == "workspace"
         if ws:
             self.wver.set(t["mc"])
@@ -867,37 +882,47 @@ class DatapackPage(ctk.CTkFrame):
                                        "só de JSON/pastas)")
             self.dl_btn.pack(side="left", padx=6)
 
-    def _download_data(self):
+    def _download_data(self, prepare=dp.prepare):
         mc = self.target["mc"]
-        self.app.task(lambda: dp.prepare(mc, self.app.progress),
+        self.app.task(lambda: prepare(mc, self.app.progress),
                       lambda _r: (dp.VersionData._cache.pop(mc, None), self._version_state(),
                                   self.check_all()), "Dados da versão")
 
     def _refresh_packs(self, select=None):
         packs = dp.list_packs(self.target)
         self.packs = packs
-        names = [("🗜 " if p["zip"] else "📦 ") + p["name"] for p in packs]
+        names = [self._pack_label(p) for p in packs]
         self.psel.configure(values=names or ["(nenhum)"])
         cur = select or (os.path.basename(self.pack) if self.pack else None)
-        pick = next((n for n, p in zip(names, packs) if p["name"] == cur), None) or (
-            names[0] if names else None)
+        # os .zip só abrem quando escolhidos: abrir pergunta se é para descompactar
+        folders = [p for p in packs if not p["zip"]]
+        pick = next((p for p in folders if p["name"] == cur), None) or next(iter(folders), None)
         if pick:
-            self._pick_pack(pick)
+            self._pick_pack(self._pack_label(pick))
         else:
-            self.psel.set("(nenhum)")
+            self.psel.set(names[0] if names else "(nenhum)")
             self.pack = None
+            self._link_state()
             self._fill_tree()
             self._welcome()
 
+    @staticmethod
+    def _pack_label(p):
+        return ("🗜 " if p["zip"] else "📦 ") + p["name"]
+
     def _pick_pack(self, label):
-        p = next((p for p in self.packs if label.endswith(p["name"])), None)
+        p = next((p for p in self.packs if label == self._pack_label(p)), None)
         if not p:
             return
         if p["zip"]:
             if messagebox.askyesno("Pack compactado", f"'{p['name']}' está em .zip. "
                                    "Descompactar para editar? (o .zip vai para a lixeira)"):
-                path = dp.unzip_pack(p["path"])
-                self._refresh_packs(os.path.basename(path))
+                try:
+                    path = dp.unzip_pack(p["path"])
+                except Exception as e:
+                    messagebox.showerror("Pack compactado", str(e))
+                    path = self.pack
+                self._refresh_packs(os.path.basename(path) if path else None)
             else:
                 self.psel.set(("📦 " + os.path.basename(self.pack)) if self.pack else "(nenhum)")
             return
@@ -908,15 +933,23 @@ class DatapackPage(ctk.CTkFrame):
             self._close_all()
         self.pack = p["path"]
         self.psel.set(label)
+        self._link_state()
         self._fill_tree()
         self._welcome()
         self.check_all()
+
+    def _link_state(self):
+        dest = dp.links().get(os.path.basename(self.pack or ""))
+        self.link_btn.configure(text="🔗 " + os.path.basename(os.path.dirname(
+            dest.rstrip("\\/"))) if dest else "🔗 Testar num mundo…")
 
     def _welcome(self):
         if self.current:
             self.welcome.place_forget()
             return
-        if not self.pack:
+        if not self.pack and any(p["zip"] for p in getattr(self, "packs", [])):
+            txt = ("Os packs daqui estão em .zip.\nEscolha um em Pack para descompactar e editar.")
+        elif not self.pack:
             txt = ("Nenhum datapack aqui ainda.\nClique em ＋ Novo pack para começar\n"
                    "(depois use ✨ Templates para ganhar tempo).")
         else:
@@ -942,7 +975,7 @@ class DatapackPage(ctk.CTkFrame):
             messagebox.showerror("Novo pack", str(e))
             return
         self._refresh_packs(name)
-        if first:
+        if first and self.pack and os.path.normcase(self.pack) == os.path.normcase(p):
             self.open_file(first)
         self.app.status.configure(text=f"Pack {name} criado")
 
@@ -951,9 +984,9 @@ class DatapackPage(ctk.CTkFrame):
         tr = self.tree
         open_ = {tr.item(i, "values")[0] for i in self._all_items() if tr.item(i, "open")}
         tr.delete(*tr.get_children())
+        self._index_cache = None
         if not self.pack:
             return
-        self._sig = _sig(self.pack)
         probs = {}
         for p in self.all_problems:
             probs[os.path.normcase(p["file"])] = min(probs.get(os.path.normcase(p["file"]), 2),
@@ -1021,7 +1054,8 @@ class DatapackPage(ctk.CTkFrame):
         if not n:
             return None
         n = n.strip().lower().replace(" ", "_")
-        if not re.fullmatch(r"[a-z0-9_.\-/]+", n):
+        if not re.fullmatch(r"[a-z0-9_.\-/]+", n) or any(
+                x in ("", ".", "..") for x in n.split("/")):
             messagebox.showwarning(title, "Use só a-z, 0-9, _ - . /")
             return None
         return n
@@ -1034,16 +1068,22 @@ class DatapackPage(ctk.CTkFrame):
         if os.path.exists(p):
             messagebox.showwarning("Novo arquivo", "Já existe.")
             return
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "w", encoding="utf-8", newline="\n") as f:
-            f.write("" if ext == ".mcfunction" else "{\n  \n}\n")
+        try:
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            dp.write_text(p, "" if ext == ".mcfunction" else "{\n  \n}\n")
+        except OSError as e:
+            messagebox.showerror("Novo arquivo", str(e))
+            return
         self._fill_tree()
         self.open_file(p)
 
     def _new_folder(self, folder):
         n = self._ask_name("Nova pasta")
         if n:
-            os.makedirs(os.path.join(folder, *n.split("/")), exist_ok=True)
+            try:
+                os.makedirs(os.path.join(folder, *n.split("/")), exist_ok=True)
+            except OSError as e:
+                messagebox.showerror("Nova pasta", str(e))
             self._fill_tree()
 
     def _rename(self, p):
@@ -1051,27 +1091,50 @@ class DatapackPage(ctk.CTkFrame):
         if not n or n == os.path.basename(p):
             return
         dst = os.path.join(os.path.dirname(p), n)
-        if os.path.exists(dst):
+        if dplint.other_file(p, dst):
             messagebox.showwarning("Renomear", "Já existe um arquivo com esse nome.")
             return
-        ed = self.editors.get(p)
-        if ed and ed.dirty:
-            ed.save()
-        os.rename(p, dst)
-        if ed:
-            self._close(ed, ask=False)
-            self.open_file(dst)
+        try:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            os.rename(p, dst)
+        except OSError as e:
+            messagebox.showerror("Renomear", str(e))
+            return
+        self._moved(p, dst)
         self._fill_tree()
         self.check_all()
+
+    @staticmethod
+    def _inside(path, folder):
+        """path é o próprio folder ou está dentro dele."""
+        a, b = os.path.normcase(os.path.normpath(path)), os.path.normcase(os.path.normpath(folder))
+        return a == b or a.startswith(b + os.sep)
+
+    def _moved(self, old, new):
+        """Um arquivo ou pasta mudou de nome: as abas abertas seguem o novo caminho."""
+        old, new = os.path.normpath(old), os.path.normpath(new)
+        eds = {}
+        for path, ed in self.editors.items():
+            if self._inside(path, old):
+                ed.path = path = new + path[len(old):]
+                ed.kind = _kind(path)
+                ed.highlight()
+            eds[path] = ed
+        self.editors = eds
+        self._render_tabs()
 
     def _delete(self, p):
         if not messagebox.askyesno("Excluir", f"Mandar '{os.path.basename(p)}' para a lixeira "
                                    "do launcher? (dá para recuperar em dados/lixeira)"):
             return
+        try:
+            dp.to_trash(p)
+        except OSError as e:
+            messagebox.showerror("Excluir", str(e))
+            return
         for path, ed in list(self.editors.items()):
-            if os.path.normcase(path).startswith(os.path.normcase(p)):
+            if self._inside(path, p):
                 self._close(ed, ask=False)
-        dp.to_trash(p)
         self._fill_tree()
         self.check_all()
 
@@ -1153,21 +1216,16 @@ class DatapackPage(ctk.CTkFrame):
                                       "salvas. Salvar agora?")
         if r is None:
             return False
-        if r:
-            for e in dirty:
-                e.save()
-        else:
-            for e in dirty:
-                e.dirty = False
-        return True
+        # com "Não" as abas seguem marcadas: quem chamou ainda pode desistir de sair
+        return not r or all([e.save() for e in dirty])
 
     def save_all(self):
-        n = 0
-        for ed in list(self.editors.values()):
-            if ed.dirty:
-                ed.save()
-                n += 1
-        self.app.status.configure(text=f"{n} arquivo(s) salvos" if n else "Nada para salvar")
+        """False se algum arquivo não pôde ser salvo (o erro já foi mostrado)."""
+        done = [ed.save() for ed in list(self.editors.values()) if ed.dirty]
+        n = sum(done)
+        self.app.status.configure(text=f"{n} arquivo(s) salvos" if n else
+                                  "Não consegui salvar" if done else "Nada para salvar")
+        return all(done)
 
     def after_save(self, ed):
         self._sync_linked()
@@ -1274,8 +1332,14 @@ class DatapackPage(ctk.CTkFrame):
             return None
         vd = dp.VersionData.get(self.target["mc"])
         vd = vd if vd and vd.ok() else None
-        idx = dplint.Index([self.pack, *self._siblings()]) if self.pack else None
-        return mf.Ctx(vd, idx)
+        return mf.Ctx(vd, self._index() if self.pack else None)
+
+    def _index(self):
+        """Índice dos packs do mundo, guardado até algo mudar (refazer a cada tecla trava em
+        packs grandes)."""
+        if not self._index_cache:
+            self._index_cache = dplint.Index([self.pack, *self._siblings()])
+        return self._index_cache
 
     def _siblings(self):
         if not self.pack:
@@ -1314,7 +1378,7 @@ class DatapackPage(ctk.CTkFrame):
         mc = self.target["mc"]
         vd = dp.VersionData.get(mc)
         vd = vd if vd and vd.ok() else None
-        idx = dplint.Index([self.pack, *self._siblings()])
+        idx = self._index()
         ctx = mf.Ctx(vd, idx)
         r = dp.id_of(self.pack, path)
         folder = dp.PLURAL.get(r[0], r[0]) if r else ""
@@ -1410,14 +1474,16 @@ class DatapackPage(ctk.CTkFrame):
 
     def fix(self, p):
         ed = self.editors.get(os.path.normpath(p["file"]))
-        if ed and ed.dirty:
-            ed.save()
+        if ed and ed.dirty and not ed.save():
+            return
         try:
             res = dplint.apply_fix(self.pack, p, self.target["mc"])
         except Exception as e:
             messagebox.showerror("Corrigir", str(e))
             return
-        if ed and os.path.isfile(p["file"]):
+        for old, new in p.pop("moved", []):
+            self._moved(old, new)
+        if ed and os.path.isfile(ed.path):
             ed.reload_from_disk()
         elif ed:
             self._close(ed, ask=False)
@@ -1425,7 +1491,7 @@ class DatapackPage(ctk.CTkFrame):
         self.check_all()
         if res and res.endswith(".mcfunction") and (p.get("fix") or "").startswith("create_fn"):
             self.open_file(res)
-        self.app.status.configure(text="Corrigido ✔")
+        self.app.status.configure(text="Corrigido ✔" if res else "Nada para corrigir")
 
     # ------------------------------------------------------------ templates / importar
     def _need_pack(self):
@@ -1476,7 +1542,8 @@ class DatapackPage(ctk.CTkFrame):
     def _reload(self):
         if not self.target:
             return
-        self.save_all()
+        if not self.save_all():
+            return
         t = self.target
         if t["kind"] == "workspace":
             dest = dp.links().get(os.path.basename(self.pack or ""))
@@ -1519,7 +1586,7 @@ class DatapackPage(ctk.CTkFrame):
         name = os.path.basename(self.pack)
         if d.result == "Parar de sincronizar":
             dp.unlink(name)
-            self.link_btn.configure(text="🔗 Testar num mundo…")
+            self._link_state()
             return
         w = next((x for x in worlds if x["label"] == d.result), None)
         if not w:
@@ -1528,10 +1595,19 @@ class DatapackPage(ctk.CTkFrame):
                 "Testar", f"O mundo já tem um pack '{name}'. Substituir pelo do workspace? "
                           "(o antigo vai para a lixeira)"):
             return
+        if not self.save_all():
+            return
+        try:
+            dp.sync(self.pack, w["path"])
+        except Exception as e:
+            messagebox.showerror("Testar", str(e))
+            return
         dp.link(name, w["path"])
-        dp.sync(self.pack, w["path"])
-        self.link_btn.configure(text="🔗 " + os.path.basename(w["world"]))
+        self._link_state()
         self.app.status.configure(text=f"Pack sincronizado com {os.path.basename(w['world'])}")
+        self._start_watcher()
+
+    def _start_watcher(self):
         if not self._watcher:
             self._watcher = dp.Watcher(lambda n, d_, e: self.app.ui(self._synced, n, e))
 
@@ -1545,7 +1621,7 @@ class DatapackPage(ctk.CTkFrame):
         dest = dp.links().get(os.path.basename(self.pack))
         if dest:
             try:
-                dp.sync(self.pack, dest)
+                dp.sync(self.pack, dest, auto=True)
             except Exception as e:
                 self.app.status.configure(text=f"Não consegui sincronizar: {e}")
 
@@ -1594,13 +1670,16 @@ class DatapackPage(ctk.CTkFrame):
         m.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
 
     def _export(self):
-        if not self._need_pack():
+        if not self._need_pack() or not self.save_all():
             return
-        self.save_all()
         f = filedialog.asksaveasfilename(defaultextension=".zip", initialfile=os.path.basename(
             self.pack) + ".zip", filetypes=[("Datapack", "*.zip")])
         if f:
-            dp.export_zip(self.pack, f)
+            try:
+                dp.export_zip(self.pack, f)
+            except OSError as e:
+                messagebox.showerror("Exportar", str(e))
+                return
             self.app.status.configure(text=f"Exportado: {f}")
 
     def _copy_to(self):
@@ -1617,42 +1696,47 @@ class DatapackPage(ctk.CTkFrame):
                     "Copiar", "Esse mundo já tem um pack com esse nome. Substituir? (o antigo "
                               "vai para a lixeira)"):
                 return
-            self.save_all()
-            dp.sync(self.pack, w["path"])
+            if not self.save_all():
+                return
+            try:
+                dp.sync(self.pack, w["path"])
+            except Exception as e:
+                messagebox.showerror("Copiar", str(e))
+                return
             self.app.status.configure(text="Pack copiado ✔")
 
     def _to_workspace(self):
-        self.save_all()
+        if not self._need_pack() or not self.save_all():
+            return
         dst = os.path.join(dp.WORKSPACE, os.path.basename(self.pack))
         if os.path.exists(dst):
             messagebox.showwarning("Workspace", "Já existe um pack com esse nome no workspace.")
             return
-        os.makedirs(dp.WORKSPACE, exist_ok=True)
-        shutil.copytree(self.pack, dst)
+        try:
+            dp.sync(self.pack, dp.WORKSPACE)
+        except Exception as e:
+            messagebox.showerror("Workspace", str(e))
+            return
         self.app.status.configure(text="Copiado para o workspace de testes")
 
     def _fix_meta(self):
         if self._need_pack():
-            dplint.apply_fix(self.pack, {"fix": "mcmeta", "file": os.path.join(
-                self.pack, "pack.mcmeta")}, self.target["mc"])
-            ed = self.editors.get(os.path.normpath(os.path.join(self.pack, "pack.mcmeta")))
-            if ed:
-                ed.reload_from_disk()
-            self.check_all()
+            self.fix({"fix": "mcmeta", "file": os.path.join(self.pack, "pack.mcmeta")})
 
     def _redownload(self):
-        mc = self.target["mc"]
-        shutil.rmtree(dp.vdir(mc), ignore_errors=True)
-        dp.VersionData._cache.pop(mc, None)
-        self._download_data()
+        self._download_data(dp.prepare_again)
 
     def _delete_pack(self):
         if not self._need_pack():
             return
         if messagebox.askyesno("Excluir pack", f"Mandar o pack '{os.path.basename(self.pack)}' "
                                "inteiro para a lixeira do launcher?"):
+            try:
+                dp.to_trash(self.pack)
+            except OSError as e:
+                messagebox.showerror("Excluir pack", str(e))
+                return
             self._close_all()
-            dp.to_trash(self.pack)
             self.pack = None
             self._refresh_packs()
 
@@ -1667,7 +1751,7 @@ class DatapackPage(ctk.CTkFrame):
                         if not os.path.exists(path):
                             continue
                         m = ed._disk_mtime()
-                        if m and ed.mtime and m > ed.mtime + 0.001:
+                        if m and m != ed.mtime:
                             if not ed.dirty:
                                 ed.reload_from_disk()
                             elif messagebox.askyesno(
@@ -1675,8 +1759,10 @@ class DatapackPage(ctk.CTkFrame):
                                     "por outro programa. Carregar a versão do disco? (você "
                                     "perde o que não salvou aqui)"):
                                 ed.reload_from_disk()
-                            else:
+                            else:           # vai salvar por cima: guarda a versão de fora
+                                dp.backup(path, again=True)
                                 ed.mtime = m
+                    self._sig = s
                     self.check_all()
         except Exception:
             pass
@@ -1851,6 +1937,7 @@ class ImportDialog(_Dlg):
         mid.add(self.lb, width=int(380 * page.k))
         self.pv = tk.Text(mid, bg=ED_BG, fg=ED_FG, font=("Consolas", 10), borderwidth=0,
                           wrap="none")
+        i18n.raw(self.pv)
         mid.add(self.pv)
         self._fill()
 
@@ -1874,7 +1961,7 @@ class ImportDialog(_Dlg):
         if not f:
             return
         if f.endswith(".nbt"):
-            self.pv.insert("1.0", "(estrutura .nbt — arquivo binário)")
+            self.pv.insert("1.0", i18n.tr("(estrutura .nbt — arquivo binário)"))
             return
         self.pv.insert("1.0", self.vd.read_vanilla(f).decode("utf-8", "replace")[:60000])
 

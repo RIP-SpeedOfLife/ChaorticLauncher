@@ -176,10 +176,18 @@ def _norm(t):
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
+def _has(q, key):
+    """A palavra-chave no começo de uma palavra ('craft' não vale em 'minecraft'); as curtas só
+    inteiras ('lag' não vale em 'lagosta')."""
+    k = _norm(key)
+    return re.search((r"(?<!\w)" if k[0].isalnum() else "") + re.escape(k) +
+                     (r"s?(?!\w)" if len(k) <= 3 and k.isalnum() else ""), q) is not None
+
+
 def ask(question):
     """Responde perguntas simples por palavras-chave. → (respostas, trechos)"""
     q = _norm(question)
-    answers = [a for keys, a in ASK if any(_norm(k) in q for k in keys)]
+    answers = [a for keys, a in ASK if any(_has(q, k) for k in keys)]
     words = [w for w in re.findall(r"[a-z0-9]+", q) if len(w) > 2]
     scored = []
     for title, keys, code in SNIPPETS:

@@ -2012,3 +2012,27 @@ Ese número es demasiado grande para el tipo Float.
 Esse texto é longo demais: o limite é 65535 bytes.
 This text is too long: the limit is 65535 bytes.
 Ese texto es demasiado largo: el límite es 65535 bytes.
+
+Esse .zip não tem um pack.mcmeta: não é um datapack.
+This .zip has no pack.mcmeta: it isn't a data pack.
+Este .zip no tiene pack.mcmeta: no es un datapack.
+
+Já existe '{0}' nessa pasta. Renomeie um dos dois.
+'{0}' already exists in this folder. Rename one of them.
+Ya existe '{0}' en esa carpeta. Cambia el nombre de uno de los dos.
+
+O arquivo {0}.json das tags de função está com erro. Conserte (ou exclua) esse arquivo e tente de novo.
+The function tag file {0}.json has an error. Fix (or delete) that file and try again.
+El archivo {0}.json de las etiquetas de función tiene un error. Corrígelo (o elimínalo) e inténtalo de nuevo.
+
+Tem mais de um Minecraft aberto. Digite /reload no chat do mundo certo.
+More than one Minecraft is open. Type /reload in the chat of the right world.
+Hay más de un Minecraft abierto. Escribe /reload en el chat del mundo correcto.
+
+Estrutura inesperada: algum valor não é do tipo que o jogo espera aqui.
+Unexpected structure: some value isn't the type the game expects here.
+Estructura inesperada: algún valor no es del tipo que el juego espera aquí.
+
+O pack.mcmeta não é um JSON válido. Arrume o erro (ou exclua o arquivo) e tente de novo.
+pack.mcmeta isn't valid JSON. Fix the error (or delete the file) and try again.
+El pack.mcmeta no es un JSON válido. Corrige el error (o elimina el archivo) e inténtalo de nuevo.
