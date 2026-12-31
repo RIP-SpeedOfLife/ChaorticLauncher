@@ -1,5 +1,6 @@
 """Base dos testes de regressão: dados temporários, .minecraft falsa e rede desligada.
-Rodar todos: py -3 -m unittest discover -s tools/testes -p "teste_*.py" """
+Rodar todos: py -3 -m unittest discover -s tools/testes -p "teste_*.py"
+Em outro idioma: IDIOMA=en (ou es) no ambiente. """
 import atexit
 import importlib.util
 import json
@@ -23,7 +24,7 @@ MC = os.path.join(TMP, "minecraft_falsa")
 for sub in ("saves", "mods", "versions"):
     os.makedirs(os.path.join(MC, sub))
 with open(os.path.join(TMP, "dados", "settings.json"), "w", encoding="utf-8") as f:
-    json.dump({"minecraft_dir": MC, "language": "pt", "auto_gpu": False,
+    json.dump({"minecraft_dir": MC, "language": os.environ.get("IDIOMA", "pt"), "auto_gpu": False,
                "native_frame": True}, f)
 
 from core import util  # noqa: E402
