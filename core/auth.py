@@ -1,7 +1,7 @@
 """Contas: modo offline (singleplayer/LAN/servidores offline) e conta Microsoft original."""
 import hashlib
 import os
-import time
+import re
 import uuid
 
 from . import util
@@ -12,7 +12,20 @@ SETTINGS = os.path.join(DATA, "settings.json")
 
 
 def load():
-    return util.read_json(ACCOUNTS, {"selected": None, "accounts": []})
+    raw = util.read_dict(ACCOUNTS)
+    lst = raw.get("accounts")
+    if raw and not isinstance(lst, list):
+        util.keep_corrupt(ACCOUNTS)
+    accs = [a for a in (lst if isinstance(lst, list) else []) if isinstance(a, dict) and
+            all(isinstance(a.get(k), str) for k in ("type", "name", "uuid"))]
+    data = {"selected": raw.get("selected"), "accounts": accs}
+    old = [a for a in accs if a["type"] != "offline" and ("token" in a or "refresh" in a)]
+    if old:                               # versões antigas gravavam o token: sai do disco já
+        for a in old:
+            for k in ("token", "refresh", "expires", "xuid"):
+                a.pop(k, None)
+        save(data)
+    return data
 
 
 def save(data):
@@ -20,8 +33,7 @@ def save(data):
 
 
 def settings():
-    s = util.read_json(SETTINGS, {})
-    s.setdefault("ms_client_id", "")
+    s = util.read_dict(SETTINGS)
     s.setdefault("close_on_launch", True)
     s.setdefault("high_priority", True)
     s.setdefault("auto_gpu", True)
@@ -43,7 +55,7 @@ def offline_uuid(name):
 
 def add_offline(name):
     name = name.strip()
-    if not (3 <= len(name) <= 16) or not all(c.isalnum() or c == "_" for c in name):
+    if not re.fullmatch(r"[A-Za-z0-9_]{3,16}", name):
         raise ValueError("O nome precisa ter de 3 a 16 caracteres (letras, números ou _).")
     data = load()
     acc = {"type": "offline", "name": name, "uuid": offline_uuid(name), "token": "0"}
@@ -74,86 +86,15 @@ def selected():
 
 
 # ---------------------------------------------------------------- Microsoft
-# Para logar com conta original é preciso um "Client ID" de um app registrado no Azure
-# (portal.azure.com) e aprovado pela Mojang. Ele é colocado nas Configurações do launcher.
-MS_SCOPE = "XboxLive.signin offline_access"
-MS_DEVICE = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode"
-MS_TOKEN = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token"
-
-
-def ms_start(client_id):
-    """Inicia o login por código. Retorna dict com user_code, verification_uri, device_code..."""
-    return util.post_form(MS_DEVICE, {"client_id": client_id, "scope": MS_SCOPE})
-
-
-def ms_poll(client_id, flow, should_stop=lambda: False):
-    interval = flow.get("interval", 5)
-    deadline = time.time() + flow.get("expires_in", 900)
-    while time.time() < deadline:
-        if should_stop():
-            raise RuntimeError("Login cancelado.")
-        time.sleep(interval)
-        try:
-            tok = util.post_form(MS_TOKEN, {
-                "client_id": client_id, "device_code": flow["device_code"],
-                "grant_type": "urn:ietf:params:oauth:grant-type:device_code"})
-            return tok
-        except util.urllib.error.HTTPError as e:
-            body = e.read().decode(errors="ignore")
-            if "authorization_pending" in body:
-                continue
-            if "slow_down" in body:
-                interval += 5
-                continue
-            raise RuntimeError(f"Falha no login Microsoft: {body[:200]}")
-    raise RuntimeError("O código expirou. Tente de novo.")
-
-
-def _minecraft_from_ms(ms_access):
-    xbl = util.post_json("https://user.auth.xboxlive.com/user/authenticate", {
-        "Properties": {"AuthMethod": "RPS", "SiteName": "user.auth.xboxlive.com",
-                       "RpsTicket": f"d={ms_access}"},
-        "RelyingParty": "http://auth.xboxlive.com", "TokenType": "JWT"})
-    uhs = xbl["DisplayClaims"]["xui"][0]["uhs"]
-    try:
-        xsts = util.post_json("https://xsts.auth.xboxlive.com/xsts/authorize", {
-            "Properties": {"SandboxId": "RETAIL", "UserTokens": [xbl["Token"]]},
-            "RelyingParty": "rp://api.minecraftservices.com/", "TokenType": "JWT"})
-    except util.urllib.error.HTTPError as e:
-        raise RuntimeError("A conta não tem perfil Xbox (ou é de menor sem permissão). "
-                           "Entre uma vez em minecraft.net e tente de novo.") from e
-    mc = util.post_json("https://api.minecraftservices.com/authentication/login_with_xbox",
-                        {"identityToken": f"XBL3.0 x={uhs};{xsts['Token']}"})
-    token = mc["access_token"]
-    try:
-        prof = util.get_json("https://api.minecraftservices.com/minecraft/profile",
-                             {"Authorization": f"Bearer {token}"})
-    except util.urllib.error.HTTPError as e:
-        raise RuntimeError("Essa conta Microsoft não tem o Minecraft Java comprado.") from e
-    xuid = xsts.get("DisplayClaims", {}).get("xui", [{}])[0].get("xid", "")
-    return token, prof, xuid, mc.get("expires_in", 86400)
-
-
-def ms_finish(tok):
-    token, prof, xuid, exp = _minecraft_from_ms(tok["access_token"])
-    u = str(uuid.UUID(prof["id"]))
-    acc = {"type": "microsoft", "name": prof["name"], "uuid": u, "token": token, "xuid": xuid,
-           "refresh": tok.get("refresh_token"), "expires": time.time() + exp - 300}
-    data = load()
-    data["accounts"] = [a for a in data["accounts"] if a["uuid"] != u]
-    data["accounts"].append(acc)
-    data["selected"] = u
-    save(data)
-    return acc
-
-
+# O login é o do Horizon (ui/login.py). O token só existe na memória, na hora de abrir o jogo:
+# nunca vai para accounts.json nem para os logs.
 def import_horizon_accounts():
-    """Traz as contas Microsoft do Horizon. Só nome e UUID são salvos: o token é pedido ao
-    Horizon a cada vez que o jogo abre."""
+    """Traz as contas Microsoft do Horizon e escolhe a que está ativa lá (vem primeiro na
+    lista). Só nome e UUID são salvos: o token é pedido ao Horizon a cada vez que o jogo abre."""
     from . import horizon
     data = load()
     added = []
-    for h in horizon.accounts():
+    for h in sorted(horizon.accounts(), key=lambda h: not h.get("selected")):
         u = str(uuid.UUID(h["uuid"]))
         data["accounts"] = [a for a in data["accounts"] if a["uuid"] != u]
         acc = {"type": "horizon", "name": h["name"], "uuid": u}
@@ -169,18 +110,14 @@ def is_premium(acc):
     return bool(acc) and acc.get("type") in ("microsoft", "horizon")
 
 
-def ensure_valid(acc, client_id):
-    """Conta pronta para jogar. Horizon: pede uma sessão nova (token só na memória).
-    Microsoft própria: renova o token se estiver vencido."""
+def ensure_valid(acc):
+    """Conta pronta para jogar. Horizon: pede uma sessão nova (token só na memória)."""
     if acc["type"] == "horizon":
         from . import horizon
         s = horizon.session(acc["uuid"].replace("-", ""))
         return {"type": "microsoft", "name": s["name"] or acc["name"], "uuid": acc["uuid"],
                 "token": s["token"], "xuid": s["xuid"], "_runtime": True}
-    if acc["type"] != "microsoft" or time.time() < acc.get("expires", 0):
-        return acc
-    if not acc.get("refresh") or not client_id:
-        raise RuntimeError("Sessão Microsoft expirou. Entre na conta novamente.")
-    tok = util.post_form(MS_TOKEN, {"client_id": client_id, "refresh_token": acc["refresh"],
-                                    "grant_type": "refresh_token", "scope": MS_SCOPE})
-    return ms_finish(tok)
+    if acc["type"] == "microsoft":        # login direto de versões antigas do launcher
+        raise RuntimeError("Esta conta foi salva por uma versão antiga do launcher. Entre de "
+                           "novo em Contas → Entrar com Microsoft.")
+    return dict(acc, token="0")

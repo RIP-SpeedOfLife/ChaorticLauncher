@@ -23,7 +23,8 @@ def head(uuid, size=64):
         if not url.startswith("https://textures.minecraft.net/") and \
                 not url.startswith("http://textures.minecraft.net/"):
             return None
-        raw = os.path.join(CACHE, f"{uid}_skin.png")
+        # um arquivo por textura: o nome já é o hash, então uma skin nova é outro arquivo
+        raw = os.path.join(CACHE, util.safe_name(url.rsplit("/", 1)[1]) + ".png")
         os.makedirs(CACHE, exist_ok=True)
         util.download_file(url.replace("http://", "https://"), raw)
         from PIL import Image

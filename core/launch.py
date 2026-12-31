@@ -32,10 +32,12 @@ def prepare(cfg, progress):
         vid = cfg.get("version_id") or cfg["mc_version"]
     elif cfg["loader"] == "fabric":
         vid = cfg.get("version_id")
-        if not vid or not os.path.isfile(mojang.version_json_path(vid, lay)):
+        if not vid or not util.read_dict(mojang.version_json_path(vid, lay)):
             vid = fabric.install(cfg["mc_version"], progress)
             cfg["version_id"] = vid
-            instances.save(cfg)
+            instances.update(cfg["name"], version_id=vid)
+    elif cfg["loader"] in ("quilt", "forge", "neoforge", "optifine"):
+        raise RuntimeError("Este loader só abre pela sua .minecraft: use Importar do Minecraft.")
     else:
         vid = cfg["mc_version"]
         cfg["version_id"] = vid
@@ -79,15 +81,34 @@ def natives_dir(cfg):
     return os.path.join(util.INSTANCES, cfg["name"], "natives")
 
 
+def ansi_path(path, start):
+    """O java.exe só entende argumentos na página de código do Windows: um caminho com outros
+    caracteres (日本, 🎮) vai relativo à pasta do jogo, que é onde o processo abre."""
+    if util.os_name() != "windows":
+        return path
+    try:
+        path.encode("mbcs", "strict")
+        return path
+    except UnicodeEncodeError:
+        try:
+            return os.path.relpath(path, start)
+        except ValueError:                # outro disco
+            return path
+
+
 def build_command(cfg, vjson, entries, java, account):
     lay = mojang.layout_for(cfg)
     gd = instances.game_dir(cfg["name"])
     natives = natives_dir(cfg)
+
+    def path(p):
+        return ansi_path(p, gd)
     try:
         mojang.extract_natives(entries, natives)
     except OSError:
         pass  # já em uso por outra janela aberta da mesma instância
-    cp = os.pathsep.join(mojang.classpath(vjson, lay, entries))
+    cp = os.pathsep.join(path(p) for p in mojang.classpath(vjson, lay, entries))
+    natives = path(natives)
     ai = vjson.get("assetIndex", {}).get("id", "legacy")
     virtual = os.path.join(lay.assets, "virtual", ai)
     if vjson.get("assets") in ("pre-1.6",) or ai == "pre-1.6":
@@ -97,9 +118,9 @@ def build_command(cfg, vjson, entries, java, account):
     vars_ = {
         "auth_player_name": account["name"],
         "version_name": vjson["id"],
-        "game_directory": gd,
-        "assets_root": lay.assets,
-        "game_assets": game_assets,
+        "game_directory": path(gd),
+        "assets_root": path(lay.assets),
+        "game_assets": path(game_assets),
         "assets_index_name": ai,
         "auth_uuid": account["uuid"].replace("-", ""),
         "auth_access_token": account["token"],
@@ -114,16 +135,14 @@ def build_command(cfg, vjson, entries, java, account):
         "launcher_version": util.APP_VERSION,
         "classpath": cp,
         "classpath_separator": os.pathsep,
-        "library_directory": lay.libraries,
+        "library_directory": path(lay.libraries),
         "resolution_width": str(cfg.get("width", 1280)),
         "resolution_height": str(cfg.get("height", 720)),
     }
     features = {"has_custom_resolution": not cfg.get("fullscreen")}
 
     ram = int(cfg.get("ram_mb", 3072))
-    jvm = [f"-Xmx{ram}M", f"-Xms{max(512, ram // 2)}M"] + PERF_FLAGS
-    if cfg.get("jvm_extra"):
-        jvm += cfg["jvm_extra"].split()
+    jvm = util.java_flags(ram, max(512, ram // 2), PERF_FLAGS, cfg.get("jvm_extra"))
 
     if "arguments" in vjson:
         jvm += _expand(vjson["arguments"].get("jvm", []), vars_, features)
@@ -142,7 +161,7 @@ def build_command(cfg, vjson, entries, java, account):
     if log and log.get("file"):
         p = os.path.join(lay.assets, "log_configs", log["file"]["id"])
         if os.path.isfile(p):
-            jvm.append(log["argument"].replace("${path}", p))
+            jvm.append(log["argument"].replace("${path}", path(p)))
 
     if cfg.get("fullscreen"):
         game.append("--fullscreen")
@@ -164,9 +183,11 @@ def shorten(cmd, vjson, cfg):
     main = vjson.get("mainClass")
     cut = cmd.index(main) if main in cmd else len(cmd)
     path = os.path.join(util.INSTANCES, cfg["name"], "java_args.txt")
-    with open(path, "w", encoding="utf-8") as f:
+    # o Java lê este arquivo na codificação do sistema (no Windows, a página de código)
+    with open(path, "w", encoding="mbcs" if util.os_name() == "windows" else "utf-8",
+              errors="replace") as f:
         f.write("\n".join(_quote_argfile(a) for a in cmd[1:cut]))
-    return [cmd[0], "@" + path] + cmd[cut:]
+    return [cmd[0], "@" + ansi_path(path, instances.game_dir(cfg["name"]))] + cmd[cut:]
 
 
 _EVENT = re.compile(r'<log4j:Event[^>]*?level="(\w+)"[^>]*?thread="([^"]*)"')
@@ -192,7 +213,8 @@ class LogCleaner:
         if c and not self.inside:
             if c.group(2):
                 return f"[{self.thread}/{self.level}] {c.group(1)}\n"
-            self.inside, self.buf = True, [c.group(1)]
+            first = c.group(1)
+            self.inside, self.buf = True, [first if first.endswith("\n") else first + "\n"]
             return None
         if self.inside:
             end = line.find("]]>")
@@ -210,7 +232,7 @@ def launch(cfg, progress, on_exit=None, on_output=None):
     account = auth.selected()
     if account is None:
         raise RuntimeError("Adicione uma conta primeiro (canto superior direito).")
-    account = auth.ensure_valid(account, st.get("ms_client_id"))
+    account = auth.ensure_valid(account)
     vjson, entries, java = prepare(cfg, progress)
     if st.get("auto_gpu", True):
         from . import winopt
@@ -236,12 +258,11 @@ def launch(cfg, progress, on_exit=None, on_output=None):
         cmd = prefix + cmd
         if extra_env:
             env = dict(os.environ, **extra_env)
-    logf = open(logpath, "w", encoding="utf-8", errors="replace")
     proc = subprocess.Popen(cmd, cwd=gd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             creationflags=flags, text=True, encoding="utf-8", errors="replace",
                             env=env)
-    cfg["last_played"] = time.time()
-    instances.save(cfg)
+    logf = open(logpath, "w", encoding="utf-8", errors="replace")
+    instances.update(cfg["name"], last_played=time.time())
     started = time.time()
 
     cleaner = LogCleaner()
@@ -260,9 +281,10 @@ def launch(cfg, progress, on_exit=None, on_output=None):
                 on_output(line)
         proc.wait()
         logf.close()
-        c = instances.get(cfg["name"]) or cfg
-        c["play_seconds"] = c.get("play_seconds", 0) + int(time.time() - started)
-        instances.save(c)
+        c = instances.get(cfg["name"])
+        if c:
+            instances.update(c["name"], play_seconds=c.get("play_seconds", 0) +
+                             int(time.time() - started))
         if on_exit:
             on_exit(proc.returncode, logpath)
 

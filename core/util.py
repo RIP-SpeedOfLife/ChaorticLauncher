@@ -1,12 +1,15 @@
 """Utilidades: pastas, HTTP, downloads paralelos com verificação SHA1, coordenadas Maven."""
+import errno
 import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import sys
 import threading
 import time
+import traceback
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -71,8 +74,8 @@ def default_minecraft_dir() -> str:
 
 def minecraft_dir() -> str:
     """Pasta .minecraft em uso (pode ser trocada em Configurações)."""
-    s = read_json(os.path.join(DATA, "settings.json"), {}) or {}
-    p = (s.get("minecraft_dir") or "").strip()
+    p = read_dict(os.path.join(DATA, "settings.json")).get("minecraft_dir")
+    p = p.strip() if isinstance(p, str) else ""
     return p if p and os.path.isdir(p) else default_minecraft_dir()
 
 
@@ -120,6 +123,9 @@ def total_ram_mb() -> int:
 
 
 # ---------------------------------------------------------------- JSON
+_write_lock = threading.Lock()
+
+
 def read_json(path, default=None):
     try:
         with open(path, "r", encoding="utf-8") as f:
@@ -129,17 +135,86 @@ def read_json(path, default=None):
 
 
 def read_dict(path) -> dict:
-    """Como read_json, para arquivos que têm de ser um objeto: outra coisa vira {}."""
+    """Como read_json, para arquivos que têm de ser um objeto: outra coisa vira {} (e fica uma
+    cópia do que estava lá)."""
     d = read_json(path)
-    return d if isinstance(d, dict) else {}
+    if isinstance(d, dict):
+        return d
+    if os.path.isfile(path):
+        keep_corrupt(path)
+    return {}
+
+
+def keep_corrupt(path):
+    """Guarda uma cópia (<arquivo>.corrompido) de um arquivo do usuário que não dá para ler,
+    antes que o launcher grave outro por cima. Só na pasta de dados, fora dos caches; tokens de
+    versões antigas não são copiados."""
+    ap = os.path.abspath(path)
+    if not ap.startswith(os.path.abspath(DATA) + os.sep) or ap.startswith(tuple(
+            os.path.abspath(d) + os.sep for d in (CACHE, VERSIONS, ASSETS, LIBRARIES, RUNTIMES))):
+        return
+    try:
+        with open(path, encoding="utf-8", errors="surrogateescape", newline="") as f:
+            text = scrub(f.read())
+        dst, i = path + ".corrompido", 2
+        while os.path.exists(dst):
+            with open(dst, encoding="utf-8", errors="surrogateescape", newline="") as f:
+                if f.read() == text:
+                    return
+            dst, i = f"{path}.corrompido{i}", i + 1
+        with open(dst, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
+            f.write(text)
+    except OSError:
+        pass
 
 
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
+    tmp = f"{path}.{os.getpid()}-{threading.get_ident()}.tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        with _write_lock:
+            for left in range(20, -1, -1):
+                try:
+                    os.replace(tmp, path)
+                    break
+                except PermissionError:       # Windows: alguém está lendo neste instante
+                    if not left:
+                        raise
+                    time.sleep(0.02)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+
+
+# ---------------------------------------------------------------- registro de erros
+_SECRETS = re.compile(
+    r"""(["']?(?:access_?token|refresh_?token|token|refresh|identityToken)["']?\s*[:=]\s*["']?)"""
+    r"""[^\s"',}]{9,}|(Bearer\s+|XBL3\.0\s+x=|--accessToken["',\s]+)[^\s"',]+"""
+    r"""|eyJ[\w-]{10,}(?:\.[\w-]*)*""", re.I)
+
+
+def scrub(text) -> str:
+    """Tira tokens de um texto que vai para o disco."""
+    return _SECRETS.sub(lambda m: (m.group(1) or m.group(2) or "") + "********", text)
+
+
+def log_error(*exc):
+    """Acrescenta o erro atual (ou o passado: tipo, valor, traceback) em dados/erro.txt."""
+    if not exc:
+        exc = sys.exc_info()
+    text = "".join(traceback.format_exception(*exc))
+    print(text, file=sys.stderr)
+    path = os.path.join(DATA, "erro.txt")
+    try:
+        if os.path.isfile(path) and os.path.getsize(path) > 1 << 19:
+            os.replace(path, path + ".antigo")
+        with open(path, "a", encoding="utf-8", errors="replace") as f:
+            f.write(f"==== {time.strftime('%Y-%m-%d %H:%M:%S')}  {APP_TITLE} {APP_VERSION}\n"
+                    f"{scrub(text)}\n")
+    except OSError:
+        pass
 
 
 # ---------------------------------------------------------------- HTTP
@@ -234,21 +309,26 @@ def to_trash(path, *sub):
     while os.path.lexists(os.path.join(dest, name)):
         dest, i = f"{stamp}-{i}", i + 1
     os.makedirs(dest, exist_ok=True)
-    dst = os.path.join(dest, name)
     try:
-        shutil.move(path, dst)
+        move_whole(path, os.path.join(dest, name))
     except OSError:
-        if os.path.isfile(path):          # em uso: o original ficou, a cópia não serve
-            try:
-                os.remove(dst)
-            except OSError:
-                pass
         try:
             os.rmdir(dest)                # só sai se estiver vazia
         except OSError:
             pass
         raise
     return dest
+
+
+def move_whole(src, dst):
+    """Move de uma vez só. Com algum arquivo em uso dá erro e nada muda (shutil.move copiaria e
+    apagaria a origem pela metade). Só copia quando o destino é outro disco."""
+    try:
+        os.rename(src, dst)
+    except OSError as e:
+        if e.errno != errno.EXDEV:
+            raise
+        shutil.move(src, dst)
 
 
 def _local_twin(path):
@@ -369,5 +449,27 @@ def lib_key(name: str) -> str:
 
 def safe_name(s: str) -> str:
     bad = '<>:"/\\|?*'
-    s = "".join("_" if c in bad or ord(c) < 32 else c for c in s).strip().strip(".")
-    return s or "instancia"
+    # no Windows o Java não abre numa pasta com emoji no nome
+    top = 0xFFFF if os_name() == "windows" else 0x10FFFF
+    s = "".join("_" if c in bad or not 32 <= ord(c) <= top else c for c in s)
+    # o Windows ignora ponto e espaço no fim do nome; 60 letras cabem no limite dos caminhos
+    return s.strip(" .")[:60].strip(" .") or "instancia"
+
+
+# ---------------------------------------------------------------- argumentos do Java
+def split_args(text):
+    """Separa os argumentos digitados pelo usuário; aspas juntam o que tem espaço."""
+    return [a.replace('"', "") for a in re.findall(r'(?:"[^"]*"|[^\s"])+', text or "")]
+
+
+def java_flags(xmx, xms, tuned, extra):
+    """Memória + flags do launcher + as do usuário, que têm a preferência: com outro coletor de
+    lixo as do G1 saem (o Java não abre com dois), e -Xmx/-Xms dele valem."""
+    extra = split_args(extra)
+    mem = [] if any(a.startswith("-Xmx") for a in extra) else [f"-Xmx{xmx}M"]
+    if mem and not any(a.startswith("-Xms") for a in extra):
+        mem.append(f"-Xms{xms}M")
+    if any(re.fullmatch(r"-XX:\+Use\w*GC", a) and a != "-XX:+UseG1GC" or a == "-XX:-UseG1GC"
+           for a in extra):
+        tuned = [a for a in tuned if not re.match(r"-XX:(\+UseG1GC$|G1)", a)]
+    return mem + list(tuned) + extra

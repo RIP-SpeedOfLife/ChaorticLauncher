@@ -24,7 +24,7 @@ FPS_OPTIONS = {
 
 def game_dir(name):
     """Pasta do jogo da instância: a própria (separada) ou uma externa, como a .minecraft."""
-    cfg = util.read_json(config_path(name)) or {}
+    cfg = util.read_dict(config_path(name))
     ext = cfg.get("game_dir")
     if ext:
         return ext
@@ -42,18 +42,30 @@ def config_path(name):
 def list_instances():
     out = []
     for n in sorted(os.listdir(INSTANCES), key=str.lower):
-        cfg = util.read_json(config_path(n))
+        cfg = get(n)
         if cfg:
-            cfg["name"] = n
             out.append(cfg)
     out.sort(key=lambda c: c.get("last_played", 0), reverse=True)
     return out
 
 
 def get(name):
-    cfg = util.read_json(config_path(name))
+    """Configuração da instância, ou None se não existir ou estiver fora do formato."""
+    cfg = util.read_dict(config_path(name))
+    if not isinstance(cfg.get("mc_version"), str):
+        return None
+    cfg.setdefault("loader", "vanilla")
+    cfg["name"] = name
+    return cfg
+
+
+def update(name, **changes):
+    """Muda só estes campos do arquivo atual (quem chama pode ter uma cópia velha na memória).
+    Uma instância excluída ou renomeada não é recriada: devolve None."""
+    cfg = get(name)
     if cfg:
-        cfg["name"] = name
+        cfg.update(changes)
+        save(cfg)
     return cfg
 
 
@@ -62,8 +74,11 @@ def save(cfg):
     util.write_json(config_path(cfg["name"]), data)
 
 
-def unique_name(name):
+def unique_name(name, current=None):
+    """Nome livre. 'current': instância que está sendo renomeada (o nome dela não conta)."""
     name = util.safe_name(name)
+    if current and os.path.normcase(name) == os.path.normcase(current):
+        return name                       # igual, ou só trocou maiúsculas
     base, i = name, 2
     while os.path.exists(os.path.join(INSTANCES, name)):
         name = f"{base} ({i})"
@@ -131,11 +146,17 @@ def delete(name):
     root = os.path.abspath(os.path.join(INSTANCES, name))
     if os.path.dirname(root) != os.path.abspath(INSTANCES) or not name.strip():
         raise ValueError("Nome de instância inválido.")
-    shutil.rmtree(root, ignore_errors=True)
+    if not os.path.isdir(root):
+        return
+    # muda de nome antes: com algum arquivo em uso isto falha e nada é apagado pela metade
+    gone = os.path.join(util.DATA, "lixeira", f"excluindo-{int(time.time() * 1000)}")
+    os.makedirs(os.path.dirname(gone), exist_ok=True)
+    util.move_whole(root, gone)
+    shutil.rmtree(gone, ignore_errors=True)
 
 
 def rename(old, new):
-    new = unique_name(new)
+    new = unique_name(new, old)
     os.rename(os.path.join(INSTANCES, old), os.path.join(INSTANCES, new))
     return new
 

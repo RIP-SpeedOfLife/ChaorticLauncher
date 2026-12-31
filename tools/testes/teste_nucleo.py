@@ -1,0 +1,175 @@
+"""Contas, arquivos de configuração, instâncias e comando de abertura do jogo."""
+import json
+import os
+import threading
+import unittest
+from unittest import mock
+
+from base import NADA, TMP, escrever, ler, pasta
+from core import auth, horizon, instances, launch, mojang, util
+
+
+def cfg_path(nome):
+    return os.path.join(util.DATA, nome)
+
+
+class Arquivos(unittest.TestCase):
+    def tearDown(self):
+        escrever(cfg_path("settings.json"), json.dumps({"language": "pt"}))
+        escrever(auth.ACCOUNTS, "{}")
+
+    def test_json_de_formato_errado_nao_derruba(self):
+        for ruim in ("[]", "5", "null", "{}", '{"accounts": null}', '{"accounts": [1, {}]}', "lixo{"):
+            escrever(auth.ACCOUNTS, ruim)
+            escrever(auth.SETTINGS, ruim)
+            self.assertIsNone(auth.selected())
+            self.assertTrue(auth.settings()["close_on_launch"])
+            self.assertTrue(util.minecraft_dir())
+        for ruim in ("[1]", "5", '"x"', '{"loader": "fabric"}', "lixo"):
+            escrever(os.path.join(util.DATA, "instances", "Ruim", "instance.json"), ruim)
+            self.assertIsNone(instances.get("Ruim"))
+            instances.list_instances()
+
+    def test_arquivo_estragado_fica_guardado_sem_token(self):
+        escrever(auth.ACCOUNTS, '{"accounts": [{"name": "Ana", "token": "segredo-muito-longo"')
+        auth.add_offline("Beto_1")
+        copia = ler(auth.ACCOUNTS + ".corrompido")
+        self.assertIn("Ana", copia)
+        self.assertNotIn("segredo", copia)
+
+    def test_gravacoes_ao_mesmo_tempo(self):
+        p, erros = os.path.join(pasta("json"), "a.json"), []
+
+        def grava(n):
+            try:
+                for i in range(40):
+                    util.write_json(p, {"n": n, "i": i})
+            except Exception as e:
+                erros.append(e)
+        ts = [threading.Thread(target=grava, args=(n,)) for n in range(4)]
+        [t.start() for t in ts]
+        [t.join() for t in ts]
+        self.assertEqual(erros, [])
+        self.assertEqual(os.listdir(os.path.dirname(p)), ["a.json"])
+
+    def test_erro_txt_sem_token(self):
+        with mock.patch("sys.stderr"):
+            for t in ("Bearer abc.def-123", "eyJhbGciOiJIUzI1NiJ9.aaa.bbb", '"token": "0123456789abc"'):
+                try:
+                    raise RuntimeError("falhou com " + t)
+                except RuntimeError:
+                    util.log_error()
+        s = ler(cfg_path("erro.txt"))
+        self.assertEqual(s.count("falhou com"), 6)      # a linha do código e a mensagem
+        self.assertNotIn("RuntimeError: falhou com Bearer abc", s)
+        self.assertNotIn("eyJhbGci", s)
+        self.assertNotIn("0123456789abc", s)
+
+
+class Contas(unittest.TestCase):
+    def setUp(self):
+        escrever(auth.ACCOUNTS, "{}")
+
+    def test_token_antigo_sai_do_disco(self):
+        escrever(auth.ACCOUNTS, json.dumps({"selected": "u", "accounts": [
+            {"type": "microsoft", "name": "Ana", "uuid": "u", "token": "SEGREDO", "refresh": "R1",
+             "expires": 9, "xuid": "x"}, {"type": "offline", "name": "João", "uuid": "v"}]}))
+        self.assertEqual([a["name"] for a in auth.load()["accounts"]], ["Ana", "João"])
+        self.assertNotIn("SEGREDO", ler(auth.ACCOUNTS))
+        self.assertNotIn("R1", ler(auth.ACCOUNTS))
+        with self.assertRaisesRegex(RuntimeError, "Entre de novo"):
+            auth.ensure_valid(auth.selected())
+
+    def test_conta_horizon_so_na_memoria(self):
+        contas = [{"uuid": "a" * 32, "name": "Um", "ready": True, "selected": False},
+                  {"uuid": "b" * 32, "name": "Dois", "ready": True, "selected": True}]
+        sessao = {"name": "Dois", "token": "SESSAO", "xuid": "9"}
+        with mock.patch.object(horizon, "accounts", lambda: contas), \
+                mock.patch.object(horizon, "session", lambda u: sessao):
+            self.assertEqual(auth.import_horizon_accounts()[0]["name"], "Dois")
+            self.assertEqual(auth.selected()["name"], "Dois")
+            self.assertEqual(auth.ensure_valid(auth.selected())["token"], "SESSAO")
+        self.assertNotIn("SESSAO", ler(auth.ACCOUNTS))
+
+    def test_nick(self):
+        for ruim in ("João", "日本語", "²²²", "ab", "a" * 17, "a b"):
+            with self.assertRaises(ValueError):
+                auth.add_offline(ruim)
+        auth.add_offline("Steve_01")
+        self.assertEqual(auth.ensure_valid(auth.selected())["token"], "0")
+
+
+class Instancias(unittest.TestCase):
+    def test_nomes(self):
+        self.assertEqual(instances.create("abc .", "1.21", "vanilla", 2048)["name"], "abc")
+        self.assertLessEqual(len(instances.create("a" * 300, "1.21", "vanilla", 2048)["name"]), 60)
+        instances.create("Casa", "1.21", "vanilla", 2048)
+        self.assertEqual(instances.rename("Casa", "CASA"), "CASA")
+
+    @unittest.skipUnless(os.name == "nt", "limite do Java no Windows")
+    def test_emoji_no_nome(self):
+        self.assertEqual(instances.create("Casa 🎮", "1.21", "vanilla", 2048)["name"], "Casa _")
+
+    def test_excluida_nao_volta(self):
+        instances.create("Some", "1.21", "vanilla", 2048)
+        instances.delete("Some")
+        self.assertIsNone(instances.update("Some", last_played=1))
+        self.assertFalse(os.path.exists(os.path.join(util.DATA, "instances", "Some")))
+
+    @unittest.skipUnless(os.name == "nt", "trava de arquivo do Windows")
+    def test_excluir_com_arquivo_em_uso_nao_apaga_nada(self):
+        instances.create("Usada", "1.21", "vanilla", 2048)
+        gd = instances.game_dir("Usada")
+        escrever(os.path.join(gd, "saves", "M", "level.dat"), "mundo")
+        with open(escrever(os.path.join(gd, "saves", "M", "session.lock"), "x")):
+            with self.assertRaises(OSError):
+                instances.delete("Usada")
+        self.assertEqual(ler(os.path.join(gd, "saves", "M", "level.dat")), "mundo")
+        self.assertIsNotNone(instances.get("Usada"))
+
+    def test_update_muda_so_o_pedido(self):
+        instances.create("Edita", "1.21", "vanilla", 2048)
+        velha = instances.get("Edita")
+        instances.update("Edita", ram_mb=4096, fullscreen=True)
+        instances.update(velha["name"], last_played=5)
+        c = instances.get("Edita")
+        self.assertEqual((c["ram_mb"], c["fullscreen"], c["last_played"]), (4096, True, 5))
+
+
+class Comando(unittest.TestCase):
+    G1 = ["-XX:+UseG1GC", "-XX:G1NewSizePercent=20", "-XX:MaxGCPauseMillis=50"]
+
+    def test_argumentos_do_usuario(self):
+        def f(extra):
+            return util.java_flags(4096, 2048, self.G1, extra)
+        self.assertEqual(f(None), ["-Xmx4096M", "-Xms2048M"] + self.G1)
+        self.assertEqual(f("-XX:+UseZGC"), ["-Xmx4096M", "-Xms2048M", "-XX:MaxGCPauseMillis=50",
+                                            "-XX:+UseZGC"])
+        self.assertEqual(f("-Xmx1G"), self.G1 + ["-Xmx1G"])
+        self.assertEqual(f("-Xms1G"), ["-Xmx4096M"] + self.G1 + ["-Xms1G"])
+        self.assertEqual(f('-Dx="a b" "-Dy=c d"')[-2:], ["-Dx=a b", "-Dy=c d"])
+        self.assertIn("-XX:+UseG1GC", f("-XX:+UseStringDeduplication"))
+
+    def test_fabric_estragado_e_reinstalado(self):
+        c = instances.create("Fab", "1.21", "fabric", 2048)
+        instances.update("Fab", version_id="fabric-x")
+        c = instances.get("Fab")
+        with mock.patch.object(launch.fabric, "install", lambda mc, p: "novo"), \
+                mock.patch.object(launch.mojang, "version_json_path",
+                                  lambda v, la: escrever(os.path.join(TMP, "fab.json"), "{cortado")):
+            try:
+                launch.prepare(c, NADA)
+            except Exception:
+                pass                      # sem internet para o resto
+        self.assertEqual(instances.get("Fab")["version_id"], "novo")
+
+    @unittest.skipUnless(os.name == "nt", "página de código do Windows")
+    def test_caminho_fora_da_pagina_de_codigo(self):
+        base = os.path.join(TMP, "日本🎮")
+        self.assertEqual(launch.ansi_path(os.path.join(base, "natives"),
+                                          os.path.join(base, ".minecraft")), "..\\natives")
+        self.assertEqual(launch.ansi_path(TMP, base), TMP)
+
+
+if __name__ == "__main__":
+    unittest.main()

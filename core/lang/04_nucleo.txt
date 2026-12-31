@@ -1992,3 +1992,15 @@ Plantilla
 Esses mods são de outra instância. Confira de novo.
 Those mods belong to another instance. Check again.
 Esos mods son de otra instancia. Comprueba de nuevo.
+
+A lista do Multijogador desta instância (servers.dat) está estragada. Não mexi nela: renomeie ou apague o arquivo e tente de novo.
+This instance's Multiplayer list (servers.dat) is damaged. I left it alone: rename or delete the file and try again.
+La lista de Multijugador de esta instancia (servers.dat) está dañada. No la toqué: cambia el nombre del archivo o bórralo e inténtalo de nuevo.
+
+Esta conta foi salva por uma versão antiga do launcher. Entre de novo em Contas → Entrar com Microsoft.
+This account was saved by an old version of the launcher. Sign in again in Accounts → Sign in with Microsoft.
+Esta cuenta la guardó una versión antigua del launcher. Vuelve a entrar en Cuentas → Iniciar sesión con Microsoft.
+
+Este loader só abre pela sua .minecraft: use Importar do Minecraft.
+This loader only opens from your .minecraft: use Import from Minecraft.
+Este loader solo se abre desde tu .minecraft: usa Importar desde Minecraft.

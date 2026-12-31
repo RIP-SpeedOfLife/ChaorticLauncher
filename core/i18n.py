@@ -55,7 +55,7 @@ def system_lang() -> str:
 
 
 def configured_lang() -> str:
-    s = util.read_json(os.path.join(util.DATA, "settings.json"), {}) or {}
+    s = util.read_dict(os.path.join(util.DATA, "settings.json"))
     v = s.get("language") or "auto"
     return system_lang() if v == "auto" else (v if v in LANGS else "pt")
 
@@ -243,6 +243,8 @@ def install():
     text_insert = tkinter.Text.insert
 
     def Text_insert(self, index, chars, *args):
+        if getattr(self, "_raw_text", False):      # editor ou log: o conteúdo não é do launcher
+            return text_insert(self, index, chars, *args)
         return text_insert(self, index, tr(chars) if isinstance(chars, str) and len(chars) < 600
                            else chars, *args)
     tkinter.Text.insert = Text_insert
@@ -265,10 +267,17 @@ def install():
         pass
 
 
+def raw(widget):
+    """Marca uma caixa de texto (Text ou CTkTextbox) que mostra conteúdo de arquivos ou do jogo:
+    nada ali é traduzido, senão a tradução seria gravada no arquivo."""
+    getattr(widget, "_textbox", widget)._raw_text = True
+    return widget
+
+
 def set_language(code: str):
     """Salva a escolha ('auto', 'pt', 'en', 'es'). Vale ao abrir o launcher de novo."""
     path = os.path.join(util.DATA, "settings.json")
-    s = util.read_json(path, {}) or {}
+    s = util.read_dict(path)
     s["language"] = code
     util.write_json(path, s)
 
