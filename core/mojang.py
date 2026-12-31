@@ -6,6 +6,7 @@ Tudo funciona sobre um "Layout" (onde ficam versions/libraries/assets):
     inclusive Forge, NeoForge, OptiFine e Fabric instalados por fora).
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -239,9 +240,28 @@ def base_game_version(vid, lay=DADOS):
         seen.add(vid)
         d = util.read_json(version_json_path(vid, lay))
         if not d or "inheritsFrom" not in d:
-            return vid
+            return vid if not d or _OFFICIAL.fullmatch(vid) else _inner_version(vid, d, lay) or vid
         vid = d["inheritsFrom"]
     return vid
+
+
+_OFFICIAL = re.compile(r"\d+\.\d+(\.\d+)?(-(pre|rc|snapshot)-?\d+)?|\d\dw\d\d\w+|[abc]\d[\w.-]*|rd-\w+")
+
+
+def _inner_version(vid, d, lay):
+    """Versão com nome próprio e tudo junto (como as do TLauncher): o número está dentro do jogo."""
+    try:
+        with zipfile.ZipFile(os.path.splitext(version_json_path(vid, lay))[0] + ".jar") as z:
+            v = json.loads(z.read("version.json")).get("id")
+            if isinstance(v, str) and v:
+                return v.split(" / ")[0]
+    except (OSError, ValueError, KeyError, AttributeError, zipfile.BadZipFile):
+        pass
+    args = (d.get("arguments") or {}).get("game") or (d.get("minecraftArguments") or "").split()
+    if "--fml.mcVersion" in args[:-1]:
+        return args[args.index("--fml.mcVersion") + 1]
+    return next((l["name"].split(":")[2] for l in d.get("libraries", [])
+                 if l.get("name", "").startswith("net.fabricmc:intermediary:")), None)
 
 
 def detect_loader(vid, lay=DADOS):

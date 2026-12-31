@@ -131,6 +131,34 @@ class Contas(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "OptiFine"):
             instances.through_horizon("Opti")
 
+    def test_versao_com_nome_proprio(self):
+        import zipfile
+        lay = mojang.layout_minecraft()
+
+        def poe(vid, dentro=None, **k):
+            p = mojang.version_json_path(vid, lay)
+            escrever(p, json.dumps(dict({"id": vid, "mainClass": "x.fabric.Knot"}, **k)))
+            if dentro:
+                with zipfile.ZipFile(p[:-5] + ".jar", "w") as z:
+                    z.writestr("version.json", json.dumps({"id": dentro}))
+            return mojang.base_game_version(vid, lay)
+        self.assertEqual(poe("FDPS 26.3", "26.3"), "26.3")
+        self.assertEqual(poe("Velha", "1.14 / 5dac5567e13e46bdb0c1d90aa8d8b3f7"), "1.14")
+        self.assertEqual(poe("Forja", arguments={"game": ["--fml.mcVersion", "1.20.1"]}), "1.20.1")
+        self.assertEqual(poe("Meu", libraries=[{"name": "net.fabricmc:intermediary:1.21.4"}]), "1.21.4")
+        self.assertEqual(poe("Nada"), "Nada")
+        self.assertEqual(poe("26.4-snapshot-8"), "26.4-snapshot-8")
+        cfg = instances.create("FDPS", "FDPS 26.3", "fabric", 2048, source="minecraft",
+                               version_id="FDPS 26.3")
+        pedido = []
+
+        def cria(nome, mc, *a):
+            pedido.append(mc)
+            raise RuntimeError("fim")
+        with mock.patch.object(horizon, "create_java_instance", cria), self.assertRaises(RuntimeError):
+            instances.through_horizon(cfg["name"])
+        self.assertEqual((pedido, instances.get("FDPS")["mc_version"]), (["26.3"], "26.3"))
+
     def test_nick(self):
         for ruim in ("João", "日本語", "²²²", "ab", "a" * 17, "a b"):
             with self.assertRaises(ValueError):

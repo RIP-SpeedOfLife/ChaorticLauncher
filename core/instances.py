@@ -334,6 +334,11 @@ def through_horizon(name, worlds=True):
     cfg = get(name)
     if cfg["loader"] not in ("vanilla", "fabric", "forge", "neoforge", "quilt"):
         raise RuntimeError("O Horizon não abre instâncias com OptiFine. Crie uma com Fabric.")
+    if cfg.get("source") == "minecraft" and cfg.get("version_id"):
+        from . import mojang                    # versões antigas do launcher guardavam o nome do perfil
+        base = mojang.base_game_version(cfg["version_id"], mojang.layout_minecraft())
+        if base != cfg["mc_version"]:
+            cfg = update(name, mc_version=base)
     src = game_dir(name)
     subs = [d for d in COPY_DIRS if (worlds or d != "saves") and os.path.isdir(os.path.join(src, d))]
     need = sum(os.path.getsize(os.path.join(r, f)) for d in subs
