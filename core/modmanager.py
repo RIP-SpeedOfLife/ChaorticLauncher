@@ -366,8 +366,7 @@ def problems(mods, mc_version=None):
                                     f"(instalado: {have['version']})."})
                 continue
             if dep not in ids and _fabric_api_alias(dep) not in ids:
-                off = next((x for x in mods if not x["enabled"] and
-                            dep in [x.get("id")] + x.get("provides", [])), None)
+                off = provider([x for x in mods if not x["enabled"]], dep)
                 out.append({"kind": "missing", "mod": m, "dep": dep, "off": off,
                             "text": f"{m['name']} precisa de '{dep}'" +
                                     (" (está desligado)" if off else " (não instalado)")})
@@ -385,30 +384,60 @@ def problems(mods, mc_version=None):
     return out
 
 
+def _has(m, dep):
+    """O mod 'm' é, traz dentro dele ou fornece 'dep'?"""
+    ids = [m.get("id")] + m.get("provides", [])
+    return dep in ids or _fabric_api_alias(dep) in ids or \
+        _in_fabric_api(dep, m if m.get("id") == "fabric-api" else None)
+
+
+def _api_module(dep):
+    return bool(re.fullmatch(r"fabric-(api-base|renderer-indigo|.+-v\d+)", dep)) and \
+        dep != "fabric-permissions-api-v0"
+
+
+def provider(mods, dep):
+    """O mod certo para 'dep': o próprio mod vem antes de quem só traz uma cópia dele dentro. Um
+    pedaço da Fabric API é da Fabric API, mesmo que o Meteor e outros tragam uma cópia."""
+    have = [m for m in mods if _has(m, dep)]
+    if _api_module(dep):
+        have = [m for m in have if m.get("id") in ("fabric-api", dep)]
+    return min(have, key=lambda m: (m.get("id") not in (dep, _fabric_api_alias(dep)),
+                                    len(m.get("provides", []))), default=None)
+
+
 def dependents(mods, target):
-    """Mods ligados que precisam do mod 'target'."""
-    tids = {target.get("id")} | set(target.get("provides", []))
-    tids.discard(None)
-    api = target if target.get("id") == "fabric-api" else None
-    out = []
-    for m in mods:
-        if m is target or m.get("path") == target.get("path", "") or not m["enabled"]:
-            continue
-        if any(d in tids or _fabric_api_alias(d) in tids or
-               _in_fabric_api(d, api) for d in m.get("depends", {})):
-            out.append(m)
+    """Mods ligados que ficam sem algo de que precisam se o 'target' sair. O que outro mod ligado
+    (ou o próprio mod) também traz não conta."""
+    return needing(mods, [target], deep=False)
+
+
+def needing(mods, targets, deep=True):
+    """O mesmo para vários de uma vez; com 'deep', também quem precisa desses, e assim por diante."""
+    gone = {t.get("path") for t in targets}
+    lost, out = list(targets), []
+    while lost:
+        stay = [m for m in mods if m["enabled"] and m.get("path") not in gone]
+        new = [m for m in stay if any(
+            dep not in BUILTIN and any(_has(t, dep) for t in lost) and not any(_has(o, dep) for o in stay)
+            for dep in m.get("depends", {}))]
+        out += new
+        if not deep:
+            break
+        gone |= {m.get("path") for m in new}
+        lost = new
     return out
 
 
 def requirements(mods, target):
     """Mods desligados que o 'target' precisa (para ligar junto)."""
     out = []
-    on_ids = _provided([m for m in mods if m["enabled"]])
+    on = [m for m in mods if m["enabled"]] + [target]
+    off = [m for m in mods if not m["enabled"] and m.get("path") != target.get("path", "")]
     for dep in target.get("depends", {}):
-        if dep in BUILTIN or dep in on_ids:
+        if dep in BUILTIN or any(_has(m, dep) for m in on):
             continue
-        m = next((x for x in mods if not x["enabled"] and
-                  dep in [x.get("id")] + x.get("provides", [])), None)
+        m = provider(off, dep)
         if m and m not in out:
             out.append(m)
     return out
@@ -604,13 +633,14 @@ def _ids_here(mods_dir):
 
 def install_missing(dep_id, mc_version, loader, mods_dir, progress):
     """Instala uma dependência que falta pelo id do mod. Se ela já está na pasta, só liga."""
-    have = _ids_here(mods_dir)
-    for i in (dep_id, _fabric_api_alias(dep_id)):
-        m = have.get(i)
-        if m:
-            if not m["enabled"]:
-                set_enabled(m, True)
-            return [m["file"].replace(".disabled", "")]
+    mods = list_mods(mods_dir)
+    m = provider([x for x in mods if x["enabled"]], dep_id) or provider(mods, dep_id)
+    if m:
+        if not m["enabled"]:
+            set_enabled(m, True)
+        return [m["file"].replace(".disabled", "")]
+    if _api_module(dep_id):
+        dep_id = "fabric-api"
     slug = find_project(dep_id, mc_version, loader)
     if not slug:
         raise LookupError(dep_id)
@@ -818,11 +848,7 @@ class Bisect:
             b = todo.pop()
             m = next((x for x in self._mods if x["file"].replace(".disabled", "") == b), None)
             for dep in (m or {}).get("depends", {}):
-                r = next((x for x in self._mods if
-                          _fabric_api_alias(dep) in [x.get("id")] + x.get("provides", [])
-                          or dep in [x.get("id")] + x.get("provides", [])
-                          or _in_fabric_api(dep, x if x.get("id") == "fabric-api" else None)),
-                         None)
+                r = None if _has(m, dep) else provider(self._mods, dep)
                 k = r and r["file"].replace(".disabled", "")
                 if k and k not in need:
                     need.add(k)

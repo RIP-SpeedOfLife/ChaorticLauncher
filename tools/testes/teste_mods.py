@@ -166,6 +166,39 @@ class Pasta(unittest.TestCase):
         self.assertEqual([p["dep"] for p in mm.problems(mods)], ["fabric-language-kotlin"])
         self.assertEqual([m["id"] for m in mm.dependents(mods, mods[0])], ["m"])
 
+    def test_copia_dentro_de_outro_mod_nao_e_dependencia(self):
+        # como o Meteor: traz dentro dele pedaços da Fabric API e bibliotecas soltas
+        mod = "fabric-resource-loader-v1"
+        jar(self.d + "/a-meteor.jar", "meteor", provides=[mod, "orbit"])
+        jar(self.d + "/fabric-api.jar", "fabric-api", provides=[mod, "fabric-api-base"])
+        jar(self.d + "/usa.jar", "usa", depends={mod: "*"})
+        jar(self.d + "/addon.jar", "addon", depends={"orbit": "*"})
+        jar(self.d + "/fim.jar", "fim", depends={"addon": "*"})
+        jar(self.d + "/traz.jar", "traz", provides=["orbit"], depends={"lib": "*"})
+        mods = {m["id"]: m for m in mm.list_mods(self.d)}
+        todos = list(mods.values())
+
+        def quem(*ids):
+            return sorted(m["id"] for m in mm.needing(todos, [mods[i] for i in ids]))
+        self.assertEqual(quem("meteor"), [])
+        self.assertEqual(quem("fabric-api"), [])           # o Meteor ainda traz esse pedaço
+        self.assertEqual(quem("meteor", "fabric-api"), ["usa"])
+        self.assertEqual(quem("meteor", "traz"), ["addon", "fim"])
+        self.assertEqual([m["id"] for m in mm.dependents(todos, mods["addon"])], ["fim"])
+        for i in ("meteor", "fabric-api"):                 # ligar 'usa' pede a Fabric API, não o Meteor
+            mm.set_enabled(mods[i], False)
+        todos = mm.list_mods(self.d)
+        usa = next(m for m in todos if m["id"] == "usa")
+        self.assertEqual([m["id"] for m in mm.requirements(todos, usa)], ["fabric-api"])
+        off = [p["off"]["id"] for p in mm.problems(todos) if p["mod"]["id"] == "usa"]
+        self.assertEqual(off, ["fabric-api"])
+        os.remove(self.d + "/fabric-api.jar.disabled")
+        baixou = []
+        with mock.patch.object(mm, "find_project", lambda d, *a: baixou.append(d) or d), \
+                mock.patch.object(mm.modrinth, "install", lambda *a, **k: ["x"]):
+            mm.install_missing(mod, "1.21", "fabric", self.d, lambda *a: None)
+        self.assertEqual(baixou, ["fabric-api"])
+
     def test_regras_de_versao(self):
         self.assertTrue(mm.version_ok(">=0.6.0-beta.9", "0.6.0-beta.10+mc1.21"))
         self.assertFalse(mm.version_ok(">=0.6.0-beta.10", "0.6.0-beta.9"))

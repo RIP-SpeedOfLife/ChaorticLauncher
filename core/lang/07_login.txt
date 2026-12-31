@@ -289,3 +289,15 @@ La .minecraft está en otro disco. Copia la instancia en vez de moverla.
 O Horizon não aceitou a pasta do Chaortic. A instância continua como estava.
 Horizon didn't accept Chaortic's folder. The instance stays as it was.
 Horizon no aceptó la carpeta de Chaortic. La instancia sigue como estaba.
+
+Dá para desligar só um mod, mesmo que outros precisem dele.
+You can turn off just one mod, even if others need it.
+Se puede desactivar solo un mod, aunque otros lo necesiten.
+
+Mods que só trazem uma cópia da Fabric API dentro (como o Meteor) não aparecem mais como dependência dos outros.
+Mods that merely bundle a copy of Fabric API (like Meteor) no longer show up as a dependency of others.
+Los mods que solo traen una copia de Fabric API dentro (como Meteor) ya no aparecen como dependencia de otros.
+
+Estes mods podem parar de funcionar sem o que você vai desligar:\n{0}\n\nSim = desligar eles também\nNão = desligar só o que escolhi, mesmo que quebre (o jogo pode não abrir até você ligar de novo)\nCancelar = não mudar nada
+These mods may stop working without what you're turning off:\n{0}\n\nYes = turn them off too\nNo = turn off only what I chose, even if it breaks (the game may not open until you turn it back on)\nCancel = change nothing
+Estos mods pueden dejar de funcionar sin lo que vas a desactivar:\n{0}\n\nSí = desactivarlos también\nNo = desactivar solo lo que elegí, aunque se rompa (puede que el juego no abra hasta que lo actives de nuevo)\nCancelar = no cambiar nada

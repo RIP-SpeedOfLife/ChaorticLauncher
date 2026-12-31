@@ -14,6 +14,10 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
+    ("2.2.7", "Dezembro 2026", [
+        "Dá para desligar só um mod, mesmo que outros precisem dele.",
+        "Mods que só trazem uma cópia da Fabric API dentro (como o Meteor) não aparecem mais como dependência dos outros.",
+    ]),
     ("2.2.6", "Dezembro 2026", [
         "Uma instância só: ela fica na pasta do Chaortic e abre com a conta Microsoft, sem cópia separada.",
     ]),

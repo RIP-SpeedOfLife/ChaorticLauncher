@@ -308,16 +308,24 @@ class ModsPage(ctk.CTkFrame):
                     ", ".join(p["dep"] for p in missing) + "\n(não instalados). Baixar agora?"):
                 self.install_deps([p["dep"] for p in missing])
         else:
-            deps = mm.dependents(self.mods, mod)
-            if deps:
-                names = ", ".join(m["name"] for m in deps[:12]) + ("…" if len(deps) > 12 else "")
-                if not messagebox.askyesno(
-                        "Outros mods precisam dele",
-                        f"Estes mods precisam de {mod['name']}:\n{names}\n\nDesligar todos "
-                        "juntos? (Não = cancelar)"):
-                    self.view(self.current)
-                    return
-            self._change(self._cascade(deps) + [mod], lambda m: mm.set_enabled(m, False))
+            deps = self._also_off([mod])
+            if deps is None:
+                self.view(self.current)
+                return
+            self._change(deps + [mod], lambda m: mm.set_enabled(m, False))
+
+    def _also_off(self, mods):
+        """Quem mais desligar junto com 'mods': [] = só eles, mesmo que quebre; None = cancelar."""
+        deps = mm.needing(self.mods, mods)
+        if not deps:
+            return []
+        names = "\n".join("• " + m["name"] for m in deps[:12]) + ("\n…" if len(deps) > 12 else "")
+        r = messagebox.askyesnocancel(
+            "Outros mods precisam dele",
+            f"Estes mods podem parar de funcionar sem o que você vai desligar:\n{names}\n\n"
+            "Sim = desligar eles também\nNão = desligar só o que escolhi, mesmo que quebre (o jogo "
+            "pode não abrir até você ligar de novo)\nCancelar = não mudar nada")
+        return None if r is None else deps if r else []
 
     # ------------------------------------------------------------ em lote
     @staticmethod
@@ -342,18 +350,11 @@ class ModsPage(ctk.CTkFrame):
                 return
             targets = [m for m in mods if not m["enabled"]] + extra
         else:
-            deps = []
-            for m in mods:
-                for d in self._cascade(mm.dependents(self.mods, m)):
-                    if self._key(d) not in keys and d not in deps:
-                        deps.append(d)
-            if deps and not messagebox.askyesno(
-                    "Outros mods precisam deles", "Estes mods ligados precisam dos que você "
-                    "escolheu e também vão ser desligados:\n" +
-                    "\n".join("• " + m["name"] for m in deps[:15]) +
-                    ("\n…" if len(deps) > 15 else "") + "\n\nContinuar?"):
+            off = [m for m in mods if m["enabled"]]
+            deps = self._also_off(off)
+            if deps is None:
                 return
-            targets = [m for m in mods if m["enabled"]] + deps
+            targets = off + deps
         done = self._change(targets, lambda m: mm.set_enabled(m, on))
         self.app.status.configure(text=f"{done} mod(s) {'ligados' if on else 'desligados'}")
         if on:
@@ -384,12 +385,7 @@ class ModsPage(ctk.CTkFrame):
         self.app.status.configure(text=f"Desfeito: {n} mod(s) como estavam antes.")
 
     def uninstall_many(self, mods):
-        keys = {self._key(m) for m in mods}
-        deps = []
-        for m in mods:
-            for d in self._cascade(mm.dependents(self.mods, m)):
-                if self._key(d) not in keys and d not in deps:
-                    deps.append(d)
+        deps = mm.needing(self.mods, [m for m in mods if m["enabled"]])
         msg = (f"Desinstalar {len(mods)} mod(s)?\nOs arquivos vão para dados/lixeira (dá para "
                "voltar).")
         if deps:
@@ -404,25 +400,15 @@ class ModsPage(ctk.CTkFrame):
         self._change(off + mods, lambda m: mm.uninstall(m) if m in mods else
                      mm.set_enabled(m, False))
 
-    def _cascade(self, first):
-        out, todo = [], list(first)
-        while todo:
-            m = todo.pop()
-            if m in out:
-                continue
-            out.append(m)
-            todo += [x for x in mm.dependents(self.mods, m) if x not in out]
-        return out
-
     def uninstall(self, mod):
-        deps = mm.dependents(self.mods, mod)
+        deps = mm.needing(self.mods, [mod] if mod["enabled"] else [])
         msg = f"Desinstalar {mod['name']}?\nO arquivo vai para dados/lixeira (dá para voltar)."
         if deps:
             msg += "\n\n⚠ Estes mods precisam dele e serão desligados:\n" + \
                    ", ".join(m["name"] for m in deps[:12])
         if not messagebox.askyesno("Desinstalar", msg):
             return
-        self._remove([mod], self._cascade(deps))
+        self._remove([mod], deps)
 
     def update_mod(self, mod):
         v = self.updates.get(mod.get("sha1"))

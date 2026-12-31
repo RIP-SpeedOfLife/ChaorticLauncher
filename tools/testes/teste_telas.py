@@ -406,12 +406,19 @@ class Mods(unittest.TestCase):
     def test_dizer_nao_devolve_o_botao(self):
         jar(os.path.join(self.a, "usa.jar"), "usa", depends={"da-a": "*"})
         self.pg.reload()
-        respostas["Outros mods precisam dele"] = False
+        respostas["Outros mods precisam dele"] = None
         alvo = next(m for m in self.pg.mods if m["id"] == "da-a")
         with mock.patch.object(self.pg.views["mods"], "render") as r:
             self.pg.toggle(alvo, False)
         self.assertTrue(r.called)
         self.assertEqual(jars(self.a), ["da-a.jar", "usa.jar"])
+        respostas["Outros mods precisam dele"] = False      # só ele, mesmo que quebre
+        self.pg.toggle(alvo, False)
+        self.assertEqual(jars(self.a), ["da-a.jar.disabled", "usa.jar"])
+        self.pg.undo()
+        respostas["Outros mods precisam dele"] = True
+        self.pg.toggle_many([m for m in self.pg.mods if m["id"] == "da-a"], False)
+        self.assertEqual(jars(self.a), ["da-a.jar.disabled", "usa.jar.disabled"])
 
 
 if __name__ == "__main__":
