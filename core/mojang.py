@@ -208,11 +208,51 @@ def merge_versions(child, parent):
     return merged
 
 
+def _plain_args(items):
+    """Argumentos no formato oficial. Outros launchers trocam "value" por "values" (até para os
+    argumentos sem regra) e "rules" por "compatibilityRules"."""
+    out = []
+    for a in items if isinstance(items, list) else []:
+        if isinstance(a, str):
+            out.append(a)
+            continue
+        if not isinstance(a, dict):
+            continue
+        v = a.get("value") if a.get("value") is not None else a.get("values")
+        v = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, str)]
+        rules = a.get("rules") or a.get("compatibilityRules")
+        if v:
+            out += [{"rules": rules, "value": v}] if rules else v
+    return out
+
+
+def normalize(data):
+    """Deixa o .json de versão escrito por outro launcher igual aos da Mojang."""
+    data = {k: v for k, v in data.items() if v is not None}
+    if isinstance(data.get("arguments"), dict):
+        data["arguments"] = {k.lower(): v if k.lower() == "default-user-jvm" else _plain_args(v)
+                             for k, v in data["arguments"].items()}
+    libs = []
+    for lib in data.get("libraries", []):
+        lib = {k: v for k, v in lib.items() if v is not None}
+        dl = {k: v for k, v in (lib.get("downloads") or {}).items() if v}
+        for old, new in (("artifact", "artifact"), ("classifies", "classifiers"),
+                         ("classifiers", "classifiers")):
+            if isinstance(lib.get(old), dict) and new not in dl:
+                dl[new] = lib[old]
+        if dl:
+            lib["downloads"] = dl
+        libs.append(lib)
+    data["libraries"] = libs
+    return data
+
+
 def resolve_version(vid, progress, lay=DADOS):
     """Carrega o JSON final (já mesclado) de uma versão vanilla ou com loader."""
     data = util.read_json(version_json_path(vid, lay))
     if data is None:
         data = fetch_vanilla_json(vid, progress, lay)
+    data = normalize(data)
     if "inheritsFrom" in data:
         parent = resolve_version(data["inheritsFrom"], progress, lay)
         data = merge_versions(data, parent)

@@ -218,6 +218,28 @@ class Comando(unittest.TestCase):
         self.assertEqual(f('-Dx="a b" "-Dy=c d"')[-2:], ["-Dx=a b", "-Dy=c d"])
         self.assertIn("-XX:+UseG1GC", f("-XX:+UseStringDeduplication"))
 
+    def test_perfil_de_outro_launcher(self):
+        """"values" no lugar de "value": o re.sub recebia None e o jogo não abria."""
+        lay = mojang.layout_minecraft()
+        art = {"path": "a/b.jar", "url": "https://x/b.jar", "sha1": "1", "size": 2}
+        escrever(mojang.version_json_path("Outro", lay), json.dumps({
+            "id": "Outro", "mainClass": "x.Main", "inheritsFrom": None, "assetIndex": {"id": "1"},
+            "arguments": {
+                "GAME": [{"values": ["--username"]}, {"values": ["${auth_player_name}"]},
+                         {"values": ["--demo"], "rules": [{"action": "allow",
+                                                           "features": {"is_demo_user": True}}]},
+                         {"rules": [{"action": "allow"}]}, {"value": None}],
+                "JVM": [{"values": ["-cp", "${classpath}"]}, "-Da=${launcher_name}"]},
+            "libraries": [{"name": "a:b:1", "artifact": art, "classifies": None, "url": None}]}))
+        v = mojang.resolve_version("Outro", NADA, lay)
+        self.assertEqual(mojang.library_entries(v, lay)[0][0], "https://x/b.jar")
+        cfg = instances.create("Outro", "Outro", "vanilla", 2048, source="minecraft", version_id="Outro")
+        cmd = launch.build_command(cfg, v, mojang.library_entries(v, lay), "java",
+                                   {"type": "offline", "name": "Ana", "uuid": "u", "token": "0"})
+        self.assertEqual(cmd[cmd.index("x.Main"):], ["x.Main", "--username", "Ana"])
+        self.assertIn("a/b.jar", cmd[cmd.index("-cp") + 1])
+        self.assertIn("-Da=" + util.APP_NAME, cmd)
+
     def test_fabric_estragado_e_reinstalado(self):
         c = instances.create("Fab", "1.21", "fabric", 2048)
         instances.update("Fab", version_id="fabric-x")

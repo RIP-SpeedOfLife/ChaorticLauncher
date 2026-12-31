@@ -205,3 +205,7 @@ Si la cuenta no se autentica, el launcher avisa y pregunta si quieres entrar sin
 Login Microsoft com dois caminhos: pelo Horizon ou direto pelo Chaortic (este espera a aprovação da Microsoft).
 Two ways to sign in with Microsoft: with Horizon or directly with Chaortic (this one awaits Microsoft's approval).
 Dos formas de iniciar sesión con Microsoft: con Horizon o directo con Chaortic (esta espera la aprobación de Microsoft).
+
+Abre perfis feitos por outros launchers, que davam erro ao iniciar.
+Opens profiles made by other launchers, which failed to start.
+Abre perfiles hechos por otros launchers, que daban error al iniciar.

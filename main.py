@@ -694,6 +694,12 @@ def friendly_error(e):
     s = str(e)
     if isinstance(e, (util.urllib.error.URLError,)) or "urlopen" in s or "getaddrinfo" in s:
         return "Sem conexão com a internet (ou o servidor não respondeu).\n\n" + s
+    if isinstance(e, (TypeError, AttributeError, KeyError, IndexError)) and e.__traceback__:
+        tb = e.__traceback__                    # defeito do launcher: diz onde foi
+        while tb.tb_next:
+            tb = tb.tb_next
+        where = os.path.basename(tb.tb_frame.f_code.co_filename)
+        return f"{e.__class__.__name__}: {s}\n({where}:{tb.tb_lineno}, v{util.APP_VERSION})"
     return s or e.__class__.__name__
 
 
