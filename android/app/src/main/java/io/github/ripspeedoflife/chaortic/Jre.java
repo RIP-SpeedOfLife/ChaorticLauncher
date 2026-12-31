@@ -12,22 +12,39 @@ import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
+import java.util.HashMap;
 import java.util.Map;
 
 /** O Java de cada versão do jogo: o 8 vem no app; o 21 e o 25 são baixados na primeira vez que precisar. */
 final class Jre {
     static String source = "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/";
-    private static final Map<String, String> SHA = Map.of(
+    private static final Map<String, String> SHA = new HashMap<>(Map.of(
             "21-arm64", "8d41ec401ee59f7722df60ed991f81ad146e130452804bfdd8a05d3436f7bbfe",
             "21-x86_64", "cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b",
             "25-arm64", "d3eb7afe2240c26728a1bb440502c5f18ac3883e932d202dd7f0c9bcbbce4c37",
-            "25-x86_64", "7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d");
+            "25-x86_64", "7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d",
+            "21-arm", "96c297487def64666e379a9a363d9955c05b1a0b091b0cf24af88359a66f394a",
+            "21-x86", "9b8c7d10c5f751acb3b33506593da44ece52a0fd03e0b3c283ba08a7f285a40f",
+            "25-arm", "9ae13aee9cba7b2d2d8f40965061667e876d7380d866f37a992db3eff296ffb5"));
 
     /** 8, 21 (serve da 1.17 à 1.21) ou 25; 0 = versão que pede um Java ainda mais novo. */
     static int need(JSONObject v) {
         JSONObject j = v.optJSONObject("javaVersion");
         int n = j == null ? 8 : j.optInt("majorVersion", 8);
         return n <= 8 ? 8 : n <= 21 ? 21 : n <= 25 ? 25 : 0;
+    }
+
+    static boolean exists(int major, String cpu) {
+        return major == 8 || SHA.containsKey(major + "-" + cpu);
+    }
+
+    /** Onde ficam as bibliotecas .so: no Java 8 a pasta tem o nome do processador. */
+    static File libs(File jre) throws IOException {
+        File lib = new File(jre, "lib");
+        if (new File(lib, "libjava.so").isFile()) return lib;
+        File[] l = lib.listFiles();
+        if (l != null) for (File d : l) if (new File(d, "libjava.so").isFile()) return d;
+        throw new IOException(lib.getPath());
     }
 
     static File dir(File files, int major) {

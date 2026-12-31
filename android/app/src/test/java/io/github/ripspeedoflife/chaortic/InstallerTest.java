@@ -186,16 +186,18 @@ public class InstallerTest {
     /** O comando de abrir o jogo, com o JSON verdadeiro da 1.16.5. */
     @Test public void comandoDoJogo() throws Exception {
         List<Mojang.Version> l = Mojang.parseVersions(Installer.get(Mojang.manifest));
-        for (String id : new String[]{"1.12.2", "1.13", "1.16.5", "1.17.1", "1.21.11", "26.2", "26.4.1"}) {
+        for (String id : new String[]{"rd-132211", "c0.30_01c", "b1.7.3", "1.5.2", "1.7.2", "1.12.2", "1.13", "1.16.5", "1.17.1", "1.21.11", "26.2", "26.4.1"}) {
             Mojang.Version v = l.stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             JSONObject j = new JSONObject(Installer.get(v.url()));
-            assertEquals(id, !id.equals("1.12.2") && !id.equals("26.4.1"), Launch.playable(j));
+            assertTrue(id, Launch.playable(j));
+            assertEquals(id, id.matches("c0.*|b1.*|1\\.5.*"), Launch.applet(j));
             assertEquals(id, id.startsWith("26") ? 25 : id.matches("1\\.(17|21).*") ? 21 : 8, Jre.need(j));
             if (!id.equals("1.16.5")) continue;
-            File lw = tmp.newFolder("lw");
+            File files = tmp.newFolder("f"), lw = new File(files, "lwjgl");
+            lw.mkdir();
             for (String n : "lwjgl.jar lwjgl-glfw-3.3.3.jar lwjgl-jemalloc-3.3.3.jar lwjgl-openal-3.3.3.jar lwjgl-opengl-3.3.3.jar lwjgl-stb-3.3.3.jar lwjgl-tinyfd-3.3.3.jar".split(" "))
                 new File(lw, n).createNewFile();
-            Launch c = new Launch(j, new File("/r"), new File("/g"), lw, "/o", "/n", new File("/t"), "Teste_1", 1024);
+            Launch c = new Launch(j, new File("/r"), new File("/g"), Launch.pieces(files, 33), "/o", "/n", new File("/t"), "Teste_1", 1024, true);
             String o = String.join("\n", c.options), a = String.join(" ", c.args);
             assertEquals("net/minecraft/client/main/Main", c.mainClass);
             assertFalse(o, o.contains("${") || a.contains("${"));
@@ -210,7 +212,8 @@ public class InstallerTest {
         assertEquals(8, Controls.slot(869, 700, 1200, 720));
         assertEquals(-1, Controls.slot(329, 700, 1200, 720));
         assertEquals(-1, Controls.slot(600, 600, 1200, 720));
-        assertEquals(Integer.valueOf(1216), Integer.valueOf(Launch.ram(3700)));
+        assertEquals(Integer.valueOf(1216), Integer.valueOf(Launch.ram(3700, true)));
+        assertEquals(768, Launch.ram(3700, false));
         assertTrue(Launch.goodNick("Speed_1") && !Launch.goodNick("a b") && !Launch.goodNick("oi"));
     }
 

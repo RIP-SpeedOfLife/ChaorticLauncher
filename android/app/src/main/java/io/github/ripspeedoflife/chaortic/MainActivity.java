@@ -390,10 +390,10 @@ public final class MainActivity extends Activity {
     }
 
     private boolean playable(String id) {
-        if (!Process.is64Bit()) return false;               // as peças de 32 bits ainda não estão no app
         try {
-            return Launch.playable(new org.json.JSONObject(
-                    Installer.read(Mojang.jsonFile(DownloadService.root(this), id))));
+            org.json.JSONObject v = new org.json.JSONObject(
+                    Installer.read(Mojang.jsonFile(DownloadService.root(this), id)));
+            return Launch.playable(v) && Jre.exists(Jre.need(v), GameActivity.cpu(this));
         } catch (Exception e) {
             return false;
         }

@@ -7,6 +7,7 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,20 +18,44 @@ final class Launch {
     final List<String> args = new ArrayList<>();
     final String mainClass;
 
-    /** Versões que usam a janela GLFW com LWJGL 3: da 1.13 à 26.2. Da 26.3 em diante a janela é a SDL. */
     static boolean playable(JSONObject v) {
         return Jre.need(v) != 0 && lwjgl(v) != 0;
     }
 
-    /** 0 = não dá; 33 = vai com as peças da 3.3.3; 34 = peças da 3.4.1. */
+    /** 0 = não dá; 2 = LWJGL 2 (até a 1.12.2); 33 = vai com as peças da 3.3.3; 34 = peças da 3.4.1; 35 = janela SDL (26.3+). */
     static int lwjgl(JSONObject v) {
         JSONArray libs = v.optJSONArray("libraries");
         for (int i = 0; libs != null && i < libs.length(); i++) {
             String[] n = libs.optJSONObject(i).optString("name").split(":");
-            if (n.length >= 3 && n[0].equals("org.lwjgl") && n[1].equals("lwjgl-glfw"))
-                return n[2].matches("3\\.[0-3]\\..*") ? 33 : n[2].startsWith("3.4.1") ? 34 : 0;
+            if (n.length < 3) continue;
+            if (n[0].equals("org.lwjgl.lwjgl")) return 2;
+            if (n[0].equals("org.lwjgl") && (n[1].equals("lwjgl-glfw") || n[1].equals("lwjgl-sdl")))
+                return n[2].matches("3\\.[0-3]\\..*") ? 33 : n[1].endsWith("sdl") ? 35 : n[2].startsWith("3.4.") ? 34 : 0;
         }
         return 0;
+    }
+
+    /** Os jars do LWJGL que o app traz para essa versão, na ordem em que o Java deve procurar. */
+    static List<File> pieces(File files, int kind) throws IOException {
+        List<File> out = new ArrayList<>();
+        String[] dirs = kind == 2 ? new String[]{"lwjgl2", "lwjgl"} : new String[]{kind >= 34 ? "lwjgl34" : "lwjgl"};
+        for (String d : dirs) {
+            File[] l = new File(files, d).listFiles((x, n) -> n.endsWith(".jar"));
+            if (l == null || l.length == 0) throw new IOException(d);
+            java.util.Arrays.sort(l);
+            for (File j : l) {
+                // a 26.3+ usa os do próprio jogo; só o do OpenGL tem de casar com a biblioteca do app
+                if (kind >= 34 && j.getName().equals("lwjgl-opengl.jar") != (kind == 35)) continue;
+                if (kind != 2 || d.equals("lwjgl2") || !j.getName().matches("lwjgl-open[ga]l-.*")) out.add(j);
+            }
+        }
+        return out;
+    }
+
+    /** Até a 1.5.2 o jogo era um applet, aberto por um programa que não existe no Android. */
+    static boolean applet(JSONObject v) {
+        return v.optString("mainClass").equals("net.minecraft.launchwrapper.Launch")
+                && v.optString("minecraftArguments").startsWith("${auth_player_name} ${auth_session}");
     }
 
     static boolean goodNick(String s) {
@@ -45,23 +70,23 @@ final class Launch {
     /**
      * @param root    pasta com versions, libraries e assets
      * @param game    pasta do jogo (mundos, opções)
-     * @param lwjgl   pasta com os jars do LWJGL para Android
+     * @param jars    os jars do LWJGL para Android, de {@link #pieces}
      * @param own     pasta das bibliotecas .so desse LWJGL
      * @param natives pasta das bibliotecas .so do app
      */
-    Launch(JSONObject v, File root, File game, File lwjgl, String own, String natives, File tmp, String nick, int ramMb)
+    Launch(JSONObject v, File root, File game, List<File> jars, String own, String natives, File tmp, String nick, int ramMb,
+           boolean bits64)
             throws JSONException, IOException {
         String id = v.getString("id");
         List<String> cp = new ArrayList<>();
-        String[] jars = lwjgl.list((d, n) -> n.endsWith(".jar"));
-        if (jars == null || jars.length == 0) throw new IOException("lwjgl");
-        java.util.Arrays.sort(jars);
-        for (String j : jars) cp.add(new File(lwjgl, j).getPath());
+        for (File j : jars) cp.add(j.getPath());
+        boolean applet = applet(v);
+        int kind = lwjgl(v);
         for (Mojang.Item i : Mojang.gameFiles(v)) {
             if (!i.path().startsWith("libraries/")) continue;
             if (i.path().startsWith("libraries/org/lwjgl/")) {      // do jogo, só os módulos que o app não traz
                 String module = i.path().split("/")[3];
-                if (java.util.Arrays.stream(jars).anyMatch(j -> j.replaceAll("(-3[.0-9]+)?\\.jar$", "").equals(module)))
+                if (kind == 2 && module.equals("lwjgl") || jars.stream().anyMatch(j -> j.getName().replaceAll("(-3[.0-9]+)?\\.jar$", "").equals(module)))
                     continue;
             }
             cp.add(new File(root, i.path()).getPath());
@@ -72,8 +97,11 @@ final class Launch {
         options.add("-Xmx" + ramMb + "m");
         options.add("-Xss1m");
         options.add("-Xrs");                        // deixa os sinais do Android para o Android
-        options.add("-XX:+UseG1GC");
-        options.add("-XX:MaxGCPauseMillis=50");
+        if (bits64) {
+            options.add("-XX:+UseG1GC");
+            options.add("-XX:MaxGCPauseMillis=50");
+        } else options.add("-XX:+UseSerialGC");     // o que menos gasta endereços, que são poucos em 32 bits
+        if (applet) options.add("-Xbootclasspath/p:" + new File(jars.get(0).getParentFile(), "boot/applet.jar"));
         options.add("-XX:ErrorFile=" + new File(game, "java-erro.log"));
         prop("java.class.path", String.join(":", cp));
         prop("java.library.path", own + ":" + natives);
@@ -83,8 +111,14 @@ final class Launch {
         prop("os.name", "Linux");
         prop("java.awt.headless", "true");
         prop("org.lwjgl.librarypath", own);
+        if (kind == 35) {
+            prop("org.lwjgl.libname", natives + "/libchaoslwjgl.so");
+            prop("org.lwjgl.util.NoHashChecks", "true");
+        }
+        if (kind >= 34) prop("org.lwjgl.shaderc.libname", natives + "/libchaosspv.so");
         prop("org.lwjgl.freetype.libname", own + "/libfreetype.so");
         prop("org.lwjgl.glfw.libname", natives + "/libchaos.so");
+        prop("org.lwjgl.sdl.libname", natives + "/libchaos.so");
         // até a 1.16.5 o jogo usa comandos antigos do OpenGL: o SimpleFPEWrapper traduz para o MobileGlues
         prop("org.lwjgl.opengl.libname", natives + (Jre.need(v) == 8 ? "/libSimpleFPEWrapper.so" : "/libchaos.so"));
         prop("org.lwjgl.openal.libname", natives + "/libopenal.so");
@@ -92,6 +126,7 @@ final class Launch {
         prop("log4j2.formatMsgNoLookups", "true");
         prop("minecraft.launcher.brand", "ChaorticLauncher");
         prop("jna.tmpdir", tmp.getPath());
+        if (kind >= 34) prop("jna.boot.library.path", own);         // a JNA do jogo só traz a de Linux comum
         prop("io.netty.native.workdir", tmp.getPath());
         JSONArray jvm = v.has("arguments") ? v.getJSONObject("arguments").optJSONArray("jvm") : null;
         for (int i = 0; jvm != null && i < jvm.length(); i++)       // permissões que o Java novo pede
@@ -103,7 +138,11 @@ final class Launch {
             options.add(log.getString("argument").replace("${path}",
                     new File(root, "assets/log_configs/" + log.getJSONObject("file").getString("id")).getPath()));
 
-        mainClass = v.getString("mainClass").replace('.', '/');
+        mainClass = applet ? "chaos/Old" : v.getString("mainClass").replace('.', '/');
+        if (applet) {
+            args.addAll(List.of(nick, game.getPath()));
+            return;
+        }
         List<String> raw = new ArrayList<>();
         if (v.has("minecraftArguments")) raw.addAll(List.of(v.getString("minecraftArguments").split(" ")));
         else {
@@ -112,6 +151,7 @@ final class Launch {
         }
         JSONObject x = v.optJSONObject("assetIndex");
         String[][] vars = {{"auth_player_name", nick}, {"version_name", id}, {"game_directory", game.getPath()},
+                {"game_assets", new File(root, "assets/virtual/legacy").getPath()},
                 {"assets_root", new File(root, "assets").getPath()},
                 {"assets_index_name", x == null ? "legacy" : x.getString("id")}, {"auth_uuid", uuid(nick)},
                 {"auth_access_token", "0"}, {"auth_session", "0"}, {"user_type", "legacy"},
@@ -126,13 +166,31 @@ final class Launch {
         options.add("-D" + k + "=" + v);
     }
 
-    /** Um terço da memória do aparelho, para o Android não fechar o jogo. */
-    static int ram(long totalMb) {
-        return (int) Math.max(512, Math.min(2048, totalMb / 3 / 64 * 64));
+    /** Um terço da memória do aparelho, para o Android não fechar o jogo. Em 32 bits não cabe um bloco grande. */
+    static int ram(long totalMb, boolean bits64) {
+        return (int) Math.max(512, Math.min(bits64 ? 2048 : 768, totalMb / 3 / 64 * 64));
+    }
+
+    /** Até a 1.10 os idiomas se chamam pt_BR; depois, pt_br. */
+    private static boolean oldLang(String id) {
+        return id.matches("1\\.([0-9]|10)([.\\-_ ].*)?|[abcri].*");
+    }
+
+    /** A 1.5.2 fecha se o idioma guardado estiver no formato das versões novas. */
+    static void fixLang(File options, String id) throws IOException {
+        if (!oldLang(id)) return;
+        String s = Installer.read(options);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?m)^lang:([a-z]{2,3})_([a-z]{2})(?=\\r?$)").matcher(s);
+        if (!m.find()) return;
+        String to = "lang:" + m.group(1) + "_" + m.group(2).toUpperCase(java.util.Locale.ROOT);
+        Files.write(options.toPath(), (s.substring(0, m.start()) + to + s.substring(m.end())).getBytes(StandardCharsets.UTF_8));
     }
 
     /** Primeira vez: começa leve. Depois vale o que a pessoa escolher no jogo. */
     static String firstOptions(String id, String lang) {
+        if (oldLang(id))
+            return "renderDistance:5\nviewDistance:1\nmaxFps:60\nfancyGraphics:false\nao:0\nclouds:false\nuseVbo:true\nlang:"
+                    + lang.substring(0, 3) + lang.substring(3).toUpperCase(java.util.Locale.ROOT) + "\n";
         if (!id.equals("1.16.5")) return "renderDistance:5\nmaxFps:60\ntutorialStep:none\nonboardAccessibility:false\nlang:" + lang + "\n";
         return "version:2586\nrenderDistance:4\ngraphicsMode:0\nao:0\nmaxFps:60\nenableVsync:false\nrenderClouds:\"false\"\n"
                 + "particles:1\nentityShadows:false\nmipmapLevels:0\nbiomeBlendRadius:0\nentityDistanceScaling:0.5\n"

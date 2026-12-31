@@ -42,6 +42,7 @@ typedef void (*JoyFn)(int, int);
 struct Monitor { void *user; };
 struct Window {
     int close, visible, cursor_mode, w, h;
+    int hidden;                         // SDL: esta janela não aparece, então não ocupa a tela
     double x, y;
     void *user;
     Monitor *monitor;
@@ -172,7 +173,7 @@ static int start_egl(void) {
 static EGLSurface make_surface(Window *w) {
     pthread_mutex_lock(&lock);
     changed = 0;
-    ANativeWindow *n = wanted;
+    ANativeWindow *n = w->hidden ? NULL : wanted;
     if (n) ANativeWindow_acquire(n);
     pthread_mutex_unlock(&lock);
     EGLSurface s = EGL_NO_SURFACE;
@@ -208,6 +209,28 @@ static void drop_surface(Window *w) {
     if (n) ANativeWindow_release(n);
 }
 
+// O tradutor dos comandos antigos (SimpleFPEWrapper, até a 1.16.5) guarda o estado de cada contexto e
+// junta desenhos pequenos: precisa ser avisado da troca de contexto e do fim de cada quadro, senão o
+// começo do jogo vai para o estado errado (tela preta) ou some um pedaço do quadro (piscadas).
+static EGLBoolean (*old_make)(EGLDisplay, EGLSurface, EGLSurface, EGLContext);
+static EGLBoolean (*old_swap)(EGLDisplay, EGLSurface);
+static void find_old(void) {
+    const char *mg = getenv("CHAOS_GL"), *end = mg ? strrchr(mg, '/') : NULL;
+    if (old_swap || !end) return;
+    char f[1024];
+    snprintf(f, sizeof f, "%.*s/libSimpleFPEWrapper.so", (int) (end - mg), mg);
+    void *h = dlopen(f, RTLD_NOW | RTLD_NOLOAD);        // só se o jogo já carregou
+    if (!h) return;
+    *(void **) &old_make = dlsym(h, "eglMakeCurrent");
+    *(void **) &old_swap = dlsym(h, "eglSwapBuffers");
+}
+static int make_current(EGLSurface s, EGLContext c) {
+    int ok = p_eglMakeCurrent(display, s, s, c);
+    find_old();
+    if (ok && old_make) old_make(display, s, s, c);
+    return ok;
+}
+
 // ---------- começo, erros e tempo ----------
 static double now(void) {
     struct timespec t;
@@ -240,12 +263,14 @@ API int glfwGetPlatform(void) { return 0x60005; }
 API int glfwPlatformSupported(int p) { return p == 0x60005; }
 API double glfwGetTime(void) { return now() - time_base; }
 API void glfwSetTime(double t) { time_base = now() - t; }
-API uint64_t glfwGetTimerValue(void) {
+static uint64_t now_ns(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return (uint64_t) t.tv_sec * 1000000000ull + (uint64_t) t.tv_nsec;
 }
-API uint64_t glfwGetTimerFrequency(void) { return 1000000000ull; }
+// em milissegundos: a LWJGL 2 imitada conta com isso
+API uint64_t glfwGetTimerValue(void) { return now_ns() / 1000000ull; }
+API uint64_t glfwGetTimerFrequency(void) { return 1000ull; }
 
 // ---------- monitor ----------
 static const VidMode *video(void) {
@@ -307,6 +332,17 @@ API void glfwWindowHint(int h, int v) {
 }
 API void glfwWindowHintString(int h, const char *v) {}
 
+static EGLContext make_context(EGLContext share, const Window *w) {
+    for (int minor = 2; minor >= 0; minor--) {
+        EGLint a[] = {0x3098, 3, 0x30FB, minor, EGL_NONE};
+        EGLContext c = p_eglCreateContext(display, config, share, a);
+        if (c == EGL_NO_CONTEXT) continue;
+        es_version = 30 + minor;
+        SAY("OpenGL ES 3.%d, tela %dx%d", minor, w->w, w->h);
+        return c;
+    }
+    return EGL_NO_CONTEXT;
+}
 API Window *glfwCreateWindow(int width, int height, const char *title, Monitor *m, Window *share) {
     if (hint_api != 0 && !start_egl()) {
         fail(0x10006, "Os graficos do aparelho nao abriram");
@@ -321,13 +357,7 @@ API Window *glfwCreateWindow(int width, int height, const char *title, Monitor *
     w->w = screen_w;
     w->h = screen_h;
     if (hint_api != 0) {
-        for (int minor = 2; minor >= 0 && w->context == EGL_NO_CONTEXT; minor--) {
-            EGLint a[] = {0x3098, 3, 0x30FB, minor, EGL_NONE};
-            w->context = p_eglCreateContext(display, config, share ? share->context : EGL_NO_CONTEXT, a);
-            if (w->context == EGL_NO_CONTEXT) continue;
-            es_version = 30 + minor;
-            SAY("OpenGL ES 3.%d, tela %dx%d", minor, w->w, w->h);
-        }
+        w->context = make_context(share ? share->context : EGL_NO_CONTEXT, w);
         if (w->context == EGL_NO_CONTEXT) {
             fail(0x10007, "O aparelho nao tem OpenGL ES 3");
             free(w);
@@ -341,7 +371,7 @@ API Window *glfwCreateWindow(int width, int height, const char *title, Monitor *
 API void glfwDestroyWindow(Window *w) {
     if (!w) return;
     if (current == w) {
-        p_eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        make_current(EGL_NO_SURFACE, EGL_NO_CONTEXT);
         current = NULL;
     }
     if (w->context != EGL_NO_CONTEXT) {
@@ -576,12 +606,12 @@ API const char *glfwGetClipboardString(Window *w) { return clipboard ? clipboard
 // ---------- desenho ----------
 API void glfwMakeContextCurrent(Window *w) {
     if (!w || w->context == EGL_NO_CONTEXT) {
-        if (display != EGL_NO_DISPLAY) p_eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        if (display != EGL_NO_DISPLAY) make_current(EGL_NO_SURFACE, EGL_NO_CONTEXT);
         current = NULL;
         return;
     }
     if (w->surface == EGL_NO_SURFACE) w->surface = make_surface(w);
-    if (p_eglMakeCurrent(display, w->surface, w->surface, w->context)) current = w;
+    if (make_current(w->surface, w->context)) current = w;
     else fail(0x10008, "Nao deu para desenhar na tela");
 }
 API Window *glfwGetCurrentContext(void) { return current; }
@@ -593,13 +623,13 @@ API void glfwSwapBuffers(Window *w) {
     pthread_mutex_lock(&lock);
     int c = changed;
     pthread_mutex_unlock(&lock);
-    int ok = c ? 0 : p_eglSwapBuffers(display, w->surface);
+    int ok = c ? 0 : (find_old(), old_swap ? old_swap : p_eglSwapBuffers)(display, w->surface);
     if (!ok) {                          // a tela saiu, voltou ou mudou de tamanho
         if (!c && p_eglGetError() == 0x300E) SAY("o aparelho perdeu os graficos");
-        p_eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+        make_current(EGL_NO_SURFACE, EGL_NO_CONTEXT);
         drop_surface(w);
         w->surface = make_surface(w);
-        p_eglMakeCurrent(display, w->surface, w->surface, w->context);
+        make_current(w->surface, w->context);
     }
     if (!w->native) usleep(50000);      // em segundo plano, quase não gasta bateria
 }
@@ -646,12 +676,69 @@ static void draw_base(unsigned prim, int count, unsigned type, const void *at, i
     indirect(prim, type, NULL);
     bind(0x8F3F, 0);
 }
+// A 26.3 escreve em "out vec4 saida[N]" com índice calculado. O OpenGL do PC aceita e o ES não:
+// o shader passa a escrever numa lista comum, copiada para as saídas de verdade no fim.
+static void (*real_source)(unsigned, int, const char *const *, const int *);
+static char *split_outputs(const char *s) {
+    const char *line = s;
+    while ((line = strstr(line, "\nlayout(location = "))) {
+        int at, n, used = 0;
+        char name[64];
+        if (sscanf(line, "\nlayout(location = %d) out vec4 %63[A-Za-z0-9_][%d];%n", &at, name, &n, &used) == 3 && used && n > 0 && n <= 8) {
+            const char *body = strstr(line, "\nvoid main()");
+            if (!body) return NULL;
+            size_t size = strlen(s) + 4096;
+            char *r = malloc(size);
+            int p = snprintf(r, size, "%.*s\nvec4 %s[%d];", (int) (line - s), s, name, n);
+            for (int i = 0; i < n; i++) p += snprintf(r + p, size - p, "\nlayout(location = %d) out vec4 %s_%d;", at + i, name, i);
+            p += snprintf(r + p, size - p, "%.*s\nvoid chaos_main()%s\nvoid main()\n{\n    chaos_main();\n",
+                          (int) (body - line - used), line + used, body + strlen("\nvoid main()"));
+            for (int i = 0; i < n; i++) p += snprintf(r + p, size - p, "    %s_%d = %s[%d];\n", name, i, name, i);
+            snprintf(r + p, size - p, "}\n");
+            return r;
+        }
+        line++;
+    }
+    return NULL;
+}
+static void shader_source(unsigned shader, int n, const char *const *parts, const int *sizes) {
+    size_t total = 1;
+    for (int i = 0; i < n; i++) total += sizes && sizes[i] >= 0 ? (size_t) sizes[i] : strlen(parts[i]);
+    char *all = malloc(total), *to = all;
+    for (int i = 0; i < n; i++) {
+        size_t k = sizes && sizes[i] >= 0 ? (size_t) sizes[i] : strlen(parts[i]);
+        memcpy(to, parts[i], k);
+        to += k;
+    }
+    *to = 0;
+    char *fixed = split_outputs(all);
+    if (fixed) real_source(shader, 1, (const char *const *) &fixed, NULL);
+    else real_source(shader, n, parts, sizes);
+    free(fixed);
+    free(all);
+}
+// A 26.3 liga e desliga a mistura de cores por saída, o que só existe do OpenGL ES 3.2 em diante.
+// Antes disso, vale para todas o que ela pede para a primeira.
+static void (*real_enable)(unsigned), (*real_disable)(unsigned);
+static void (*real_mask)(unsigned char, unsigned char, unsigned char, unsigned char);
+static void enable_at(unsigned what, unsigned i) { if (!i) real_enable(what); }
+static void disable_at(unsigned what, unsigned i) { if (!i) real_disable(what); }
+static void mask_at(unsigned i, unsigned char r, unsigned char g, unsigned char b, unsigned char a) { if (!i) real_mask(r, g, b, a); }
 API void *glfwGetProcAddress(const char *s) {
     static void *(*get)(const char *);
     if (!get && gl) get = (void *(*)(const char *)) dlsym(gl, "glXGetProcAddress");
     void *p = get ? get(s) : NULL;
     if (!p && gl) p = dlsym(gl, s);
     if (p && es_version == 31 && !strcmp(s, "glDrawElementsInstancedBaseVertex")) return (void *) draw_base;
+    if (p && es_version < 32) {
+        if (!strcmp(s, "glEnablei")) return (*(void **) &real_enable = dlsym(gl, "glEnable")) ? (void *) enable_at : p;
+        if (!strcmp(s, "glDisablei")) return (*(void **) &real_disable = dlsym(gl, "glDisable")) ? (void *) disable_at : p;
+        if (!strcmp(s, "glColorMaski")) return (*(void **) &real_mask = dlsym(gl, "glColorMask")) ? (void *) mask_at : p;
+    }
+    if (p && !strcmp(s, "glShaderSource")) {
+        *(void **) &real_source = p;
+        return (void *) shader_source;
+    }
     if (p && !strcmp(s, "glPixelStorei")) {
         real_store = (void (*)(unsigned, int)) p;
         return (void *) pixel_store;
@@ -664,3 +751,5 @@ API void *glfwGetProcAddress(const char *s) {
 }
 // A LWJGL procura as funções do OpenGL por aqui
 API void *glXGetProcAddress(const char *s) { return glfwGetProcAddress(s); }
+
+#include "sdl.c"

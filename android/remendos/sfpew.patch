@@ -1,0 +1,46 @@
+diff --git a/SimpleFPEWrapper/fpe/drawing1x.cpp b/SimpleFPEWrapper/fpe/drawing1x.cpp
+index 533ac87..93c9908 100644
+--- a/SimpleFPEWrapper/fpe/drawing1x.cpp
++++ b/SimpleFPEWrapper/fpe/drawing1x.cpp
+@@ -213,7 +213,20 @@ static GLintptr sfpewUploadToRing(const stream_ring_t& ring, const void* data, s
+         ring.persistent_attempted = true;
+         auto storage = g_glFuncs.glBufferStorage != nullptr ? g_glFuncs.glBufferStorage
+                                                            : g_glFuncs.glBufferStorageEXT;
+-        if (storage != nullptr && g_glFuncs.glMapBufferRange != nullptr) {
++        // Chaortic: a backend may export the entry point without the driver
++        // supporting it (MobileGlues over ES 3.1). Trust the extension list.
++        static const bool supported = [] {
++            GLint count = 0;
++            if (g_glFuncs.glGetIntegerv != nullptr) g_glFuncs.glGetIntegerv(GL_NUM_EXTENSIONS, &count);
++            for (GLint i = 0; g_glFuncs.glGetStringi != nullptr && i < count; ++i) {
++                const char* name = reinterpret_cast<const char*>(g_glFuncs.glGetStringi(GL_EXTENSIONS, i));
++                if (name != nullptr && (std::strcmp(name, "GL_ARB_buffer_storage") == 0 ||
++                                        std::strcmp(name, "GL_EXT_buffer_storage") == 0))
++                    return true;
++            }
++            return false;
++        }();
++        if (supported && storage != nullptr && g_glFuncs.glMapBufferRange != nullptr) {
+             constexpr GLbitfield map_flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT | GL_MAP_COHERENT_BIT;
+             constexpr GLbitfield storage_flags = map_flags | GL_DYNAMIC_STORAGE_BIT;
+             storage(ring.target, static_cast<GLsizeiptr>(required_capacity), nullptr, storage_flags);
+diff --git a/SimpleFPEWrapper/fpe/fpe.cpp b/SimpleFPEWrapper/fpe/fpe.cpp
+index 295036d..34fbb70 100644
+--- a/SimpleFPEWrapper/fpe/fpe.cpp
++++ b/SimpleFPEWrapper/fpe/fpe.cpp
+@@ -140,6 +140,15 @@ glstate_t& glstate_t::get_instance() {
+     // reconciliations, and going through the counter as well would multiply
+     // the two intervals together (64 x 64 entry points between libEGL
+     // queries, and up to 16M once both had backed off).
++    // Chaortic: before the backend is loaded there is nothing to ask. Caching
++    // that answer would keep the thread on the no-context state for a whole
++    // interval after the backend comes up, and the programs generated meanwhile
++    // are later mistaken for the application's own.
++    if (g_eglFuncs.eglGetCurrentContext == nullptr && !g_authoritative_context_known) {
++        g_resolve_budget = 0u;
++        return no_context_state;
++    }
++
+     const EGLContext context = (EGLContext)sfpewReconcileContext();
+ 
+     if (context == tls_snapshot_context && tls_snapshot_state != nullptr) {

@@ -27,13 +27,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "5";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "13";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
@@ -41,6 +42,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Runnable ready;                             // o comando pronto, esperando a tela
     private boolean shown;
     private float scale;
+    private int width, height;
 
     static File dir(Context c) {
         return new File(DownloadService.root(c).getParentFile(), "jogo");
@@ -107,24 +109,38 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     }
 
     // ---------- preparar ----------
+    /** O Java 8 vem sem letras, e até a 1.5.2 o jogo não abre sem ao menos uma: empresta a do Android. */
+    private static void font(File to) throws IOException {
+        File from = new File("/system/fonts/Roboto-Regular.ttf");
+        if (!from.isFile()) {
+            File[] l = new File("/system/fonts").listFiles((d, n) -> n.endsWith(".ttf"));
+            if (l == null || l.length == 0) return;
+            from = l[0];
+        }
+        if (!to.isDirectory() && !to.mkdirs()) throw new IOException(to.getPath());
+        java.nio.file.Files.copy(from.toPath(), new File(to, "letra.ttf").toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+    }
+
     private Runnable prepare(String id, String nick) throws Exception {
-        File files = getFilesDir(), lwjgl = new File(files, "lwjgl"), lwjgl34 = new File(files, "lwjgl34");
+        File files = getFilesDir();
         File mark = new File(files, "pecas.txt");
         String natives = getApplicationInfo().nativeLibraryDir, abi = cpu(this);
         String stamp = PIECES + " " + abi;
         if (!mark.isFile() || !Installer.read(mark).equals(stamp)) {
-            for (File d : new File[]{Jre.dir(files, 8), lwjgl, lwjgl34}) Jre.wipe(d);
-            unzip("pecas/jre8.zip.xz", Jre.dir(files, 8));
-            unzip("pecas/lwjgl.zip.xz", lwjgl);
-            unzip("pecas/lwjgl34.zip.xz", lwjgl34);
+            for (String d : new String[]{"jre8", "lwjgl", "lwjgl2", "lwjgl34"}) {
+                Jre.wipe(new File(files, d));
+                unzip("pecas/" + d + ".zip.xz", new File(files, d));
+            }
+            font(new File(files, "jre8/lib/fonts"));
             write(mark, stamp);
         }
         File root = DownloadService.root(this), game = dir(this), tmp = new File(getCacheDir(), "jogo");
         for (File d : new File[]{game, tmp}) if (!d.isDirectory() && !d.mkdirs()) throw new IOException(d.getPath());
         JSONObject v = new JSONObject(Installer.read(Mojang.jsonFile(root, id)));
         Installer.complete(root, v);
-        int major = Jre.need(v);
-        boolean new34 = Launch.lwjgl(v) == 34;
+        Installer.legacyAssets(root, game, v);
+        int major = Jre.need(v), kind = Launch.lwjgl(v);
+        boolean bits64 = android.os.Process.is64Bit();
         int[] last = {-1};
         Jre.install(new Installer(root, (d, t) -> {
             int p = (int) (d * 100 / t);
@@ -136,14 +152,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         File jre = Jre.dir(files, major);
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         getSystemService(ActivityManager.class).getMemoryInfo(m);
-        Launch l = new Launch(v, root, game, new34 ? lwjgl34 : lwjgl, new34 ? lwjgl34.getPath() : natives, natives, tmp, nick, Launch.ram(m.totalMem >> 20));
+        Launch l = new Launch(v, root, game, Launch.pieces(files, kind),
+                kind >= 34 ? new File(files, "lwjgl34").getPath() : natives, natives, tmp, nick,
+                Launch.ram(m.totalMem >> 20, bits64), bits64);
         File options = new File(game, "options.txt");
         String lang = Locale.getDefault().getLanguage();
         String first = Launch.firstOptions(id, lang.equals("pt") ? "pt_br" : lang.equals("es") ? "es_es" : "en_us");
         if (!options.exists() && first != null) write(options, first);
+        else if (options.exists()) Launch.fixLang(options, id);
 
-        File libs = new File(jre, major > 8 ? "lib" : abi.equals("arm64") ? "lib/aarch64" : "lib/amd64");
-        String[] load = {major > 8 ? "libjli" : "jli/libjli", "server/libjvm", "libverify", "libjava", "libzip", "libnet", "libnio"};
+        File libs = Jre.libs(jre);
+        String vm = new File(libs, "server/libjvm.so").isFile() ? "server/libjvm" : "client/libjvm";
+        String[] load = {major > 8 ? "libjli" : "jli/libjli", vm, "libverify", "libjava", "libzip", "libnet", "libnio"};
         for (int i = 0; i < load.length; i++) load[i] = new File(libs, load[i] + ".so").getPath();
         File mg = new File(files, "mobileglues");
         if (!mg.isDirectory() && !mg.mkdirs()) throw new IOException(mg.getPath());
@@ -152,6 +172,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 "SFPEW_EGL", natives + "/libmobileglues.so"};
         write(exit(this), "?");                         // continua assim se o jogo cair de repente
         return () -> {
+            if (kind == 2 && l.mainClass.equals("net/minecraft/client/main/Main"))      // a 1.6 não acompanha a janela
+                l.args.addAll(List.of("--width", "" + width, "--height", "" + height));
             if (Game.start(log(this).getPath(), exit(this).getPath(), env, load, l.options.toArray(new String[0]),
                     l.mainClass, l.args.toArray(new String[0])) != 0)
                 status.setText(getString(R.string.open_failed, "thread"));
@@ -201,6 +223,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
         Surface s = h.getSurface();
         Game.surface(s, w, ht, getWindowManager().getDefaultDisplay().getRefreshRate());
+        width = w;
+        height = ht;
         shown = true;
         go();
     }

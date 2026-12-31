@@ -147,6 +147,29 @@ final class Installer {
         }
     }
 
+    /** Até a 1.7.2 o jogo lê sons e textos por nome, e não pelo código do arquivo: copia para onde ele procura. */
+    static void legacyAssets(File root, File game, JSONObject meta) throws Exception {
+        JSONObject x = meta.optJSONObject("assetIndex");
+        if (x == null) return;
+        JSONObject i = new JSONObject(read(new File(root, "assets/indexes/" + x.getString("id") + ".json")));
+        File to = i.optBoolean("map_to_resources") ? new File(game, "resources")
+                : i.optBoolean("virtual") ? new File(root, "assets/virtual/legacy") : null;
+        if (to == null) return;
+        JSONObject o = i.getJSONObject("objects");
+        for (java.util.Iterator<String> k = o.keys(); k.hasNext(); ) {
+            String name = k.next(), h = o.getJSONObject(name).getString("hash");
+            Mojang.safe(name);
+            File f = new File(to, name), from = new File(root, "assets/objects/" + h.substring(0, 2) + "/" + h);
+            if (f.length() == from.length() || !from.isFile()) continue;
+            File d = f.getParentFile();
+            if (!d.isDirectory() && !d.mkdirs()) throw new IOException(d.getPath());
+            try (InputStream in = new FileInputStream(from); FileOutputStream out = new FileOutputStream(f)) {
+                byte[] b = new byte[65536];
+                for (int r; (r = in.read(b)) > 0; ) out.write(b, 0, r);
+            }
+        }
+    }
+
     /** Baixa o que faltar fora dos assets (ex.: versões baixadas por um app mais antigo). */
     static void complete(File root, JSONObject meta) throws Exception {
         Installer i = new Installer(root, (d, t) -> { });
