@@ -217,7 +217,8 @@ def save(root, info, path=None, backup=True):
 # ---------------------------------------------------------------- edição de valores
 def parse_value(t, text):
     """Texto digitado -> valor do tipo t (erro amigável se não servir)."""
-    text = text.strip()
+    if t != STRING:                      # num texto os espaços das pontas fazem parte dele
+        text = text.strip()
     if t in RANGES:
         try:
             v = int(text)
@@ -229,10 +230,16 @@ def parse_value(t, text):
         return v
     if t in (FLOAT, DOUBLE):
         try:
-            return float(text.replace(",", "."))
+            v = float(text.replace(",", "."))
+            struct.pack(_NUM[t], v)
+            return v
         except ValueError:
             raise ValueError("Digite um número (ex.: 20.5).")
+        except OverflowError:
+            raise ValueError("Esse número é grande demais para o tipo Float.")
     if t == STRING:
+        if len(_enc_str(text)) > 65535:
+            raise ValueError("Esse texto é longo demais: o limite é 65535 bytes.")
         return text
     if t in _ARR:
         try:

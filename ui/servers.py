@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 
 import customtkinter as ctk
 
-from core import modrinth, server, util
+from core import i18n, modrinth, server, util
 
 from . import theme as T
 from .nbt_view import NbtEditor, PlayerWindow
@@ -123,6 +123,11 @@ class ServersPage(ctk.CTkFrame):
             self.refresh()
 
 
+def max_ram(total):
+    """Limite do controle de memória, em passos de 512 MB."""
+    return max(2048, min(16384, total - 2048)) // 512 * 512
+
+
 # ====================================================================== criar
 class CreateServerDialog(ctk.CTkToplevel):
     def __init__(self, app, page):
@@ -151,8 +156,9 @@ class CreateServerDialog(ctk.CTkToplevel):
         rec = 2048 if total < 8192 else 4096
         self.ram_lbl = ctk.CTkLabel(self, text="", text_color=T.MUTED)
         self.ram_lbl.pack(anchor="w", padx=24, pady=(8, 0))
-        self.ram = ctk.CTkSlider(self, from_=1024, to=max(2048, min(16384, total - 2048)),
-                                 number_of_steps=30, command=self._ram)
+        maxr = max_ram(total)
+        self.ram = ctk.CTkSlider(self, from_=1024, to=maxr, number_of_steps=(maxr - 1024) // 512,
+                                 command=self._ram)
         self.ram.set(rec)
         self.ram.pack(fill="x", padx=24)
         self._ram(rec)
@@ -196,19 +202,21 @@ class CreateServerDialog(ctk.CTkToplevel):
         self.version.configure(values=["carregando…"])
         self.version.set("carregando…")
 
+        def now():                    # não trocou o tipo enquanto carregava
+            return self.winfo_exists() and (self._kind(), bool(self.snap.get())) == (kind, snaps)
+
         def done(vs):
-            if not self.winfo_exists():
-                return
-            vs = vs[:300] or ["(nenhuma)"]
-            self.version.configure(values=vs)
-            self.version.set(vs[0])
-        self.app.task(lambda: server.game_versions(kind, snaps), done,
-                      "Não consegui listar as versões")
+            if now():
+                vs = vs[:300] or ["(nenhuma)"]
+                self.version.configure(values=vs)
+                self.version.set(vs[0])
+        self.app.bg(lambda: server.game_versions(kind, snaps), done,
+                    lambda _e: now() and self.version.set("sem internet?"))
 
     def create(self):
         name = self.name.get().strip() or "Meu servidor"
         mc = self.version.get().strip()
-        if not mc or mc.startswith("(") or mc == "carregando…":
+        if not mc or mc.startswith("(") or mc.endswith(("…", "?")):
             messagebox.showwarning("Versão", "Escolha uma versão.", parent=self)
             return
         eula = bool(self.eula.get())
@@ -216,8 +224,10 @@ class CreateServerDialog(ctk.CTkToplevel):
                 "EULA", "Sem aceitar o EULA o servidor é criado mas não liga.\nCriar mesmo "
                         "assim? (dá para aceitar depois)", parent=self):
             return
-        kind, ram, opt = self._kind(), int(self.ram.get()), bool(self.opt.get())
+        kind, ram, opt = self._kind(), round(self.ram.get() / 512) * 512, bool(self.opt.get())
         vanilla = bool(self.vanilla.get()) and kind == "paper"
+        if self.app.warn_busy():
+            return
         self.destroy()
 
         def done(cfg):
@@ -348,6 +358,8 @@ class ServerView(ctk.CTkFrame):
             self._load_files()
         elif t == "Rede":
             self.net.refresh()
+        elif t == "Configurações":
+            self._load_settings()
 
     # ------------------------------------------------------------ console
     def _build_console(self, t):
@@ -355,6 +367,7 @@ class ServerView(ctk.CTkFrame):
                                       font=("Consolas", 12), wrap="none")
         self.console.pack(fill="both", expand=True, padx=4, pady=(4, 6))
         self.console.configure(state="disabled")
+        i18n.raw(self.console)        # linhas do servidor aparecem como ele escreveu
         row = ctk.CTkFrame(t, fg_color="transparent")
         row.pack(fill="x", padx=4)
         self.cmd = ctk.CTkEntry(row, placeholder_text="Comando (ex.: op SeuNick, time set day)")
@@ -378,7 +391,7 @@ class ServerView(ctk.CTkFrame):
         if r:
             self.console.insert("end", "\n".join(r.lines[-1500:]) + "\n")
         else:
-            self.console.insert("end", "O servidor está desligado. Clique em ▶ Ligar.\n")
+            self.console.insert("end", i18n.tr("O servidor está desligado. Clique em ▶ Ligar.\n"))
         self.console.see("end")
         self.console.configure(state="disabled")
 
@@ -421,8 +434,7 @@ class ServerView(ctk.CTkFrame):
         sc = ctk.CTkScrollableFrame(t, fg_color="transparent")
         sc.pack(fill="both", expand=True)
         sc.grid_columnconfigure(1, weight=1)
-        p = server.read_properties(self.cfg["name"])
-        self.fields = {}
+        self.fields, self.shown = {}, {}   # shown: o que estava gravado quando apareceu na tela
         row = [0]
 
         def lab(text, hint=None):
@@ -435,26 +447,22 @@ class ServerView(ctk.CTkFrame):
         def entry(key, text, default="", hint=None):
             lab(text, hint)
             e = ctk.CTkEntry(sc)
-            e.insert(0, p.get(key, default))
             e.grid(row=row[0], column=1, sticky="ew", padx=8)
-            self.fields[key] = ("entry", e)
+            self.fields[key] = ("entry", e, default)
             row[0] += 2 if hint else 1
 
         def option(key, text, mapping, default):
             lab(text)
             o = ctk.CTkOptionMenu(sc, values=list(mapping.values()))
-            o.set(mapping.get(p.get(key, default), mapping[default]))
             o.grid(row=row[0], column=1, sticky="w", padx=8)
-            self.fields[key] = ("option", o, mapping)
+            self.fields[key] = ("option", o, default, mapping)
             row[0] += 1
 
         def switch(key, text, default, hint=None):
             lab(text, hint)
             s = ctk.CTkSwitch(sc, text="")
-            if p.get(key, default) == "true":
-                s.select()
             s.grid(row=row[0], column=1, sticky="w", padx=8)
-            self.fields[key] = ("switch", s)
+            self.fields[key] = ("switch", s, default)
             row[0] += 2 if hint else 1
 
         entry("motd", "Mensagem (MOTD)", "Servidor Chaortic")
@@ -478,11 +486,16 @@ class ServerView(ctk.CTkFrame):
         self.ram_lbl.grid(row=row[0], column=1, sticky="w", padx=8)
         row[0] += 1
         total = util.total_ram_mb()
-        self.ram = ctk.CTkSlider(sc, from_=1024, to=max(2048, min(16384, total - 2048)),
-                                 number_of_steps=30, command=lambda v: self.ram_lbl.configure(
-                                     text=f"{int(v) / 1024:.1f} GB"))
-        self.ram.set(self.cfg.get("ram_mb", 2048))
-        self.ram_lbl.configure(text=f"{self.cfg.get('ram_mb', 2048) / 1024:.1f} GB")
+        maxr = max_ram(total)
+        self.ram_mb = self.cfg.get("ram_mb", 2048)      # só muda se mexer no controle
+
+        def ram(v):
+            self.ram_mb = round(v / 512) * 512
+            self.ram_lbl.configure(text=f"{self.ram_mb / 1024:.1f} GB")
+        self.ram = ctk.CTkSlider(sc, from_=1024, to=maxr, number_of_steps=(maxr - 1024) // 512,
+                                 command=ram)
+        self.ram.set(min(self.ram_mb, maxr))
+        self.ram_lbl.configure(text=f"{self.ram_mb / 1024:.1f} GB")
         self.ram.grid(row=row[0], column=1, sticky="ew", padx=8, pady=(0, 6))
         row[0] += 1
         if self.cfg["kind"] == "paper":
@@ -501,9 +514,37 @@ class ServerView(ctk.CTkFrame):
         ctk.CTkButton(btns, text="Editar server.properties completo", fg_color=T.CARD,
                       hover_color=T.CARD_H, command=lambda: TextEditor(
                           self, os.path.join(server.server_dir(self.cfg["name"]),
-                                             "server.properties"))).pack(side="left", padx=8)
+                                             "server.properties"),
+                          on_saved=self._load_settings)).pack(side="left", padx=8)
         ctk.CTkButton(btns, text="🗑 Excluir servidor", fg_color=T.RED, hover_color="#b3383c",
                       command=self._delete).pack(side="right")
+        self._load_settings()
+
+    def _field(self, key):
+        """Valor que está na tela, como vai para o arquivo."""
+        kind, w, _default, *more = self.fields[key]
+        if kind == "entry":
+            return w.get().strip()
+        if kind == "option":
+            return next(k for k, v in more[0].items() if v == w.get())
+        return "true" if w.get() else "false"
+
+    def _load_settings(self):
+        """Mostra o que está no server.properties: a aba Rede, o editor completo e o próprio
+        servidor também mudam. O que o usuário já mexeu aqui e não salvou fica."""
+        p = server.read_properties(self.cfg["name"])
+        for key, (kind, w, default, *more) in self.fields.items():
+            if key in self.shown and self._field(key) != self.shown[key]:
+                continue
+            v = p.get(key, default)
+            if kind == "entry":
+                w.delete(0, "end")
+                w.insert(0, v)
+            elif kind == "option":
+                w.set(more[0].get(v, more[0][default]))
+            else:
+                (w.select if v == "true" else w.deselect)()
+            self.shown[key] = self._field(key)
 
     # ------------------------------------------------------------ Paper: vanilla / padrão
     def _paper_card(self, sc, r):
@@ -574,7 +615,7 @@ class ServerView(ctk.CTkFrame):
         if not messagebox.askyesno("Redefinir configs do Paper",
                                    "As configurações do Paper (paper-global.yml e "
                                    "paper-world-defaults.yml) voltam ao padrão na próxima vez que "
-                                   "ligar.\nUma cópia fica em config/backup-<data>. O mundo não "
+                                   "ligar. No spigot.yml, só as que o modo vanilla muda.\nUma cópia fica em config/backup-<data>. O mundo não "
                                    "é tocado. Continuar?"):
             return
         dest = paperconf.reset_defaults(server.server_dir(self.cfg["name"]))
@@ -585,21 +626,23 @@ class ServerView(ctk.CTkFrame):
         messagebox.showinfo("Paper", f"Pronto. Cópia das antigas em:\n{dest}")
 
     def _save_settings(self):
-        changes = {}
-        for key, f in self.fields.items():
-            if f[0] == "entry":
-                changes[key] = f[1].get().strip()
-            elif f[0] == "option":
-                changes[key] = next(k for k, v in f[2].items() if v == f[1].get())
-            else:
-                changes[key] = "true" if f[1].get() else "false"
+        # só o que mudou aqui (ou ainda não está no arquivo): o resto pode ter sido mudado na
+        # aba Rede ou à mão depois que esta tela abriu
+        have = server.read_properties(self.cfg["name"])
+        changes = {k: self._field(k) for k in self.fields
+                   if k not in have or self._field(k) != self.shown[k]}
         for k in ("max-players", "view-distance", "simulation-distance", "server-port",
                   "spawn-protection"):
             if changes.get(k) and not changes[k].isdigit():
                 messagebox.showwarning("Configurações", f"'{k}' precisa ser um número.")
                 return
+        if "server-port" in changes and not server.valid_port(changes["server-port"]):
+            messagebox.showwarning("Porta", "Use um número entre 1024 e 65535.")
+            return
         server.write_properties(self.cfg["name"], changes)
-        self.cfg["ram_mb"] = int(self.ram.get())
+        self.shown.update(changes)
+        self._load_settings()
+        self.cfg["ram_mb"] = self.ram_mb
         server.save(self.cfg)
         if self.eula.get() and not server.eula_accepted(self.cfg["name"]):
             server.accept_eula(self.cfg["name"])
@@ -609,7 +652,7 @@ class ServerView(ctk.CTkFrame):
                             ("\nReinicie o servidor para aplicar." if self.run() else ""))
 
     def _delete(self):
-        if self.run():
+        if self.run() or self.cfg["name"] in self.app.starting:
             messagebox.showinfo("Excluir", "Pare o servidor antes de excluir.")
             return
         if not messagebox.askyesno("Excluir servidor",
@@ -620,7 +663,12 @@ class ServerView(ctk.CTkFrame):
         if not messagebox.askyesno("Tem certeza?", "O mundo do servidor sai da lista. Continuar?",
                                    icon="warning", default="no"):
             return
-        dest = server.delete(self.cfg["name"])
+        try:
+            dest = server.delete(self.cfg["name"])
+        except OSError as e:
+            messagebox.showerror("Excluir", "Não consegui excluir: algum arquivo está em uso "
+                                            f"(jogo ou pasta aberta?). Nada foi apagado.\n\n{e}")
+            return
         messagebox.showinfo("Excluído", f"Movido para:\n{dest}")
         self.page.back()
 
@@ -689,15 +737,19 @@ class ServerView(ctk.CTkFrame):
         if not path or os.path.isdir(path):
             return
         ext = os.path.splitext(path)[1].lower()
-        busy = "Pare o servidor para salvar: com ele ligado o arquivo seria sobrescrito." \
-            if self.run() else None
+        busy = self._nbt_busy()
         if ext in NBT_EXT:
-            NbtEditor(self, path, readonly_reason=busy)
+            NbtEditor(self, path, readonly_reason=self._nbt_busy)
         elif ext in TEXT_EXT or os.path.getsize(path) < 512 * 1024 and _looks_text(path):
             TextEditor(self, path, warn=None if ext in (".log",) else busy and
                        "O servidor está ligado: mudanças só valem depois de reiniciar.")
         else:
             T.open_path(os.path.dirname(path))
+
+    def _nbt_busy(self):
+        """Motivo para não salvar um .dat agora, ou None. Também vale enquanto ele liga."""
+        if self.run() or self.cfg["name"] in self.app.starting:
+            return "Pare o servidor para salvar: com ele ligado o arquivo seria sobrescrito."
 
     # ------------------------------------------------------------ mods / plugins
     def _build_addons(self, t):
@@ -747,16 +799,20 @@ class ServerView(ctk.CTkFrame):
                           command=lambda f=a["file"]: self._remove_addon(f)).pack(side="right")
 
     def _toggle_addon(self, f):
-        server.toggle_addon(self.cfg, f)
+        self._change_addon(server.toggle_addon, f)
+
+    def _change_addon(self, fn, f):
+        try:
+            fn(self.cfg, f)
+        except OSError as e:
+            messagebox.showwarning("Mods", "Não consegui mudar (o servidor está usando?):\n"
+                                           f"{e}")
         self._load_addons()
 
     def _remove_addon(self, f):
         if not messagebox.askyesno("Remover", f"Remover {f}?\n(vai para dados/lixeira)"):
             return
-        dest = os.path.join(util.DATA, "lixeira", time.strftime("%Y-%m-%d"))
-        os.makedirs(dest, exist_ok=True)
-        shutil.move(os.path.join(server.addons_dir(self.cfg), f), os.path.join(dest, f))
-        self._load_addons()
+        self._change_addon(server.remove_addon, f)
 
     def _search_addons(self):
         q = self.addon_q.get().strip()
@@ -764,6 +820,8 @@ class ServerView(ctk.CTkFrame):
         ptype = "plugin" if self.cfg["kind"] == "paper" else "mod"
 
         def done(hits):
+            if not self.winfo_exists():
+                return
             self._load_addons()
             ctk.CTkLabel(self.addon_list, text=f"Resultados para “{q}”",
                          font=("Segoe UI", 14, "bold"), text_color=T.GOLD).pack(
@@ -786,12 +844,15 @@ class ServerView(ctk.CTkFrame):
                       done, "Busca falhou")
 
     def _install_addon(self, slug):
+        def done(_r):
+            if self.winfo_exists():
+                self._load_addons()
+            messagebox.showinfo("Instalado", "Pronto! Reinicie o servidor para carregar."
+                                if self.run() else "Pronto!")
         self.app.task(lambda: modrinth.install(slug, self.cfg["mc_version"],
                                                server.addon_loader(self.cfg),
                                                server.addons_dir(self.cfg), self.app.progress),
-                      lambda r: (self._load_addons(), messagebox.showinfo(
-                          "Instalado", "Pronto! Reinicie o servidor para carregar." if self.run()
-                          else "Pronto!")), "Não foi possível instalar")
+                      done, "Não foi possível instalar")
 
     # ------------------------------------------------------------ jogadores
     def _build_players(self, t):
@@ -811,7 +872,7 @@ class ServerView(ctk.CTkFrame):
         if not os.path.isfile(p):
             messagebox.showinfo("Mundo", "O mundo ainda não foi criado. Ligue o servidor uma vez.")
             return
-        NbtEditor(self, p, readonly_reason="Pare o servidor para salvar." if self.run() else None)
+        NbtEditor(self, p, readonly_reason=self._nbt_busy)
 
     def _load_players(self):
         for w in self.plist.winfo_children():
@@ -843,10 +904,9 @@ class ServerView(ctk.CTkFrame):
             ctk.CTkLabel(row, text=name, font=("Segoe UI", 14, "bold"), anchor="w").pack(
                 side="left", padx=12, pady=8)
             ctk.CTkLabel(row, text="   ".join(tags), text_color=T.MUTED).pack(side="left")
-            busy = "Pare o servidor para salvar." if r else None
             ctk.CTkButton(row, text="Ver", width=70, fg_color=T.ACCENT,
                           command=lambda f=f, n=name: PlayerWindow(
-                              self, f, n, online=n in online, readonly_reason=busy)).pack(
+                              self, f, n, online=n in online, readonly_reason=self._nbt_busy)).pack(
                 side="right", padx=8)
             if r and len(name) <= 16 and "…" not in name:
                 for label, cmd in (("Kick", f"kick {name}"), ("OP", f"op {name}")):
@@ -867,11 +927,12 @@ def _looks_text(path):
 
 
 class TextEditor(ctk.CTkToplevel):
-    """Editor simples de arquivos de configuração (salva com backup .bak)."""
+    """Editor simples de arquivos de configuração (salva com backup .bak). Grava na mesma
+    codificação e com o mesmo fim de linha do arquivo."""
 
-    def __init__(self, master, path, warn=None):
+    def __init__(self, master, path, warn=None, on_saved=None):
         super().__init__(master, fg_color=T.BG)
-        self.path = path
+        self.path, self.on_saved, self.backed_up = path, on_saved, False
         self.title(os.path.basename(path))
         self.geometry("820x620")
         top = ctk.CTkFrame(self, fg_color=T.CARD, corner_radius=0)
@@ -888,15 +949,48 @@ class TextEditor(ctk.CTkToplevel):
         self.text = ctk.CTkTextbox(self, font=("Consolas", 12), wrap="none",
                                    fg_color="#0c0402")
         self.text.pack(fill="both", expand=True, padx=8, pady=8)
-        with open(path, encoding="utf-8", errors="replace") as f:
-            self.text.insert("1.0", f.read())
+        i18n.raw(self.text)
+        self.mtime = T.file_mtime(path)
+        try:
+            with open(path, "rb") as f:
+                raw = f.read()
+        except OSError as e:
+            messagebox.showerror("Erro", str(e), parent=master)
+            self.after(10, self.destroy)
+            return
+        self.enc = "utf-8"
+        try:
+            data = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            try:
+                data, self.enc = raw.decode("cp1252"), "cp1252"
+            except UnicodeDecodeError:
+                data, self.enc = raw.decode("latin-1"), "latin-1"
+        self.crlf = "\r\n" in data
+        self.text.insert("1.0", data.replace("\r\n", "\n"))
         if ro:
             self.text.configure(state="disabled")
 
     def save(self):
         data = self.text.get("1.0", "end-1c")
-        if os.path.isfile(self.path):
-            shutil.copy2(self.path, self.path + ".bak")
-        with open(self.path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(data)
+        if self.crlf:
+            data = data.replace("\n", "\r\n")
+        try:
+            raw = data.encode(self.enc)
+        except UnicodeEncodeError:            # digitou algo que a codificação antiga não tem
+            raw, self.enc = data.encode("utf-8"), "utf-8"
+        if not T.confirm_overwrite(self, self.path, self.mtime):
+            return
+        try:
+            if os.path.isfile(self.path) and not self.backed_up:   # o .bak é de quando abriu
+                shutil.copy2(self.path, self.path + ".bak")
+                self.backed_up = True
+            with open(self.path, "wb") as f:
+                f.write(raw)
+        except OSError as e:
+            messagebox.showerror("Salvar", f"Não foi possível salvar:\n{e}", parent=self)
+            return
+        self.mtime = T.file_mtime(self.path)
+        if self.on_saved:
+            self.on_saved()
         messagebox.showinfo("Salvo", "Arquivo salvo (cópia anterior em .bak).", parent=self)

@@ -137,7 +137,9 @@ class NetTab(ctk.CTkScrollableFrame):
             self.open.pack(fill="x", padx=8, pady=4, after=anchor)
             r = self.view.run()
             net = getattr(r, "net", None) or {}
-            if not r:
+            if r and net.get("mode") != "open":
+                self.o_info.configure(text="Reinicie o servidor para valer.")
+            elif not r:
                 self.o_info.configure(text="Ligue o servidor: o launcher pede ao roteador para "
                                            "abrir a porta e mostra o endereço aqui.")
             elif net.get("public_ip"):
@@ -171,7 +173,10 @@ class NetTab(ctk.CTkScrollableFrame):
                     "branca!")
         tips.append("✔ Lista branca ligada" if wl else "• Lista branca desligada: qualquer um com "
                                                        "o endereço entra.")
-        if mode == "tunnel":
+        run = self.view.run()
+        if run and (getattr(run, "net", None) or {}).get("mode", mode) != mode:
+            tips.append("⚠ O servidor ainda está no modo anterior: reinicie para valer.")
+        elif mode == "tunnel":
             tips.append("✔ Porta fechada para fora (servidor só em 127.0.0.1)")
         self.p_info.configure(text="\n".join(tips))
         (self.wl.select() if wl else self.wl.deselect())
@@ -263,10 +268,13 @@ class NetTab(ctk.CTkScrollableFrame):
     def _save_addr(self):
         a = self.t_addr.get().strip()
         try:
-            network.parse_code(a)
+            if a:                         # vazio: esquece o endereço salvo
+                a = network.format_address(network.parse_code(a))
         except ValueError:
             messagebox.showwarning("Endereço", "Endereço inválido.")
             return
+        self.t_addr.delete(0, "end")
+        self.t_addr.insert(0, a)
         self.cfg["tunnel_addr"] = a
         server.save(self.cfg)
         self.refresh()
@@ -340,10 +348,10 @@ class JoinDialog(ctk.CTkToplevel):
     def go(self):
         try:
             info = network.parse_code(self.code.get())
-        except Exception:
+        except ValueError:
             messagebox.showwarning("Código", "Código ou endereço inválido.", parent=self)
             return
-        addr = f"{info['host']}:{info['port']}"
+        addr = network.format_address(info)
         inst = self.inst.get()
         lan = bool(self.lan.get())
 
@@ -360,13 +368,21 @@ class JoinDialog(ctk.CTkToplevel):
             if path:
                 lines.append(f"✔ '{info['name']}' está no topo do Multijogador de {inst}.")
             if lan:
+                for old in [b for b in self.app.bridges if (b.host, b.port) ==
+                            (info["host"], info["port"])]:
+                    old.stop()            # clicou de novo: uma ponte só por servidor
+                    self.app.bridges.remove(old)
                 b = network.LanBridge(info["name"], info["host"], info["port"]).start()
                 self.app.bridges.append(b)
                 lines.append("✔ Também aparece em 'Jogos em LAN' enquanto o launcher estiver "
                              "aberto.")
             lines.append("🟢 O servidor respondeu." if ok else
                          "⚠ O servidor não respondeu agora (está ligado?). Ficou salvo mesmo assim.")
-            self.msg.configure(text="\n".join(lines))
+            text = "\n".join(lines)
+            if self.winfo_exists():
+                self.msg.configure(text=text)
+            else:
+                messagebox.showinfo("Entrar no servidor de um amigo", text)
             self.app.pages["MinecraftPage"].playbar.refresh()
         self.app.task(work, done, "Não foi possível adicionar")
 
@@ -411,5 +427,5 @@ class E4mcDialog(ctk.CTkToplevel):
 
         def done(files):
             messagebox.showinfo("e4mc", "Instalado em " + c["name"] + ":\n" + "\n".join(files),
-                                parent=self)
+                                parent=self if self.winfo_exists() else self.app)
         self.app.task(work, done, "O e4mc ainda não tem versão para essa instância")

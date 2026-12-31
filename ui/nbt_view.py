@@ -22,18 +22,20 @@ def _default(t):
 
 
 class NbtEditor(ctk.CTkToplevel):
-    """readonly_reason: texto explicando por que não dá para salvar agora (ex.: servidor aberto)."""
+    """readonly_reason: texto explicando por que não dá para salvar agora (ex.: servidor aberto),
+    ou uma função que devolve esse texto (ou None): ela é consultada de novo ao salvar."""
 
     def __init__(self, master, path, readonly_reason=None, on_saved=None):
         super().__init__(master, fg_color=T.BG)
         self.path, self.on_saved = path, on_saved
         self.readonly_reason = readonly_reason
+        readonly_reason = self._locked()
         self.title(f"NBT — {os.path.basename(path)}")
         self.geometry("900x640")
         self.modified = False
         self.items = {}               # id da árvore -> caminho [chave/índice, ...]
         try:
-            self.root_tag, self.info = nbt.load(path)
+            self._load()
         except Exception as e:
             messagebox.showerror("NBT", f"Não consegui ler o arquivo:\n{e}", parent=master)
             self.after(10, self.destroy)
@@ -84,6 +86,14 @@ class NbtEditor(ctk.CTkToplevel):
         self.status.pack(anchor="w", padx=14, pady=(0, 8))
         self.protocol("WM_DELETE_WINDOW", self._close)
         self._fill()
+
+    def _locked(self):
+        r = self.readonly_reason
+        return r() if callable(r) else r
+
+    def _load(self):
+        self.mtime = T.file_mtime(self.path)
+        self.root_tag, self.info = nbt.load(self.path)
 
     # ------------------------------------------------------------ árvore
     def _tag_at(self, path):
@@ -274,21 +284,28 @@ class NbtEditor(ctk.CTkToplevel):
         if self.modified and not messagebox.askyesno("Recarregar", "Descartar as mudanças?",
                                                      parent=self):
             return
-        self.root_tag, self.info = nbt.load(self.path)
+        try:
+            self._load()
+        except Exception as e:
+            messagebox.showerror("NBT", f"Não consegui ler o arquivo:\n{e}", parent=self)
+            return
         self.modified = False
         self._fill()
         self.status.configure(text="Recarregado do disco.", text_color=T.MUTED)
 
     def save(self):
-        if self.readonly_reason:
-            messagebox.showinfo("Salvar", self.readonly_reason, parent=self)
+        reason = self._locked()
+        if reason:
+            messagebox.showinfo("Salvar", reason, parent=self)
+            return
+        if not T.confirm_overwrite(self, self.path, self.mtime):
             return
         try:
             bak = nbt.save(self.root_tag, self.info)
         except Exception as e:
             messagebox.showerror("Salvar", f"Não foi possível salvar:\n{e}", parent=self)
             return
-        self.modified = False
+        self.modified, self.mtime = False, T.file_mtime(self.path)
         self.status.configure(text=f"✔ Salvo. Backup: {os.path.basename(bak) if bak else '-'}",
                               text_color=T.GOLD)
         if self.on_saved:
@@ -376,9 +393,14 @@ def item_name(iid):
 
 def _val(tag, *keys, default=None):
     for k in keys:
-        if tag is not None and tag.get(k) is not None:
-            return tag.get(k).value
+        if tag is not None and tag.type == nbt.COMPOUND and tag.get(k) is not None:
+            return _same_kind(tag.get(k).value, default)
     return default
+
+
+def _same_kind(v, default):
+    """Arquivo editado à mão: onde se espera um número pode haver um texto."""
+    return default if isinstance(default, (int, float)) and not isinstance(v, (int, float)) else v
 
 
 def read_player(path):
@@ -400,7 +422,8 @@ def read_player(path):
     for it in (root.get("EnderItems").value if root.get("EnderItems") else []):
         ender[_val(it, "Slot", default=0)] = (_val(it, "id", default="?"),
                                              _val(it, "count", "Count", default=1))
-    pos = [t.value for t in root.get("Pos").value] if root.get("Pos") else [0, 0, 0]
+    pos = root.get("Pos")
+    pos = [_same_kind(t.value, 0) for t in pos.value] if pos and pos.type == nbt.LIST else []
     return {"health": _val(root, "Health", default=20), "food": _val(root, "foodLevel",
                                                                         default=20),
             "level": _val(root, "XpLevel", default=0), "xp": _val(root, "XpP", default=0.0),
@@ -486,8 +509,9 @@ class PlayerWindow(ctk.CTkToplevel):
         for r in range(3):
             for c in range(9):
                 self._slot(eg, p["ender"].get(r * 9 + c)).grid(row=r, column=c, padx=1, pady=1)
-        if readonly_reason:
-            ctk.CTkLabel(self, text="🔒 " + readonly_reason, text_color="#ffb14a").pack(pady=4)
+        reason = readonly_reason() if callable(readonly_reason) else readonly_reason
+        if reason:
+            ctk.CTkLabel(self, text="🔒 " + reason, text_color="#ffb14a").pack(pady=4)
 
     def _slot(self, parent, item, hint=None, sel=False):
         f = tk.Frame(parent, bg=MC_SLOT, width=70, height=48, highlightthickness=2,

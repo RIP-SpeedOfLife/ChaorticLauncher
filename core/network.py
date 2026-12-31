@@ -45,6 +45,12 @@ def make_code(name, address):
     return "CHAOS-" + base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
 
+def format_address(info):
+    """Endereço como se digita no Minecraft (a porta padrão não aparece)."""
+    host = f"[{info['host']}]" if ":" in info["host"] else info["host"]
+    return host if info["port"] == 25565 else f"{host}:{info['port']}"
+
+
 def parse_code(text):
     """Aceita CHAOS-..., ou um endereço puro (host, host:porta). Devolve {name, host, port}.
     Qualquer coisa inválida (ou vazia) vira ValueError."""

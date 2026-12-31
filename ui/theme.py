@@ -114,6 +114,22 @@ def tree_style(master):
     return "Chaortic.Treeview"
 
 
+def file_mtime(path):
+    try:
+        return os.stat(path).st_mtime_ns
+    except OSError:
+        return None
+
+
+def confirm_overwrite(parent, path, mtime):
+    """False se o arquivo mudou no disco desde 'mtime' e o usuário não quer gravar por cima."""
+    from tkinter import messagebox
+    now = file_mtime(path)
+    return now in (None, mtime) or messagebox.askyesno(
+        "Salvar", f"'{os.path.basename(path)}' mudou no disco depois que você abriu.\n\nSalvar "
+                  "por cima do que está lá?", parent=parent)
+
+
 def human_size(n):
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":

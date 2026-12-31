@@ -208,9 +208,9 @@ Redefinir configs do Paper
 Reset Paper configs
 Restablecer configs de Paper
 
-As configurações do Paper (paper-global.yml e paper-world-defaults.yml) voltam ao padrão na próxima vez que ligar.\nUma cópia fica em config/backup-<data>. O mundo não é tocado. Continuar?
-Paper's settings (paper-global.yml and paper-world-defaults.yml) go back to default the next time it starts.\nA copy stays in config/backup-<date>. The world isn't touched. Continue?
-La configuración de Paper (paper-global.yml y paper-world-defaults.yml) vuelve a los valores por defecto la próxima vez que se encienda.\nUna copia queda en config/backup-<fecha>. El mundo no se toca. ¿Continuar?
+As configurações do Paper (paper-global.yml e paper-world-defaults.yml) voltam ao padrão na próxima vez que ligar. No spigot.yml, só as que o modo vanilla muda.\nUma cópia fica em config/backup-<data>. O mundo não é tocado. Continuar?
+Paper's settings (paper-global.yml and paper-world-defaults.yml) go back to default the next time it starts. In spigot.yml, only the ones vanilla mode changes.\nA copy stays in config/backup-<date>. The world isn't touched. Continue?
+La configuración de Paper (paper-global.yml y paper-world-defaults.yml) vuelve a los valores por defecto la próxima vez que se encienda. En spigot.yml, solo los que cambia el modo vanilla.\nUna copia queda en config/backup-<fecha>. El mundo no se toca. ¿Continuar?
 
 Configurações salvas.
 Settings saved.
@@ -243,10 +243,6 @@ Remove {0}?\n(goes to dados/lixeira)
 O mundo ainda não foi criado. Ligue o servidor uma vez.
 The world hasn't been created yet. Start the server once.
 El mundo aún no se creó. Enciende el servidor una vez.
-
-Pare o servidor para salvar.
-Stop the server to save.
-Detén el servidor para guardar.
 
  • {0} online
  • {0} online
@@ -635,3 +631,15 @@ Plantilla desconocida.
 A porta {0} não é válida. Use um número entre 1024 e 65535 em Configurações do servidor.
 Port {0} is not valid. Use a number from 1024 to 65535 in the server's Settings.
 El puerto {0} no es válido. Usa un número entre 1024 y 65535 en Configuración del servidor.
+
+⚠ O servidor ainda está no modo anterior: reinicie para valer.
+⚠ The server is still in the previous mode: restart it to apply.
+⚠ El servidor sigue en el modo anterior: reinícialo para aplicar.
+
+Não consegui mudar (o servidor está usando?):\n{0}
+I couldn't change it (is the server using it?):\n{0}
+No pude cambiarlo (¿lo está usando el servidor?):\n{0}
+
+'{0}' mudou no disco depois que você abriu.\n\nSalvar por cima do que está lá?
+'{0}' changed on disk after you opened it.\n\nSave over what is there?
+'{0}' cambió en el disco después de que lo abriste.\n\n¿Guardar encima de lo que hay?

@@ -2004,3 +2004,11 @@ Esta cuenta la guardó una versión antigua del launcher. Vuelve a entrar en Cue
 Este loader só abre pela sua .minecraft: use Importar do Minecraft.
 This loader only opens from your .minecraft: use Import from Minecraft.
 Este loader solo se abre desde tu .minecraft: usa Importar desde Minecraft.
+
+Esse número é grande demais para o tipo Float.
+This number is too large for the Float type.
+Ese número es demasiado grande para el tipo Float.
+
+Esse texto é longo demais: o limite é 65535 bytes.
+This text is too long: the limit is 65535 bytes.
+Ese texto es demasiado largo: el límite es 65535 bytes.
