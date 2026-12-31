@@ -391,7 +391,7 @@ def dependents(mods, target):
     api = target if target.get("id") == "fabric-api" else None
     out = []
     for m in mods:
-        if m is target or not m["enabled"]:
+        if m is target or m.get("path") == target.get("path", "") or not m["enabled"]:
             continue
         if any(d in tids or _fabric_api_alias(d) in tids or
                _in_fabric_api(d, api) for d in m.get("depends", {})):

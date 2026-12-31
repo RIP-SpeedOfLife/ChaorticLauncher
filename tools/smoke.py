@@ -25,9 +25,10 @@ if "--sem-janela" not in sys.argv:
     app = main.App()
     erros = []
     app.report_callback_exception = lambda *a: erros.append(a)
-    for i, name in enumerate(list(app.pages)):          # passa por todas as telas
+    names = list(app.pages.classes) + list(app.NESTED)
+    for i, name in enumerate(names):          # passa por todas as telas
         app.after(600 + i * 250, lambda n=name: app.show(n) if hasattr(app, "show") else None)
-    app.after(600 + len(app.pages) * 250 + 1500, app.destroy)
+    app.after(600 + len(names) * 250 + 1500, app.destroy)
     app.mainloop()
     if erros:
         import traceback

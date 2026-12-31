@@ -1273,3 +1273,91 @@ No pude cambiarlo (¿lo está usando el juego?):\n{0}
 Esta pasta não existe:\n{0}\n\nEscolha a sua .minecraft ou deixe em branco para usar a padrão.
 This folder does not exist:\n{0}\n\nChoose your .minecraft or leave it blank to use the default one.
 Esta carpeta no existe:\n{0}\n\nElige tu .minecraft o déjalo en blanco para usar la predeterminada.
+
+📦 Importar modpack
+📦 Import modpack
+📦 Importar modpack
+
+Importar modpack
+Import modpack
+Importar modpack
+
+Escolha o modpack (.mrpack)
+Choose the modpack (.mrpack)
+Elige el modpack (.mrpack)
+
+Modpack do Modrinth
+Modrinth modpack
+Modpack de Modrinth
+
+{0} {1}\nMinecraft {2} · {3} · {4} mods\n\nCriar uma instância nova com este modpack?
+{0} {1}\nMinecraft {2} · {3} · {4} mods\n\nCreate a new instance with this modpack?
+{0} {1}\nMinecraft {2} · {3} · {4} mods\n\n¿Crear una instancia nueva con este modpack?
+
+Pronto! A instância '{0}' foi criada.
+Done! The instance '{0}' was created.
+¡Listo! Se creó la instancia '{0}'.
+
+Não foi possível importar o modpack
+Could not import the modpack
+No se pudo importar el modpack
+
+Conferir os mods
+Check the mods
+Revisar los mods
+
+Conferindo os mods…
+Checking the mods…
+Revisando los mods…
+
+Não foi possível conferir os mods
+Could not check the mods
+No se pudieron revisar los mods
+
+O jogo pode não abrir com estes problemas:
+The game may not open with these problems:
+Es posible que el juego no se abra con estos problemas:
+
+… e mais {0}
+… and {0} more
+… y {0} más
+
+Sim = ver e arrumar\nNão = jogar assim mesmo
+Yes = see and fix them\nNo = play anyway
+Sí = ver y arreglar\nNo = jugar de todos modos
+
+O modpack tem um caminho de arquivo inseguro: {0}
+The modpack has an unsafe file path: {0}
+El modpack tiene una ruta de archivo insegura: {0}
+
+Este tipo de modpack não é suportado.
+This kind of modpack is not supported.
+Este tipo de modpack no es compatible.
+
+Este arquivo não é um modpack .mrpack válido.
+This file is not a valid .mrpack modpack.
+Este archivo no es un modpack .mrpack válido.
+
+O modpack baixa um arquivo de um site não permitido: {0}
+The modpack downloads a file from a site that is not allowed: {0}
+El modpack descarga un archivo de un sitio no permitido: {0}
+
+O modpack não traz a verificação deste arquivo: {0}
+The modpack has no checksum for this file: {0}
+El modpack no trae la verificación de este archivo: {0}
+
+Este modpack usa {0}, e por enquanto o launcher só importa modpacks de Fabric.
+This modpack uses {0}, and for now the launcher only imports Fabric modpacks.
+Este modpack usa {0}, y por ahora el launcher solo importa modpacks de Fabric.
+
+Arquivo corrompido: {0}
+Corrupt file: {0}
+Archivo dañado: {0}
+
+Copiando as configurações do modpack...
+Copying the modpack settings...
+Copiando la configuración del modpack...
+
+Baixando o modpack ({0}/{1})
+Downloading the modpack ({0}/{1})
+Descargando el modpack ({0}/{1})

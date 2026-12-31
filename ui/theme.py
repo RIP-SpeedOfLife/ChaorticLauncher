@@ -130,6 +130,32 @@ def confirm_overwrite(parent, path, mtime):
                   "por cima do que está lá?", parent=parent)
 
 
+def _no_forced_redraw(cls):
+    """O customtkinter manda a janela inteira se recalcular a cada vez que desenha uma barra de
+    rolagem ou um menu. Numa lista grande isso acontece a cada linha; o Tk já faz sozinho, uma
+    vez só, quando fica livre."""
+    init = cls.__init__
+
+    def new_init(self, *a, **k):
+        init(self, *a, **k)
+        self._canvas.update_idletasks = lambda: None
+    cls.__init__ = new_init
+
+
+for _cls in (ctk.CTkScrollbar, ctk.CTkOptionMenu):
+    _no_forced_redraw(_cls)
+
+
+def only(views, key):
+    """Deixa só views[key] na tela. As outras saem do layout: escondidas atrás, elas seriam
+    redesenhadas junto a cada passo ao redimensionar a janela (era isso que travava)."""
+    show = views[key]
+    for v in {id(v): v for v in views.values()}.values():
+        if v is not show and v.winfo_manager():
+            v.grid_remove()
+    show.grid(row=0, column=0, sticky="nsew")
+
+
 def human_size(n):
     for unit in ("B", "KB", "MB", "GB"):
         if n < 1024 or unit == "GB":

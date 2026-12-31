@@ -14,6 +14,15 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
+    ("2.1.1", "Dezembro 2026", [
+        "O launcher abre mais rápido e trava bem menos ao redimensionar, minimizar e trocar "
+        "de tela.",
+        "Windows com zoom (125%, 150%…): a janela abre no tamanho certo, sem botões cortados.",
+        "Importar modpacks do Modrinth (.mrpack) de Fabric em Instâncias → Importar modpack.",
+        "Ao clicar em JOGAR, os mods são conferidos antes: se faltar algo ou houver conflito, "
+        "o launcher avisa e mostra onde arrumar.",
+        "Mais de 140 correções em mods, servidores, datapacks, instâncias e otimização.",
+    ]),
     ("2.1.0", "Dezembro 2026", [
         "Idiomas: português, English e español (Configurações → Idioma; o automático segue o "
         "idioma do sistema).",

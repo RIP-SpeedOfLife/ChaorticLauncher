@@ -4,6 +4,7 @@ import hashlib
 import io
 import os
 import threading
+import time
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
@@ -103,8 +104,6 @@ class ModsPage(ctk.CTkFrame):
         self.views = {"mods": ModsList(self.body, self), "loja": Store(self.body, self),
                       "upd": Updates(self.body, self), "prob": Problems(self.body, self),
                       "versao": VersionSwitch(self.body, self)}
-        for v in self.views.values():
-            v.grid(row=0, column=0, sticky="nsew")
         self.current = "mods"
         self.dirty = False
 
@@ -246,7 +245,7 @@ class ModsPage(ctk.CTkFrame):
             b.configure(fg_color=T.CARD if k == key else "transparent")
         self.title_lbl.configure(text=dict((k, l) for k, _i, l in self.VIEWS)[key])
         v = self.views[key]
-        v.tkraise()
+        T.only(self.views, key)
         v.on_show()
 
     # ------------------------------------------------------------ ações com dependências
@@ -476,16 +475,6 @@ class ModsList(ctk.CTkFrame):
                                     command=self.render)
         self.libs.select()
         self.libs.pack(side="left", padx=4)
-        ctk.CTkButton(bar, text="🔍 Achar o mod quebrado", fg_color=T.CARD,
-                      hover_color=T.CARD_H, command=self._bisect).pack(side="right")
-        ctk.CTkButton(bar, text="＋ .jar", width=70, fg_color=T.CARD, hover_color=T.CARD_H,
-                      command=self._add_jar).pack(side="right", padx=6)
-        ctk.CTkButton(bar, text="📁", width=40, fg_color=T.CARD, hover_color=T.CARD_H,
-                      command=lambda: self.page.mods_dir() and T.open_path(
-                          self.page.mods_dir())).pack(side="right")
-        self.profile = ctk.CTkOptionMenu(bar, values=["Perfil…"], width=170, fg_color=T.CARD,
-                                         button_color=T.CARD_H, command=self._profile)
-        self.profile.pack(side="right", padx=6)
         # barra da seleção (aparece quando há mods marcados)
         self.selbar = ctk.CTkFrame(self, fg_color=T.CARD_H, corner_radius=10)
         self.sel_lbl = ctk.CTkLabel(self.selbar, text="", font=("Segoe UI", 13, "bold"),
@@ -507,6 +496,16 @@ class ModsList(ctk.CTkFrame):
                                      fg_color=T.CARD, hover_color=T.CARD_H,
                                      command=self._select_visible)
         self.all_btn.pack(side="left")
+        ctk.CTkButton(bar2, text="🔍 Achar o mod quebrado", fg_color=T.CARD,
+                      hover_color=T.CARD_H, command=self._bisect).pack(side="right")
+        ctk.CTkButton(bar2, text="＋ .jar", width=70, fg_color=T.CARD, hover_color=T.CARD_H,
+                      command=self._add_jar).pack(side="right", padx=6)
+        ctk.CTkButton(bar2, text="📁", width=40, fg_color=T.CARD, hover_color=T.CARD_H,
+                      command=lambda: self.page.mods_dir() and T.open_path(
+                          self.page.mods_dir())).pack(side="right")
+        self.profile = ctk.CTkOptionMenu(bar2, values=["Perfil…"], width=170, fg_color=T.CARD,
+                                         button_color=T.CARD_H, command=self._profile)
+        self.profile.pack(side="right", padx=6)
         ctk.CTkLabel(bar2, text="Marque os mods para ligar/desligar vários de uma vez  ·  "
                                 "Shift+clique no nome marca vários seguidos",
                      text_color=T.MUTED, font=("Segoe UI", 11)).pack(side="left", padx=10)
@@ -514,6 +513,8 @@ class ModsList(ctk.CTkFrame):
         self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.list.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         self._gen = 0
+        self._order = []
+        self._rows, self._row_set = {}, set()       # linhas já desenhadas, por arquivo
         self.sel = set()          # nomes dos arquivos (sem .disabled) marcados
         self.checks = {}
         self._last_click = None
@@ -552,9 +553,15 @@ class ModsList(ctk.CTkFrame):
     def render(self):
         self._gen += 1
         gen = self._gen
-        for w in self.list.winfo_children():
-            w.destroy()
         mods = self._visible()
+        order = [m["path"] for m in mods]
+        same = bool(order) and order == self._order       # mesmas linhas: não tira do lugar
+        self._order = order
+        for w in self.list.winfo_children():
+            if w not in self._row_set:
+                w.destroy()
+            elif not same:
+                w.pack_forget()
         self._shown = mods
         self.checks = {}
         exists = {ModsPage._key(m) for m in self.page.mods}
@@ -577,16 +584,61 @@ class ModsList(ctk.CTkFrame):
         def chunk(i):
             if gen != self._gen or not self.winfo_exists():
                 return
-            for m in mods[i:i + 25]:
-                self._row(m, req_of)
-            if i + 25 < len(mods):
-                self.after(10, lambda: chunk(i + 25))
+            end = time.perf_counter() + 0.025       # um pouco por vez: a janela não trava
+            while i < len(mods) and time.perf_counter() < end:
+                self._put_row(mods[i], req_of)
+                i += 1
+            if i < len(mods):
+                self.after(5, lambda: chunk(i))
+        alive = {m["path"] for m in self.page.mods}
+        for path in [p for p in self._rows if p not in alive]:
+            self._drop_row(path)
         chunk(0)
 
+    def _drop_row(self, path):
+        r = self._rows.pop(path)[1]
+        self._row_set.discard(r)
+        r.destroy()
+
+    def _put_row(self, m, req_of):
+        """Mostra a linha do mod; só desenha de novo se algo que aparece nela mudou."""
+        look = (m["enabled"], m.get("title") or m["name"], m.get("version"), m.get("env"),
+                bool(m.get("broken")), m.get("icon_url"), len(req_of.get(m.get("id") or "-", [])),
+                m.get("sha1") in self.page.updates)
+        old = self._rows.get(m["path"])
+        if old and old[0] == look:
+            _look, r, cb, sw, box = old
+            box.clear()
+            box.update(m)
+            cb.select() if ModsPage._key(m) in self.sel else cb.deselect()
+            sw.select() if m["enabled"] else sw.deselect()
+            self.checks[ModsPage._key(m)] = cb
+            if not r.winfo_manager():
+                r.pack(fill="x", padx=4, pady=2)
+            return
+        after = None
+        if old:                          # a linha nova entra no lugar da antiga
+            if old[1].winfo_manager():
+                after = (old[1],)
+        box = dict(m)                    # o que os botões da linha usam, sempre atualizado
+        r, cb, sw = self._row(box, req_of)
+        r.pack(fill="x", padx=4, pady=2, **({"before": after[0]} if after else {}))
+        if old:
+            self._drop_row(m["path"])
+        self._rows[m["path"]] = (look, r, cb, sw, box)
+        self._row_set.add(r)
+
     def _row(self, m, req_of):
-        r = ctk.CTkFrame(self.list, fg_color=T.CARD if m["enabled"] else T.PANEL,
-                         corner_radius=8, height=50)
-        r.pack(fill="x", padx=4, pady=2)
+        # textos e botão são do tkinter puro: numa lista com 100 mods, os do customtkinter
+        # (um canvas cada) deixavam a página e o redimensionamento lentos
+        bg = T.CARD if m["enabled"] else T.PANEL
+        k = ctk.ScalingTracker.get_widget_scaling(self)
+
+        def label(parent, text, size, color, **kw):
+            bold = ("bold",) if kw.pop("bold", False) else ()
+            return tk.Label(parent, text=text, bg=bg, fg=color, bd=0, pady=0,
+                            font=("Segoe UI", -round(size * k), *bold), **kw)
+        r = ctk.CTkFrame(self.list, fg_color=bg, corner_radius=8, height=50)
         key = ModsPage._key(m)
         cb = ctk.CTkCheckBox(r, text="", width=24, checkbox_width=20, checkbox_height=20,
                              fg_color=T.GOLD, hover_color=T.GREEN_H)
@@ -598,34 +650,36 @@ class ModsList(ctk.CTkFrame):
         icon = ctk.CTkLabel(r, text="🧩" if not m.get("broken") else "💥", width=36)
         icon.pack(side="left", padx=(6, 6), pady=6)
         self._load_icon(icon, m)
-        txt = ctk.CTkFrame(r, fg_color="transparent")
-        txt.pack(side="left", fill="x", expand=True)
-        name = m.get("title") or m["name"]
-        ctk.CTkLabel(txt, text=name, anchor="w", font=("Segoe UI", 13, "bold"),
-                     text_color=T.CREAM if m["enabled"] else T.MUTED).pack(anchor="w")
-        sub = m.get("version") or m["file"]
-        users = req_of.get(m.get("id") or "-", [])
-        if users:
-            sub += f"   ·   necessário para {len(users)} mod(s)"
-        ctk.CTkLabel(txt, text=sub, anchor="w", text_color=T.MUTED, font=("Segoe UI", 11)).pack(
-            anchor="w")
+        # o lado direito entra antes: em janela estreita quem encolhe é o nome
         sw = ctk.CTkSwitch(r, text="", width=46, progress_color=T.GOLD,
                            command=lambda: self.page.toggle(m, bool(sw.get())))
         if m["enabled"]:
             sw.select()
         sw.pack(side="right", padx=(4, 10))
-        ctk.CTkButton(r, text="⋯", width=34, fg_color=T.PANEL, hover_color=T.CARD_H,
-                      command=lambda: self._menu(m, r)).pack(side="right", padx=2)
+        more = label(r, "⋯", 16, T.CREAM, cursor="hand2", padx=round(8 * k))
+        more.bind("<Enter>", lambda e: more.configure(bg=T.CARD_H))
+        more.bind("<Leave>", lambda e: more.configure(bg=bg))
+        more.bind("<Button-1>", lambda e: self._menu(m, r))
+        more.pack(side="right", padx=2)
         if m.get("sha1") in self.page.updates:
             ctk.CTkButton(r, text="⬆ Atualizar", width=90, fg_color=T.ACCENT,
                           command=lambda: self.page.update_mod(m)).pack(side="right", padx=4)
         lab, col = ENV.get(m.get("env", "both"), ENV["both"])
-        ctk.CTkLabel(r, text=lab, text_color=col, font=("Segoe UI", 11)).pack(side="right",
-                                                                              padx=8)
+        label(r, lab, 11, col).pack(side="right", padx=round(8 * k))
+        txt = tk.Frame(r, bg=bg)
+        txt.pack(side="left", fill="x", expand=True)
+        label(txt, m.get("title") or m["name"], 13, T.CREAM if m["enabled"] else T.MUTED,
+              anchor="w", bold=True).pack(anchor="w")
+        sub = m.get("version") or m["file"]
+        users = req_of.get(m.get("id") or "-", [])
+        if users:
+            sub += f"   ·   necessário para {len(users)} mod(s)"
+        label(txt, sub, 11, T.MUTED, anchor="w").pack(anchor="w")
         for w in (r, txt, icon, *txt.winfo_children()):
             w.bind("<Button-3>", lambda e: self._menu(m, r, e))
             # clique no nome também marca/desmarca (Shift = vários seguidos)
             w.bind("<Button-1>", lambda e: self._click_row(key, e))
+        return r, cb, sw
 
     # ------------------------------------------------------------ seleção
     def _check(self, key, on):

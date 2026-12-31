@@ -99,6 +99,7 @@ class _Glyph(tk.Canvas):
 
 class CustomFrame:
     """Aplica a moldura no App. Use frame.body como área para o conteúdo."""
+    min_size = (860, 540)
 
     def __init__(self, app, title, icon_img=None):
         self.app = app
@@ -106,6 +107,7 @@ class CustomFrame:
             __import__("core.auth", fromlist=["settings"]).settings().get("native_frame", False)
         self.maximized = False
         self._normal_geo = None
+        self._rs_job = self._rs_to = None
         if not self.enabled:
             self.body = ctk.CTkFrame(app, fg_color=T.BG, corner_radius=0)
             self.body.pack(fill="both", expand=True)
@@ -255,7 +257,7 @@ class CustomFrame:
         side, x0, y0, gx, gy, gw, gh = self._rs
         dx, dy = e.x_root - x0, e.y_root - y0
         scale = ctk.ScalingTracker.get_window_scaling(self.app)
-        min_w, min_h = int(900 * scale), int(560 * scale)
+        min_w, min_h = (int(v * scale) for v in self.min_size)
         x, y, w, h = gx, gy, gw, gh
         if "e" in side:
             w = max(min_w, gw + dx)
@@ -267,4 +269,11 @@ class CustomFrame:
         if "n" in side:
             h = max(min_h, gh - dy)
             y = gy + gh - h
-        tk.Tk.geometry(self.app, f"{w}x{h}+{x}+{y}")
+        # o mouse manda muito mais passos do que dá para desenhar: só o mais novo vale
+        self._rs_to = f"{w}x{h}+{x}+{y}"
+        if self._rs_job is None:
+            self._rs_job = self.app.after(15, self._apply_size)
+
+    def _apply_size(self):
+        self._rs_job = None
+        tk.Tk.geometry(self.app, self._rs_to)

@@ -118,6 +118,10 @@ Sem isso, use a conta offline (singleplayer, LAN e servidores offline).
 - **FPS baixo em notebook**: confirme que está na tomada e que "Usar a placa de vídeo dedicada" foi aplicado.
 - **Erro do launcher**: ele grava `dados\erro.txt`.
 
+## Agradecimentos
+
+Ao Igor, do [Igor's Box](https://igorogamer1873.github.io/igorsbox/), cujo launcher inspirou a conferência dos mods antes de jogar. Só a ideia: o código daqui é próprio.
+
 ## Licença
 
 [MIT](LICENSE) — use, modifique e distribua à vontade, mantendo o aviso de copyright.

@@ -1324,3 +1324,23 @@ Nada que corregir
 Exportar
 Export
 Exportar
+
+O launcher abre mais rápido e trava bem menos ao redimensionar, minimizar e trocar de tela.
+The launcher opens faster and freezes much less when resizing, minimizing and switching screens.
+El launcher se abre más rápido y se congela mucho menos al redimensionar, minimizar y cambiar de pantalla.
+
+Windows com zoom (125%, 150%…): a janela abre no tamanho certo, sem botões cortados.
+Windows with zoom (125%, 150%…): the window opens at the right size, with no buttons cut off.
+Windows con zoom (125%, 150%…): la ventana se abre con el tamaño correcto, sin botones cortados.
+
+Importar modpacks do Modrinth (.mrpack) de Fabric em Instâncias → Importar modpack.
+Import Fabric modpacks from Modrinth (.mrpack) in Instances → Import modpack.
+Importa modpacks de Fabric de Modrinth (.mrpack) en Instancias → Importar modpack.
+
+Ao clicar em JOGAR, os mods são conferidos antes: se faltar algo ou houver conflito, o launcher avisa e mostra onde arrumar.
+When you click PLAY, the mods are checked first: if something is missing or conflicts, the launcher warns you and shows where to fix it.
+Al hacer clic en JUGAR, primero se revisan los mods: si falta algo o hay un conflicto, el launcher te avisa y muestra dónde arreglarlo.
+
+Mais de 140 correções em mods, servidores, datapacks, instâncias e otimização.
+More than 140 fixes in mods, servers, datapacks, instances and optimization.
+Más de 140 correcciones en mods, servidores, datapacks, instancias y optimización.

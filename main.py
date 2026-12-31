@@ -15,7 +15,8 @@ import customtkinter as ctk
 from core import i18n
 i18n.install()            # idioma (pt/en/es): traduz os textos na hora de mostrar
 
-from core import (auth, fabric, horizon, instances, launch, linuxopt, modrinth, mojang, util,
+from core import (auth, datapack, fabric, horizon, instances, launch, linuxopt, modmanager,
+                  modrinth, mojang, mrpack, util,
                   winopt)
 from ui.theme import *  # noqa: F401,F403  (cores, apply_theme, image)
 from ui import theme
@@ -91,6 +92,25 @@ def fmt_time(sec):
     return f"{h}h {m}min" if h else f"{m}min"
 
 
+class Pages(dict):
+    """Telas do launcher, montadas só na primeira vez que alguém abre (o launcher abre mais
+    rápido). `nome in pages` diz se já foi montada; pages[nome] monta se precisar."""
+
+    def __init__(self, app):
+        super().__init__()
+        self.app = app
+        self.classes = {c.__name__: c for c in (
+            HomePage, MinecraftPage, ModsPage, ServersPage, DatapackPage, NewsPage, AjustesPage,
+            AccountsPage, HelpPage)}
+
+    def __missing__(self, key):
+        parent = "MinecraftPage" if key == "PlayView" else App.NESTED.get(key, (key,))[0]
+        if parent in self or parent not in self.classes:
+            raise KeyError(key)
+        self[parent] = self.classes[parent](self.app.content, self.app)   # registra as abas dela
+        return self[key]
+
+
 class App(ctk.CTk):
     # páginas que vivem dentro de outras (aba) -> (página principal, aba)
     NESTED = {"InstancesPage": ("MinecraftPage", "Instâncias"),
@@ -98,14 +118,20 @@ class App(ctk.CTk):
               "SettingsPage": ("AjustesPage", "Configurações")}
 
     def __init__(self):
+        # antes de o Tk nascer: senão, com zoom do Windows, ele acha que a tela é menor do que é
+        # (1920x1080 em 150% virava 1280x720) e a janela abria pequena, com botões cortados
+        ctk.ScalingTracker.activate_high_dpi_awareness()
         super().__init__(fg_color=BG)
         self.title(util.APP_TITLE)
         # cabe na tela (com escala de 125%/150% a janela fica bem maior em pixels)
+        self._fit_screen()
         scale = ctk.ScalingTracker.get_window_scaling(self)
         sw, sh = self.winfo_screenwidth() / scale, self.winfo_screenheight() / scale
         w, h = int(min(1240, sw * 0.94)), int(min(780, sh * 0.86))
         self.geometry(f"{w}x{h}+{int((sw - w) / 2)}+{int(max(0, (sh - h) / 2 - 20))}")
-        self.minsize(min(1000, w), min(620, h))
+        # sempre dá para encolher um pouco, mesmo em tela pequena ou com zoom do Windows
+        CustomFrame.min_size = (min(960, int(w * 0.85)), min(560, int(h * 0.85)))
+        self.minsize(*CustomFrame.min_size)
         _with_icon(self)
         self.report_callback_exception = util.log_error     # erro num botão: dados/erro.txt
         self._q = queue.Queue()
@@ -137,16 +163,23 @@ class App(ctk.CTk):
         self.content.grid_rowconfigure(0, weight=1)
         self._build_statusbar()
 
-        self.pages = {}
-        for cls in (HomePage, MinecraftPage, ModsPage, ServersPage, DatapackPage, NewsPage,
-                    AjustesPage,
-                    AccountsPage, HelpPage):
-            p = cls(self.content, self)
-            p.grid(row=0, column=0, sticky="nsew")
-            self.pages[cls.__name__] = p
+        self.pages = Pages(self)
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self.show("HomePage")
         self.after(80, self._pump)
+        if datapack.links():     # packs vinculados a mundos: o editor sincroniza em segundo plano
+            self.after(1200, lambda: self.pages["DatapackPage"])
+
+    def _fit_screen(self):
+        """Tela pequena com zoom do Windows (ex.: 1280x720 em 150%): sem isto os botões do menu e
+        das páginas ficavam fora da janela. Diminui a interface só o quanto precisa."""
+        scale = ctk.ScalingTracker.get_window_scaling(self)
+        f = min(1, self.winfo_screenwidth() / scale / 1240, self.winfo_screenheight() / scale / 720)
+        f = max(f, 1 / scale, 0.6) if scale > 1 else 1
+        if f < 0.98:
+            ctk.set_widget_scaling(f)
+            ctk.set_window_scaling(f)
+            self._set_scaled_min_max()        # o customtkinter só soltaria o tamanho 1 s depois
 
     # ------------------------------------------------------------ infraestrutura
     def ui(self, fn, *a):
@@ -305,7 +338,7 @@ class App(ctk.CTk):
             b.configure(fg_color=CARD if sel else "transparent",
                         text_color=GOLD if sel else CREAM)
         page = self.pages[key]
-        page.tkraise()
+        theme.only({k: p for k, p in self.pages.items() if k in self.pages.classes}, key)
         if tab and hasattr(page, "select"):
             page.select(tab)
         elif hasattr(page, "on_show"):
@@ -352,7 +385,8 @@ class App(ctk.CTk):
             b.stop()
         network.PLAYIT.stop()
         try:
-            self.pages["DatapackPage"].stop()
+            if "DatapackPage" in self.pages:
+                self.pages["DatapackPage"].stop()
         except Exception:
             pass
         super().destroy()
@@ -467,7 +501,38 @@ class App(ctk.CTk):
         self.bg(r.stop, done)
 
     # ------------------------------------------------------------ jogar
-    def play(self, cfg):
+    def _play_checked(self, cfg):
+        """Antes de abrir o jogo: os mods ligados funcionam juntos? Com problema, pergunta."""
+        name = cfg["name"]
+        folder = os.path.join(instances.game_dir(name), "mods")
+
+        def check():
+            if not os.path.isdir(folder):
+                return []
+            return modmanager.problems(modmanager.list_mods(folder), cfg["mc_version"])
+
+        def done(probs):
+            if not probs:
+                self.play(cfg, checked=True)
+                return
+            text = "\n".join("• " + i18n.tr(p["text"]) for p in probs[:6])
+            if len(probs) > 6:
+                text += "\n" + i18n.tr(f"… e mais {len(probs) - 6}")
+            r = messagebox.askyesnocancel(
+                "Conferir os mods", i18n.tr("O jogo pode não abrir com estes problemas:") +
+                f"\n\n{text}\n\n" +
+                i18n.tr("Sim = ver e arrumar\nNão = jogar assim mesmo"))
+            if r:
+                self.show("ModsPage")
+                pg = self.pages["ModsPage"]
+                pg.select_instance(name)
+                pg.view("prob")
+            elif r is False:
+                self.play(cfg, checked=True)
+        self.status.configure(text="Conferindo os mods…")
+        self.task(check, done, "Não foi possível conferir os mods")
+
+    def play(self, cfg, checked=False):
         name = cfg["name"]
         if name in self.running and self.running[name].poll() is None:
             messagebox.showinfo("Já aberto", f"'{name}' já está rodando.")
@@ -492,6 +557,9 @@ class App(ctk.CTk):
                 messagebox.showwarning("Conta", "Entre com a conta Microsoft ou adicione um nick "
                                                 "offline antes de jogar.")
                 self.show("AccountsPage")
+                return
+            if not checked and cfg["loader"] in ("fabric", "quilt", "forge", "neoforge"):
+                self._play_checked(cfg)
                 return
             self.game_logs[name] = []
             logs = self.game_logs[name]
@@ -561,7 +629,10 @@ class InstancesPage(ctk.CTkFrame):
         ctk.CTkButton(top, text="⬇ Importar do Minecraft", height=38, fg_color=CARD,
                       hover_color=PANEL, command=lambda: ImportMinecraftDialog(self.app, self)
                       ).pack(side="right", padx=8)
-        ctk.CTkButton(top, text="📁 Pasta", width=90, height=38, fg_color=CARD, hover_color=PANEL,
+        ctk.CTkButton(top, text="📦 Importar modpack", height=38, fg_color=CARD,
+                      hover_color=PANEL, command=self.import_modpack).pack(side="right",
+                                                                           padx=(8, 0))
+        ctk.CTkButton(top, text="📁", width=42, height=38, fg_color=CARD, hover_color=PANEL,
                       command=lambda: open_folder(util.INSTANCES)).pack(side="right")
         self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.list.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 12))
@@ -570,6 +641,29 @@ class InstancesPage(ctk.CTkFrame):
 
     def on_show(self):
         self.refresh()
+
+    def import_modpack(self):
+        path = filedialog.askopenfilename(
+            title="Escolha o modpack (.mrpack)", filetypes=[("Modpack do Modrinth", "*.mrpack")])
+        if not path:
+            return
+        try:
+            info = mrpack.read_info(path)
+        except (mrpack.PackError, OSError) as e:
+            messagebox.showerror("Importar modpack", str(e))
+            return
+        if not messagebox.askyesno(
+                "Importar modpack", f"{info['name']} {info['version']}\n"
+                f"Minecraft {info['mc_version']} · {info['loader']} · {len(info['files'])} mods"
+                "\n\nCriar uma instância nova com este modpack?"):
+            return
+
+        def done(cfg):
+            self.app.instances_changed()
+            messagebox.showinfo("Importar modpack", f"Pronto! A instância '{cfg['name']}' foi "
+                                                    "criada.")
+        self.app.task(lambda: mrpack.install(path, self.app.progress), done,
+                      "Não foi possível importar o modpack")
 
     def refresh(self):
         for w in self.list.winfo_children():
@@ -1922,7 +2016,7 @@ class MinecraftPage(ctk.CTkFrame):
         b = self.tab_btns[tab]
         self.update_idletasks()
         self.underline.place(in_=b, relx=0, rely=1.0, relwidth=1, anchor="sw")
-        self.views[tab].tkraise()
+        theme.only(self.views, tab)
         v = self.views[tab]
         if isinstance(v, NotesView) and not self.app.busy and not v.side.winfo_children():
             v.loaded = False              # a última tentativa foi recusada ou falhou
@@ -2014,7 +2108,7 @@ class AjustesPage(ctk.CTkFrame):
         self.current = tab
         self.seg.set(tab)
         v = self.views[tab]
-        v.tkraise()
+        theme.only(self.views, tab)
         if hasattr(v, "on_show"):
             v.on_show()
 

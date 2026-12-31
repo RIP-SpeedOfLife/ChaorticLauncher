@@ -16,7 +16,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 APP_NAME = "ChaorticLauncher"
 APP_TITLE = "Chaortic Launcher"
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.1.1"
 USER_AGENT = f"{APP_NAME}/{APP_VERSION} (launcher pessoal)"
 
 
