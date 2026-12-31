@@ -333,7 +333,17 @@ class App(ctk.CTk):
         ctk.CTkFrame(sb, height=2, fg_color=CARD).pack(side="bottom", fill="x", padx=12, pady=6)
         logo = image("logo_small.png", (138, 92))
         if logo:
-            ctk.CTkLabel(sb, text="", image=logo).pack(side="bottom", pady=(4, 0))
+            pic = ctk.CTkLabel(sb, text="", image=logo)
+
+            def fit(_e=None):                 # em janela baixa o logo sai em vez de ficar cortado
+                k = ctk.ScalingTracker.get_widget_scaling(sb)
+                room = sb.winfo_height() - sum(w.winfo_reqheight() + 4 for w in sb.winfo_children()
+                                               if w is not pic and w.winfo_manager() == "pack")
+                if room < 120 * k:
+                    pic.pack_forget()
+                elif not pic.winfo_manager():
+                    pic.pack(side="bottom", pady=(4, 0))
+            sb.bind("<Configure>", fit, add="+")
         self.refresh_account_label()
 
     def _nav_button(self, parent, key, emoji, label, img):

@@ -30,9 +30,9 @@ Nada para desfazer.
 Nothing to undo.
 Nada que deshacer.
 
-Marque os mods para ligar/desligar vários de uma vez  ·  Ctrl+A tudo, Espaço liga/desliga, Del desinstala, Ctrl+Z desfaz
-Tick mods to turn several on/off at once  ·  Ctrl+A all, Space on/off, Del uninstalls, Ctrl+Z undoes
-Marca mods para activar/desactivar varios a la vez  ·  Ctrl+A todo, Espacio activa/desactiva, Supr desinstala, Ctrl+Z deshace
+Ctrl+A · Espaço · Del · Ctrl+Z
+Ctrl+A · Space · Del · Ctrl+Z
+Ctrl+A · Espacio · Supr · Ctrl+Z
 
 Vida (20 = cheia)
 Health (20 = full)

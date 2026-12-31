@@ -557,9 +557,8 @@ class ModsList(ctk.CTkFrame):
         self.profile = ctk.CTkOptionMenu(bar2, values=["Perfil…"], width=170, fg_color=T.CARD,
                                          button_color=T.CARD_H, command=self._profile)
         self.profile.pack(side="right", padx=6)
-        ctk.CTkLabel(bar2, text="Marque os mods para ligar/desligar vários de uma vez  ·  "
-                                "Ctrl+A tudo, Espaço liga/desliga, Del desinstala, Ctrl+Z desfaz",
-                     text_color=T.MUTED, font=("Segoe UI", 11)).pack(side="left", padx=10)
+        ctk.CTkLabel(bar2, text="Ctrl+A · Espaço · Del · Ctrl+Z", text_color=T.MUTED,
+                     font=("Segoe UI", 11)).pack(side="left", padx=10)
         self.selbar_anchor = bar2
         self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
         self.list.pack(fill="both", expand=True, padx=8, pady=(0, 8))

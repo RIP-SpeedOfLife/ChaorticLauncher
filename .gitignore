@@ -12,5 +12,6 @@ __pycache__/
 *.pyc
 # arquivos de trabalho
 PROMPT_CLAUDE_CODE.md
+PLANO_ANDROID_E_OTIMIZACAO.md
 *.chaortic_tmp
 .vscode/
