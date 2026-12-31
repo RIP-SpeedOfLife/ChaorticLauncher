@@ -632,3 +632,6 @@ Template desconhecido.
 Unknown template.
 Plantilla desconocida.
 
+A porta {0} não é válida. Use um número entre 1024 e 65535 em Configurações do servidor.
+Port {0} is not valid. Use a number from 1024 to 65535 in the server's Settings.
+El puerto {0} no es válido. Usa un número entre 1024 y 65535 en Configuración del servidor.

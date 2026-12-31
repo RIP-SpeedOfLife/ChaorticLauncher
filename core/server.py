@@ -51,15 +51,20 @@ def server_dir(name):
 
 def list_servers():
     out = []
-    for p in sorted(glob.glob(os.path.join(SERVERS, "*", CFG_NAME))):
-        cfg = util.read_json(p)
+    for p in sorted(glob.glob(os.path.join(glob.escape(SERVERS), "*", CFG_NAME))):
+        cfg = get(os.path.basename(os.path.dirname(p)))
         if cfg:
             out.append(cfg)
     return out
 
 
 def get(name):
-    return util.read_json(os.path.join(server_dir(name), CFG_NAME))
+    """Configuração do servidor, ou None se não existir ou estiver fora do formato."""
+    cfg = util.read_dict(os.path.join(server_dir(name), CFG_NAME))
+    if cfg.get("kind") not in KINDS or not isinstance(cfg.get("mc_version"), str):
+        return None
+    cfg["name"] = name
+    return cfg
 
 
 def save(cfg):
@@ -67,7 +72,7 @@ def save(cfg):
 
 
 def _safe_name(name):
-    name = re.sub(r'[<>:"/\\|?*]', "", name).strip().rstrip(".")
+    name = re.sub(r'[<>:"/\\|?*]', "", name).strip(" .")[:60].strip(" .")
     if not name:
         raise ValueError("Dê um nome para o servidor.")
     base, n = name, 2
@@ -168,26 +173,33 @@ def _console_java(path):
 
 
 # ---------------------------------------------------------------- propriedades
-def read_properties(name):
+def _properties_lines(name):
+    """(linhas, codificação) do server.properties: UTF-8 ou, nos antigos, Latin-1."""
     path = os.path.join(server_dir(name), "server.properties")
+    if not os.path.isfile(path):
+        return [], "utf-8"
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        text, enc = raw.decode("utf-8"), "utf-8"
+    except UnicodeDecodeError:
+        text, enc = raw.decode("latin-1"), "latin-1"
+    return text.replace("\r\n", "\n").rstrip("\n").split("\n") if text else [], enc
+
+
+def read_properties(name):
     props = {}
-    if os.path.isfile(path):
-        with open(path, encoding="utf-8", errors="replace") as f:
-            for line in f:
-                line = line.rstrip("\n")
-                if line and not line.lstrip().startswith("#") and "=" in line:
-                    k, v = line.split("=", 1)
-                    props[k.strip()] = v
+    for line in _properties_lines(name)[0]:
+        if line and not line.lstrip().startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            props[k.strip()] = v
     return props
 
 
 def write_properties(name, changes):
     """Atualiza só as chaves pedidas, mantendo comentários e a ordem do arquivo."""
     path = os.path.join(server_dir(name), "server.properties")
-    lines = []
-    if os.path.isfile(path):
-        with open(path, encoding="utf-8", errors="replace") as f:
-            lines = f.read().splitlines()
+    lines, enc = _properties_lines(name)
     left = dict(changes)
     for i, line in enumerate(lines):
         if "=" in line and not line.lstrip().startswith("#"):
@@ -195,8 +207,13 @@ def write_properties(name, changes):
             if k in left:
                 lines[i] = f"{k}={left.pop(k)}"
     lines += [f"{k}={v}" for k, v in left.items()]
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+    text = "\n".join(lines) + "\n"
+    try:
+        text.encode(enc)
+    except UnicodeEncodeError:
+        enc = "utf-8"
+    with open(path, "w", encoding=enc) as f:
+        f.write(text)
 
 
 def accept_eula(name):
@@ -264,20 +281,28 @@ def delete(name, to_trash=True):
             os.path.normcase(os.path.abspath(SERVERS)):
         raise ValueError("Pasta de servidor inválida.")
     dest = os.path.join(DATA, "lixeira", time.strftime("%Y-%m-%d_%H%M%S") + "_servidor_" + name)
+    while os.path.exists(dest):
+        dest += "_"
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    shutil.move(d, dest)
+    util.move_whole(d, dest)
     return dest
 
 
 # ---------------------------------------------------------------- rodar
+def valid_port(port):
+    return str(port).isascii() and str(port).isdigit() and 1024 <= int(port) <= 65535
+
+
 def port_free(port):
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) if os.name != "nt" else None
-        try:
-            s.bind(("0.0.0.0", int(port)))
-            return True
-        except OSError:
-            return False
+    """Livre em todas as placas e também só em 127.0.0.1 (onde fica um servidor com túnel)."""
+    for ip in ("0.0.0.0", "127.0.0.1"):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1) if os.name != "nt" else None
+            try:
+                s.bind((ip, int(port)))
+            except (OSError, OverflowError, ValueError):
+                return False
+    return True
 
 
 def lan_ip():
@@ -300,6 +325,10 @@ class Running:
         self.ready = False
         self.players = set()
         self.started = time.time()
+        self.net = {}
+        self.received = 0                       # linhas do console desde o começo
+        self.port_map = None                    # PortMap no modo "aberto"
+        self.finished = threading.Event()       # processo fechado e listeners avisados
         threading.Thread(target=self._read, daemon=True).start()
 
     def _read(self):
@@ -315,6 +344,7 @@ class Running:
             m = left.search(line)
             if m:
                 self.players.discard(m.group(1))
+            self.received += 1
             self.lines.append(line)
             if len(self.lines) > 5000:
                 del self.lines[:1000]
@@ -329,6 +359,7 @@ class Running:
                 fn(None)
             except Exception:
                 pass
+        self.finished.set()
 
     def alive(self):
         return self.proc.poll() is None
@@ -338,18 +369,99 @@ class Running:
             return
         command = command.strip().lstrip("/")
         if command:
-            self.proc.stdin.write(command + "\n")
-            self.proc.stdin.flush()
+            try:
+                self.proc.stdin.write(command + "\n")
+                self.proc.stdin.flush()
+            except (OSError, ValueError):
+                pass                              # fechou nesse instante
 
-    def stop(self, timeout=60):
-        """Salva o mundo e fecha (comando stop). Só força se travar."""
-        if not self.alive():
-            return
+    def stop(self, timeout=60, limit=300):
+        """Salva o mundo e fecha (comando stop), e fecha a porta do roteador. Nunca mata o
+        processo: espera enquanto ele mostrar atividade (console ou CPU), até 'limit' segundos.
+        Devolve False se ele ficou 'timeout' segundos parado ou passou do limite: aí quem
+        chamou pergunta antes de usar kill()."""
         self.send("stop")
-        try:
-            self.proc.wait(timeout)
-        except subprocess.TimeoutExpired:
+        begin = last = time.time()
+        seen = (self.received, _cpu_seconds(self.proc))
+        while self.alive():
+            try:
+                self.proc.wait(1)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            now, cur = time.time(), (self.received, _cpu_seconds(self.proc))
+            if cur[0] != seen[0] or cur[1] - seen[1] > 0.5:
+                last, seen = now, cur
+            if now - last > timeout or now - begin > limit:
+                return False
+        self._after_exit()
+        return True
+
+    def kill(self):
+        """Força o fechamento (o que não foi salvo se perde): só depois de perguntar."""
+        if self.alive():
             self.proc.kill()
+        self._after_exit()
+
+    def _after_exit(self):
+        if self.port_map:
+            self.port_map.close()
+        self.finished.wait(30)
+
+
+def _cpu_seconds(proc):
+    """Tempo de CPU que o processo já usou (0 se não der para saber)."""
+    try:
+        if util.os_name() == "windows":
+            import ctypes
+            t = [ctypes.c_ulonglong() for _ in range(4)]
+            if ctypes.windll.kernel32.GetProcessTimes(ctypes.c_void_p(int(proc._handle)),
+                                                      *[ctypes.byref(x) for x in t]):
+                return (t[2].value + t[3].value) / 1e7
+        elif util.os_name() == "linux":
+            with open(f"/proc/{proc.pid}/stat") as f:
+                p = f.read().rsplit(")", 1)[1].split()
+            return (int(p[11]) + int(p[12])) / os.sysconf("SC_CLK_TCK")
+    except Exception:
+        pass
+    return 0
+
+
+class PortMap:
+    """Porta aberta no roteador (UPnP) enquanto o servidor está ligado: abre em segundo plano,
+    renova o prazo e fecha uma vez só, mesmo que o pedido de abrir ainda esteja no ar."""
+
+    def __init__(self, run, port, desc):
+        self.run, self.port, self.desc = run, port, desc
+        self.ending = threading.Event()
+        self.closed = False
+        self._lock = threading.Lock()
+        self._thread = threading.Thread(target=self._keep, daemon=True)
+        self._thread.start()
+
+    def _keep(self):
+        from . import network
+        opened = False
+        while not self.ending.is_set():
+            try:
+                self.run.net["public_ip"] = network.upnp_open(self.port, self.desc)
+                self.run.net["error"] = None
+                opened = True
+            except Exception as e:
+                if not opened:
+                    self.run.net["error"] = str(e)
+                    return
+            self.ending.wait(network.UPNP_LEASE / 2)
+
+    def close(self):
+        from . import network
+        self.ending.set()
+        with self._lock:                  # quem chega depois espera o fechamento terminar
+            if not self.closed:
+                self._thread.join(30)
+                if not network.upnp_close(self.port):
+                    network.upnp_close(self.port)
+                self.closed = True
 
 
 def start(cfg, progress):
@@ -362,7 +474,10 @@ def start(cfg, progress):
     want_ip = "127.0.0.1" if mode == "tunnel" else ""
     if read_properties(name).get("server-ip", "") != want_ip:
         write_properties(name, {"server-ip": want_ip})
-    port = read_properties(name).get("server-port", "25565") or "25565"
+    port = read_properties(name).get("server-port", "25565").strip() or "25565"
+    if not (port.isascii() and port.isdigit() and 0 < int(port) < 65536):
+        raise RuntimeError(f"A porta {port} não é válida. Use um número entre 1024 e 65535 em "
+                           "Configurações do servidor.")
     if not port_free(port):
         raise RuntimeError(f"A porta {port} já está em uso (outro servidor aberto?). Troque a "
                            "porta em Configurações do servidor ou feche o outro.")
@@ -374,7 +489,7 @@ def start(cfg, progress):
     java = _console_java(mojang.ensure_java(cfg.get("java") or java_for(cfg["mc_version"]),
                                             progress))
     ram = int(cfg.get("ram_mb", 2048))
-    cmd = [java, f"-Xms{ram}M", f"-Xmx{ram}M"] + AIKAR + cfg.get("jvm_extra", "").split() + \
+    cmd = [java] + util.java_flags(ram, ram, AIKAR, cfg.get("jvm_extra")) + \
         ["-jar", cfg.get("jar", "server.jar"), "--nogui"]
     progress(f"Iniciando o servidor {name}...", 1.0)
     flags = NO_WINDOW if util.os_name() == "windows" else 0
@@ -387,21 +502,18 @@ def start(cfg, progress):
     from . import network
     run.net = {"mode": mode, "port": int(port), "public_ip": None, "error": None}
     if mode == "tunnel":
-        try:
-            network.PLAYIT.start(progress)
-        except Exception as e:
-            run.net["error"] = str(e)
-    elif mode == "open":
-        def open_port():
+        def open_tunnel():            # pode baixar o agente: o servidor já aparece como ligado
             try:
-                run.net["public_ip"] = network.upnp_open(int(port), f"Chaortic {name}")
+                network.PLAYIT.start()
             except Exception as e:
                 run.net["error"] = str(e)
-        threading.Thread(target=open_port, daemon=True).start()
+        threading.Thread(target=open_tunnel, daemon=True).start()
+    elif mode == "open":
+        run.port_map = PortMap(run, int(port), f"Chaortic {name}")
 
         def close_port(line):
             if line is None:
-                network.upnp_close(int(port))
+                run.port_map.close()
         run.listeners.append(close_port)
     if vanilla_pending:
         def after_first_run(line):
@@ -433,7 +545,13 @@ def toggle_addon(cfg, file):
     d = addons_dir(cfg)
     src = os.path.join(d, file)
     dst = src[:-9] if file.endswith(".disabled") else src + ".disabled"
+    if os.path.exists(dst):               # as duas cópias juntas: a outra vai para a lixeira
+        util.to_trash(dst, "servidor")
     os.replace(src, dst)
+
+
+def remove_addon(cfg, file):
+    return util.to_trash(os.path.join(addons_dir(cfg), file), "servidor")
 
 
 def addon_loader(cfg):
@@ -448,9 +566,9 @@ def world_dir(cfg):
 
 def player_files(world):
     """Arquivos de jogador (.dat) de um mundo — servidores e singleplayer."""
-    pats = [os.path.join(world, "playerdata", "*.dat"),
-            os.path.join(world, "players", "data", "*.dat"),
-            os.path.join(world, "players", "*.dat")]            # versões muito antigas (nome)
+    pats = [os.path.join(glob.escape(world), "playerdata", "*.dat"),
+            os.path.join(glob.escape(world), "players", "data", "*.dat"),
+            os.path.join(glob.escape(world), "players", "*.dat")]   # versões muito antigas
     out = []
     for p in pats:
         out += [f for f in glob.glob(p) if not f.endswith(".bak")]

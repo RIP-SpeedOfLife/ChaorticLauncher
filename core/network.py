@@ -31,7 +31,10 @@ PLAYIT_REPO = "https://api.github.com/repos/playit-cloud/playit-agent/releases/l
 PLAYIT_SIGNER = "Developed Methods LLC"
 NO_WINDOW = 0x08000000
 LAN_GROUP, LAN_PORT = "224.0.2.60", 4445
-ADDR_RE = re.compile(r"\b([a-z0-9.-]+\.(?:joinmc\.link|ply\.gg|playit\.gg|playit\.plus)"
+UPNP_LEASE = 3600        # segundos; renovado enquanto o servidor estiver ligado
+# api.playit.gg, www.playit.gg etc. são do próprio serviço, não endereços de túnel
+ADDR_RE = re.compile(r"(?<![\w.-])((?!(?:api|www|ping|control|login|support|blog|status)\.)"
+                     r"[a-z0-9.-]+\.(?:joinmc\.link|ply\.gg|playit\.gg|playit\.plus)"
                      r"(?::\d{2,5})?)\b", re.I)
 CLAIM_RE = re.compile(r"https://playit\.gg/claim/[A-Za-z0-9_-]+")
 
@@ -43,24 +46,36 @@ def make_code(name, address):
 
 
 def parse_code(text):
-    """Aceita CHAOS-..., ou um endereço puro (host, host:porta). Devolve {name, host, port}."""
+    """Aceita CHAOS-..., ou um endereço puro (host, host:porta). Devolve {name, host, port}.
+    Qualquer coisa inválida (ou vazia) vira ValueError."""
     t = (text or "").strip()
     if t.upper().startswith("CHAOS-"):
         b = t[6:]
         b += "=" * (-len(b) % 4)
-        d = json.loads(base64.urlsafe_b64decode(b.encode()).decode())
-        name, addr = d.get("n") or "Servidor de amigo", d.get("a", "")
+        try:
+            d = json.loads(base64.urlsafe_b64decode(b.encode()).decode())
+        except ValueError:
+            d = None
+        if not isinstance(d, dict) or not isinstance(d.get("a"), str) or \
+                not isinstance(d.get("n") or "", str):
+            raise ValueError("Código ou endereço inválido.")
+        name, addr = d.get("n") or "Servidor de amigo", d["a"]
     else:
         name, addr = "Servidor de amigo", t
     addr = addr.strip().replace("minecraft://", "")
-    if not re.match(r"^[A-Za-z0-9.\-\[\]:]+$", addr or "-"):
+    if not re.match(r"^[A-Za-z0-9.\-\[\]:]+$", addr) or not re.search(r"[A-Za-z0-9]", addr):
         raise ValueError("Código ou endereço inválido.")
     host, port = addr, 25565
-    if addr.count(":") == 1:
+    v6 = re.match(r"^\[([0-9A-Fa-f:.]+)\](?::(\d+))?$", addr)
+    if v6:
+        host, port = v6.group(1), int(v6.group(2) or 25565)
+    elif addr.count(":") == 1:
         host, p = addr.split(":")
         if not p.isdigit():
             raise ValueError("Porta inválida.")
         port = int(p)
+    if not host.strip(".-"):
+        raise ValueError("Código ou endereço inválido.")
     if not (0 < port < 65536):
         raise ValueError("Porta inválida.")
     return {"name": name[:40], "host": host, "port": port}
@@ -120,15 +135,20 @@ class Playit:
         self.claim_url = None
         self.addresses = []
         self.listeners = []
+        self._starting = threading.Lock()
 
     def alive(self):
         return self.proc is not None and self.proc.poll() is None
 
     def start(self, progress=lambda *a: None):
+        with self._starting:              # dois servidores ligando juntos: um agente só
+            self._start(progress)
+
+    def _start(self, progress):
         if self.alive():
             return
         exe = ensure_playit(progress)
-        self.lines, self.claim_url = [], None
+        self.lines, self.claim_url, self.addresses = [], None, []
         self.proc = subprocess.Popen([exe, "--stdout"], cwd=TOOLS, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      text=True, encoding="utf-8", errors="replace",
@@ -194,6 +214,103 @@ def lan_ip():
         s.close()
 
 
+# ------------------------------------------------------------------ DNS (registro SRV)
+def _srv_windows(name):
+    import ctypes
+
+    class SRV(ctypes.Structure):
+        _fields_ = [("pNext", ctypes.c_void_p), ("pName", ctypes.c_wchar_p),
+                    ("wType", ctypes.c_ushort), ("wDataLength", ctypes.c_ushort),
+                    ("flags", ctypes.c_ulong), ("ttl", ctypes.c_ulong),
+                    ("reserved", ctypes.c_ulong), ("target", ctypes.c_wchar_p),
+                    ("priority", ctypes.c_ushort), ("weight", ctypes.c_ushort),
+                    ("port", ctypes.c_ushort), ("pad", ctypes.c_ushort)]
+    dns = ctypes.WinDLL("dnsapi")
+    first = ctypes.c_void_p()
+    if dns.DnsQuery_W(ctypes.c_wchar_p(name), 33, 0, None, ctypes.byref(first), None):
+        return []
+    out, p = [], first.value
+    try:
+        while p:
+            r = ctypes.cast(p, ctypes.POINTER(SRV)).contents
+            if r.wType == 33:
+                out.append((r.priority, -r.weight, r.target, r.port))
+            p = r.pNext
+    finally:
+        dns.DnsRecordListFree(first, 1)
+    return out
+
+
+def _dns_name(data, i):
+    """Nome dentro de uma resposta DNS (com ponteiros). Devolve (nome, posição depois dele)."""
+    parts, end = [], None
+    for _ in range(128):
+        n = data[i]
+        if n >= 0xC0:
+            end = end or i + 2
+            i = (n & 0x3F) << 8 | data[i + 1]
+        elif n == 0:
+            return ".".join(parts), end or i + 1
+        else:
+            parts.append(data[i + 1:i + 1 + n].decode("ascii", "replace"))
+            i += 1 + n
+    raise ValueError("resposta DNS inválida")
+
+
+def _srv_answers(data, qid):
+    if len(data) < 12 or struct.unpack(">H", data[:2])[0] != qid:
+        return []
+    qd, an = struct.unpack(">HH", data[4:8])
+    i, out = 12, []
+    for _ in range(qd):
+        i = _dns_name(data, i)[1] + 4
+    for _ in range(an):
+        i = _dns_name(data, i)[1]
+        typ, _cls, _ttl, size = struct.unpack(">HHIH", data[i:i + 10])
+        i += 10
+        if typ == 33:
+            pri, weight, port = struct.unpack(">HHH", data[i:i + 6])
+            out.append((pri, -weight, _dns_name(data, i + 6)[0], port))
+        i += size
+    return out
+
+
+def _srv_resolv(name):
+    """Mac/Linux: pergunta ao servidor de DNS de /etc/resolv.conf."""
+    with open("/etc/resolv.conf", encoding="utf-8", errors="replace") as f:
+        servers = re.findall(r"(?m)^\s*nameserver\s+([0-9.]+)\s*$", f.read())
+    qid = int.from_bytes(os.urandom(2), "big")
+    q = struct.pack(">HHHHHH", qid, 0x0100, 1, 0, 0, 0) + b"".join(
+        bytes([len(x)]) + x.encode("ascii") for x in name.split(".")) + b"\0\0\x21\0\1"
+    for ip in servers[:2]:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.settimeout(3)
+            try:
+                s.connect((ip, 53))
+                s.send(q)
+                return _srv_answers(s.recv(4096), qid)
+            except socket.timeout:
+                pass
+    return []
+
+
+def resolve_srv(host, port):
+    """Como o Minecraft: na porta padrão, _minecraft._tcp.<host> pode apontar para outro
+    endereço (é assim no playit.gg). Sem registro, devolve o que recebeu."""
+    if port != 25565 or ":" in host or re.fullmatch(r"[0-9.]+", host) or "." not in host:
+        return host, port
+    try:
+        found = (_srv_windows if util.os_name() == "windows" else _srv_resolv)(
+            "_minecraft._tcp." + host.rstrip("."))
+        if found:
+            _p, _w, target, p = min(found)
+            if target.strip("."):
+                return target.rstrip("."), p
+    except (OSError, ValueError, IndexError, struct.error, UnicodeError, AttributeError):
+        pass
+    return host, port
+
+
 class LanBridge:
     """Faz um servidor remoto aparecer em "Jogos em LAN" deste PC.
     Proxy local -> endereço do amigo, e anúncio LAN do Minecraft (224.0.2.60:4445).
@@ -245,7 +362,7 @@ class LanBridge:
 
     def _pipe_pair(self, c):
         try:
-            r = socket.create_connection((self.host, self.port), timeout=15)
+            r = socket.create_connection(resolve_srv(self.host, self.port), timeout=15)
             r.settimeout(None)
         except OSError:
             c.close()
@@ -282,7 +399,7 @@ class LanBridge:
 
 def ping(host, port, timeout=5):
     try:
-        with socket.create_connection((host, port), timeout=timeout):
+        with socket.create_connection(resolve_srv(host, port), timeout=timeout):
             return True
     except OSError:
         return False
@@ -294,7 +411,14 @@ def add_to_server_list(game_dir, name, address):
     from . import nbt
     path = os.path.join(game_dir, "servers.dat")
     if os.path.isfile(path):
-        root, info = nbt.load(path)
+        try:
+            root, info = nbt.load(path)
+            if root.type != nbt.COMPOUND:
+                raise ValueError(path)
+        except Exception as e:
+            raise ValueError("A lista do Multijogador desta instância (servers.dat) está "
+                             "estragada. Não mexi nela: renomeie ou apague o arquivo e tente de "
+                             "novo.") from e
     else:
         root = nbt.Tag(nbt.COMPOUND, {"servers": nbt.Tag(nbt.LIST, [], nbt.COMPOUND)})
         info = {"name": "", "compression": "none", "path": path}
@@ -360,10 +484,18 @@ def _soap(action, args):
 
 
 def upnp_open(port, desc="Chaortic Launcher"):
-    _soap("AddPortMapping", [("NewRemoteHost", ""), ("NewExternalPort", port),
-                             ("NewProtocol", "TCP"), ("NewInternalPort", port),
-                             ("NewInternalClient", lan_ip()), ("NewEnabled", 1),
-                             ("NewPortMappingDescription", desc), ("NewLeaseDuration", 0)])
+    """Abre a porta por UPNP_LEASE segundos (quem chama renova): se o PC cair, ela fecha
+    sozinha. Alguns roteadores só aceitam sem prazo (0)."""
+    def ask(lease):
+        _soap("AddPortMapping", [("NewRemoteHost", ""), ("NewExternalPort", port),
+                                 ("NewProtocol", "TCP"), ("NewInternalPort", port),
+                                 ("NewInternalClient", lan_ip()), ("NewEnabled", 1),
+                                 ("NewPortMappingDescription", desc),
+                                 ("NewLeaseDuration", lease)])
+    try:
+        ask(UPNP_LEASE)
+    except util.urllib.error.HTTPError:
+        ask(0)
     return public_ip()
 
 
