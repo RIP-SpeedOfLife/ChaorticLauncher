@@ -42,7 +42,7 @@ final class Installer {
 
     private static final int THREADS = 4;
     private final File root;
-    private final Progress progress;
+    final Progress progress;
     private volatile boolean stop;
     private final AtomicLong done = new AtomicLong();
     private volatile long total;
@@ -100,7 +100,7 @@ final class Installer {
         if (!ok.exists() && !ok.createNewFile()) throw new IOException("marker");
     }
 
-    private void check() throws Canceled {
+    void check() throws Canceled {
         if (stop) throw new Canceled();
     }
 
@@ -197,7 +197,7 @@ final class Installer {
         return hex(md.digest());
     }
 
-    private static String hex(byte[] d) {
+    static String hex(byte[] d) {
         StringBuilder s = new StringBuilder(d.length * 2);
         for (byte x : d) s.append(Character.forDigit((x >> 4) & 15, 16)).append(Character.forDigit(x & 15, 16));
         return s.toString();

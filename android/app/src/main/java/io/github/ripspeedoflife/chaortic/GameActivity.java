@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "3";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "4";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
@@ -108,32 +108,42 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     // ---------- preparar ----------
     private Runnable prepare(String id, String nick) throws Exception {
-        File files = getFilesDir(), jre = new File(files, "jre8"), lwjgl = new File(files, "lwjgl");
+        File files = getFilesDir(), lwjgl = new File(files, "lwjgl"), lwjgl34 = new File(files, "lwjgl34");
         File mark = new File(files, "pecas.txt");
-        String abi = new File(getApplicationInfo().nativeLibraryDir).getName();
+        String natives = getApplicationInfo().nativeLibraryDir, abi = cpu(this);
         String stamp = PIECES + " " + abi;
         if (!mark.isFile() || !Installer.read(mark).equals(stamp)) {
-            wipe(jre);
-            wipe(lwjgl);
-            unzip("pecas/jre8.zip.xz", jre);
+            for (File d : new File[]{Jre.dir(files, 8), lwjgl, lwjgl34}) Jre.wipe(d);
+            unzip("pecas/jre8.zip.xz", Jre.dir(files, 8));
             unzip("pecas/lwjgl.zip", lwjgl);
+            unzip("pecas/lwjgl34.zip", lwjgl34);
             write(mark, stamp);
         }
         File root = DownloadService.root(this), game = dir(this), tmp = new File(getCacheDir(), "jogo");
         for (File d : new File[]{game, tmp}) if (!d.isDirectory() && !d.mkdirs()) throw new IOException(d.getPath());
         JSONObject v = new JSONObject(Installer.read(Mojang.jsonFile(root, id)));
         Installer.complete(root, v);
+        int major = Jre.need(v);
+        boolean new34 = Launch.lwjgl(v) == 34;
+        int[] last = {-1};
+        Jre.install(new Installer(root, (d, t) -> {
+            int p = (int) (d * 100 / t);
+            if (p == last[0]) return;
+            last[0] = p;
+            runOnUiThread(() -> status.setText(getString(R.string.downloading, "Java " + major, p)));
+        }), files, major, abi);
+        if (last[0] >= 0) runOnUiThread(() -> status.setText(R.string.opening));
+        File jre = Jre.dir(files, major);
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         getSystemService(ActivityManager.class).getMemoryInfo(m);
-        String natives = getApplicationInfo().nativeLibraryDir;
-        Launch l = new Launch(v, root, game, lwjgl, natives, tmp, nick, Launch.ram(m.totalMem >> 20));
+        Launch l = new Launch(v, root, game, new34 ? lwjgl34 : lwjgl, new34 ? lwjgl34.getPath() : natives, natives, tmp, nick, Launch.ram(m.totalMem >> 20));
         File options = new File(game, "options.txt");
         String lang = Locale.getDefault().getLanguage();
         String first = Launch.firstOptions(id, lang.equals("pt") ? "pt_br" : lang.equals("es") ? "es_es" : "en_us");
         if (!options.exists() && first != null) write(options, first);
 
-        File libs = new File(jre, "lib/" + (abi.startsWith("arm64") ? "aarch64" : "amd64"));
-        String[] load = {"jli/libjli", "server/libjvm", "libverify", "libjava", "libzip", "libnet", "libnio"};
+        File libs = new File(jre, major > 8 ? "lib" : abi.equals("arm64") ? "lib/aarch64" : "lib/amd64");
+        String[] load = {major > 8 ? "libjli" : "jli/libjli", "server/libjvm", "libverify", "libjava", "libzip", "libnet", "libnio"};
         for (int i = 0; i < load.length; i++) load[i] = new File(libs, load[i] + ".so").getPath();
         File mg = new File(files, "mobileglues");
         if (!mg.isDirectory() && !mg.mkdirs()) throw new IOException(mg.getPath());
@@ -154,10 +164,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         }
     }
 
-    private static void wipe(File f) {
-        File[] l = f.listFiles();
-        if (l != null) for (File x : l) wipe(x);
-        f.delete();
+    /** "arm64" ou "x86_64" */
+    static String cpu(Context c) {
+        return new File(c.getApplicationInfo().nativeLibraryDir).getName();
     }
 
     private void unzip(String asset, File to) throws IOException {

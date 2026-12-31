@@ -3,7 +3,7 @@
     <string name="home">Home</string>
     <string name="versions">Versions</string>
     <string name="phone">My device</string>
-    <string name="test_note">Test version. It downloads Minecraft Java and tries to open 1.13 to 1.16.5. Other versions do not open yet.</string>
+    <string name="test_note">Test version. It opens Minecraft Java from 1.13 to 26.2. 26.3 and newer, and 1.12.2 and older, do not open yet.</string>
     <string name="installed">Downloaded</string>
     <string name="none">Nothing downloaded yet. Pick one in Versions.</string>
     <string name="play_soon">▶ Play (soon)</string>

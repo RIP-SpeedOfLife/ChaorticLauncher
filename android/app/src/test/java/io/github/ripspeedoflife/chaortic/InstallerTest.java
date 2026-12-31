@@ -186,14 +186,16 @@ public class InstallerTest {
     /** O comando de abrir o jogo, com o JSON verdadeiro da 1.16.5. */
     @Test public void comandoDoJogo() throws Exception {
         List<Mojang.Version> l = Mojang.parseVersions(Installer.get(Mojang.manifest));
-        for (String id : new String[]{"1.12.2", "1.13", "1.16.5", "1.17.1", "26.2"}) {
+        for (String id : new String[]{"1.12.2", "1.13", "1.16.5", "1.17.1", "1.21.11", "26.2", "26.4.1"}) {
             Mojang.Version v = l.stream().filter(x -> x.id().equals(id)).findFirst().orElseThrow();
             JSONObject j = new JSONObject(Installer.get(v.url()));
-            assertEquals(id, id.equals("1.13") || id.equals("1.16.5"), Launch.playable(j));
+            assertEquals(id, !id.equals("1.12.2") && !id.equals("26.4.1"), Launch.playable(j));
+            assertEquals(id, id.startsWith("26") ? 25 : id.matches("1\\.(17|21).*") ? 21 : 8, Jre.need(j));
             if (!id.equals("1.16.5")) continue;
             File lw = tmp.newFolder("lw");
-            new File(lw, "lwjgl.jar").createNewFile();
-            Launch c = new Launch(j, new File("/r"), new File("/g"), lw, "/n", new File("/t"), "Teste_1", 1024);
+            for (String n : "lwjgl.jar lwjgl-glfw-3.3.3.jar lwjgl-jemalloc-3.3.3.jar lwjgl-openal-3.3.3.jar lwjgl-opengl-3.3.3.jar lwjgl-stb-3.3.3.jar lwjgl-tinyfd-3.3.3.jar".split(" "))
+                new File(lw, n).createNewFile();
+            Launch c = new Launch(j, new File("/r"), new File("/g"), lw, "/o", "/n", new File("/t"), "Teste_1", 1024);
             String o = String.join("\n", c.options), a = String.join(" ", c.args);
             assertEquals("net/minecraft/client/main/Main", c.mainClass);
             assertFalse(o, o.contains("${") || a.contains("${"));

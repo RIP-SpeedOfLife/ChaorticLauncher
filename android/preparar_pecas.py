@@ -1,6 +1,7 @@
 """Junta o Java, o LWJGL, o som e o tradutor de gráficos que vão dentro do app, em app/pecas/<abi>.
-Uso: py -3 preparar_pecas.py <pasta com os arquivos baixados> [arm64-v8a|x86_64]
+Uso: py -3 preparar_pecas.py <pasta com os arquivos baixados> <pasta do NDK> [arm64-v8a|x86_64]
 Precisa de: jre/jre8-<arm64|x86_64>.tar.xz, aar/*.aar e lwjgl/*.jar (origens e licenças em PECAS.md)."""
+import glob
 import hashlib
 import io
 import lzma
@@ -22,7 +23,7 @@ def put(z, name, data, how=zipfile.ZIP_DEFLATED):
     z.writestr(i, data)
 
 
-def main(src, abi="arm64-v8a"):
+def main(src, ndk, abi="arm64-v8a"):
     out = os.path.join(HERE, "app", "pecas", abi)
     os.makedirs(out + "/assets/pecas", exist_ok=True)
     os.makedirs(f"{out}/lib/{abi}", exist_ok=True)
@@ -42,16 +43,25 @@ def main(src, abi="arm64-v8a"):
         for j in sorted(os.listdir(os.path.join(src, "lwjgl"))):
             if j.endswith(".jar"):
                 put(z, j, open(os.path.join(src, "lwjgl", j), "rb").read())
+    with zipfile.ZipFile(out + "/assets/pecas/lwjgl34.zip", "w") as z:          # para a 26.1 e a 26.2
+        put(z, "lwjgl.jar", open(os.path.join(src, "lwjgl34", "lwjgl.jar"), "rb").read())
+        with zipfile.ZipFile(os.path.join(src, "aar", "lwjgl-3.4.1-natives-release.aar")) as a:
+            for so in ("liblwjgl", "liblwjgl_opengl", "liblwjgl_stb", "liblwjgl_tinyfd", "libfreetype"):
+                put(z, so + ".so", a.read(f"assets/components/lwjgl-3.4.1-natives/{abi}/{so}.so"))
     for aar, prefix, want in (
             ("MobileGlues-release", f"jni/{abi}/", None), ("SimpleFPEWrapper-release", f"jni/{abi}/", None),
             ("openal-soft-release", f"jni/{abi}/", None),
             ("lwjgl-3.3.3-natives-release", f"assets/components/lwjgl-3.3.3-natives/{abi}/",
-             {"liblwjgl.so", "liblwjgl_opengl.so", "liblwjgl_stb.so", "liblwjgl_tinyfd.so"})):
+             {"liblwjgl.so", "liblwjgl_opengl.so", "liblwjgl_stb.so", "liblwjgl_tinyfd.so", "libfreetype.so"})):
         with zipfile.ZipFile(os.path.join(src, "aar", aar + ".aar")) as z:
             for n in z.namelist():
                 b = os.path.basename(n)
                 if n.startswith(prefix) and b.endswith(".so") and (want is None or b in want):
                     open(f"{out}/lib/{abi}/{b}", "wb").write(z.read(n))
+    # o Java 25 usa a biblioteca de C++ do NDK
+    cpu = "aarch64" if abi == "arm64-v8a" else "x86_64"
+    found = glob.glob(f"{ndk}/toolchains/llvm/prebuilt/*/sysroot/usr/lib/{cpu}-linux-android/libc++_shared.so")
+    open(f"{out}/lib/{abi}/libc++_shared.so", "wb").write(open(found[0], "rb").read())
     for d, _, f in os.walk(out):
         for x in f:
             print(f"{os.path.getsize(os.path.join(d, x)) >> 10:7d} KB  {x}")

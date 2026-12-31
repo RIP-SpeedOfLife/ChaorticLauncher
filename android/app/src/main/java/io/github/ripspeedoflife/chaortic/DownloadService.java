@@ -74,6 +74,9 @@ public final class DownloadService extends Service {
             int end;
             try {
                 j.install(v);
+                org.json.JSONObject meta = new org.json.JSONObject(Installer.read(Mojang.jsonFile(root(this), v.id())));
+                if (android.os.Process.is64Bit() && Launch.playable(meta))
+                    Jre.install(j, getFilesDir(), Jre.need(meta), GameActivity.cpu(this));
                 end = DONE;
             } catch (Installer.Canceled e) {
                 end = CANCELED;

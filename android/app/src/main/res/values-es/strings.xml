@@ -3,7 +3,7 @@
     <string name="home">Inicio</string>
     <string name="versions">Versiones</string>
     <string name="phone">Mi dispositivo</string>
-    <string name="test_note">Versión de prueba. Descarga Minecraft Java e intenta abrir de la 1.13 a la 1.16.5. Las demás todavía no se abren.</string>
+    <string name="test_note">Versión de prueba. Abre Minecraft Java de la 1.13 a la 26.2. De la 26.3 en adelante y de la 1.12.2 hacia atrás todavía no.</string>
     <string name="installed">Descargadas</string>
     <string name="none">Nada descargado todavía. Elige una en Versiones.</string>
     <string name="play_soon">▶ Jugar (pronto)</string>

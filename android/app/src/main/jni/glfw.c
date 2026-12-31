@@ -82,6 +82,7 @@ static _Thread_local Window *current;
 static ErrorFn error_fn;
 static MonitorFn monitor_fn;
 static JoyFn joy_fn;
+static int es_version; // 30, 31 ou 32
 static int hint_api = 0x30001, hint_major = 1, hint_minor, hint_visible = 1;
 static double time_base;
 static char *clipboard;
@@ -323,7 +324,9 @@ API Window *glfwCreateWindow(int width, int height, const char *title, Monitor *
         for (int minor = 2; minor >= 0 && w->context == EGL_NO_CONTEXT; minor--) {
             EGLint a[] = {0x3098, 3, 0x30FB, minor, EGL_NONE};
             w->context = p_eglCreateContext(display, config, share ? share->context : EGL_NO_CONTEXT, a);
-            if (w->context != EGL_NO_CONTEXT) SAY("OpenGL ES 3.%d, tela %dx%d", minor, w->w, w->h);
+            if (w->context == EGL_NO_CONTEXT) continue;
+            es_version = 30 + minor;
+            SAY("OpenGL ES 3.%d, tela %dx%d", minor, w->w, w->h);
         }
         if (w->context == EGL_NO_CONTEXT) {
             fail(0x10007, "O aparelho nao tem OpenGL ES 3");
@@ -353,6 +356,7 @@ API void glfwDestroyWindow(Window *w) {
 API int glfwWindowShouldClose(Window *w) { return w->close; }
 API void glfwSetWindowShouldClose(Window *w, int v) { w->close = v; }
 API void glfwSetWindowTitle(Window *w, const char *t) {}
+API const char *glfwGetWindowTitle(Window *w) { return "Minecraft"; }
 API void glfwSetWindowIcon(Window *w, int n, const void *i) {}
 API void glfwGetWindowPos(Window *w, int *x, int *y) { glfwGetMonitorPos(NULL, x, y); }
 API void glfwSetWindowPos(Window *w, int x, int y) {}
@@ -415,6 +419,21 @@ SETTER(glfwSetCursorPosCallback, PosFn, cursor)
 SETTER(glfwSetCursorEnterCallback, IntFn, enter)
 SETTER(glfwSetScrollCallback, PosFn, scroll)
 SETTER(glfwSetDropCallback, DropFn, drop)
+
+// Digitação com sugestões (26.1 em diante chama): o teclado do Android já manda o texto pronto.
+API void *glfwSetPreeditCallback(Window *w, void *f) { return NULL; }
+API void *glfwSetIMEStatusCallback(Window *w, void *f) { return NULL; }
+API void *glfwSetPreeditCandidateCallback(Window *w, void *f) { return NULL; }
+API void glfwSetPreeditCursorRectangle(Window *w, int x, int y, int cw, int ch) {}
+API void glfwGetPreeditCursorRectangle(Window *w, int *x, int *y, int *cw, int *ch) {
+    glfwGetMonitorPos(NULL, x, y);
+    glfwGetMonitorPos(NULL, cw, ch);
+}
+API void glfwResetPreeditText(Window *w) {}
+API unsigned *glfwGetPreeditCandidate(Window *w, int i, int *n) {
+    if (n) *n = 0;
+    return NULL;
+}
 
 // ---------- eventos ----------
 static void deliver(Window *w, Event e) {
@@ -585,9 +604,63 @@ API void glfwSwapBuffers(Window *w) {
     if (!w->native) usleep(50000);      // em segundo plano, quase não gasta bateria
 }
 API int glfwExtensionSupported(const char *s) { return 0; }
+// O 26.2 deixa GL_UNPACK_IMAGE_HEIGHT ligado depois das 6 faces do fundo do menu. Textura 2D devia
+// ignorar esse valor, mas há driver (o do emulador do Android) que usa e trava: zera antes.
+#define IMAGE_HEIGHT 0x806E
+static void (*real_store)(unsigned, int);
+static void (*real_sub2d)(unsigned, int, int, int, int, int, unsigned, unsigned, const void *);
+static int image_height;
+static void pixel_store(unsigned name, int v) {
+    if (name == IMAGE_HEIGHT) image_height = v;
+    real_store(name, v);
+}
+static void tex_sub_2d(unsigned t, int level, int x, int y, int w, int h, unsigned f, unsigned type, const void *data) {
+    if (image_height && real_store) real_store(IMAGE_HEIGHT, 0);
+    real_sub2d(t, level, x, y, w, h, f, type, data);
+    if (image_height && real_store) real_store(IMAGE_HEIGHT, image_height);
+}
+// O 26.2 desenha tudo com este comando, que só existe do OpenGL ES 3.2 em diante.
+// No 3.1 o mesmo desenho sai pelo comando indireto, que aceita o "base vertex".
+static void draw_base(unsigned prim, int count, unsigned type, const void *at, int times, int base) {
+    static void (*plain)(unsigned, int, unsigned, const void *, int);
+    static void (*indirect)(unsigned, unsigned, const void *);
+    static void (*gen)(int, unsigned *), (*bind)(unsigned, unsigned);
+    static void (*fill)(unsigned, ptrdiff_t, const void *, unsigned);
+    static unsigned buffer;
+    if (!plain) {
+        *(void **) &plain = dlsym(gl, "glDrawElementsInstanced");
+        *(void **) &indirect = dlsym(gl, "glDrawElementsIndirect");
+        *(void **) &gen = dlsym(gl, "glGenBuffers");
+        *(void **) &bind = dlsym(gl, "glBindBuffer");
+        *(void **) &fill = dlsym(gl, "glBufferData");
+    }
+    if (!base) {
+        plain(prim, count, type, at, times);
+        return;
+    }
+    unsigned size = type == 0x1405 ? 4 : type == 0x1403 ? 2 : 1;
+    unsigned cmd[5] = {(unsigned) count, (unsigned) times, (unsigned) ((uintptr_t) at / size), (unsigned) base, 0};
+    if (!buffer) gen(1, &buffer);
+    bind(0x8F3F /* DRAW_INDIRECT */, buffer);
+    fill(0x8F3F, sizeof cmd, cmd, 0x88E0 /* STREAM_DRAW */);
+    indirect(prim, type, NULL);
+    bind(0x8F3F, 0);
+}
 API void *glfwGetProcAddress(const char *s) {
     static void *(*get)(const char *);
     if (!get && gl) get = (void *(*)(const char *)) dlsym(gl, "glXGetProcAddress");
     void *p = get ? get(s) : NULL;
-    return p ? p : gl ? dlsym(gl, s) : NULL;
+    if (!p && gl) p = dlsym(gl, s);
+    if (p && es_version == 31 && !strcmp(s, "glDrawElementsInstancedBaseVertex")) return (void *) draw_base;
+    if (p && !strcmp(s, "glPixelStorei")) {
+        real_store = (void (*)(unsigned, int)) p;
+        return (void *) pixel_store;
+    }
+    if (p && !strcmp(s, "glTexSubImage2D")) {
+        real_sub2d = (void (*)(unsigned, int, int, int, int, int, unsigned, unsigned, const void *)) p;
+        return (void *) tex_sub_2d;
+    }
+    return p;
 }
+// A LWJGL procura as funções do OpenGL por aqui
+API void *glXGetProcAddress(const char *s) { return glfwGetProcAddress(s); }
