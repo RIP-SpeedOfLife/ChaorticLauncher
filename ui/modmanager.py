@@ -64,6 +64,7 @@ class ModsPage(ctk.CTkFrame):
         self.mods, self.updates, self.ident_done = [], {}, False
         self.ident_failed, self._ident = False, 0
         self._seen = None         # como a pasta estava na última leitura
+        self.undos = []           # o que dá para desfazer com Ctrl+Z
         self.bisect = None        # janela "Achar o mod quebrado" (uma por vez)
         self.grid_columnconfigure(1, weight=1)
         # ---- trilho da esquerda
@@ -154,6 +155,8 @@ class ModsPage(ctk.CTkFrame):
 
     def reload(self, keep_ident=False):
         d = self.mods_dir()
+        if self.undos and os.path.dirname(self.undos[-1][0][0]) != d:
+            self.undos = []                              # outra instância
         self._seen = self._folder_sig()
         old = {m["file"].replace(".disabled", ""): m for m in self.mods} if keep_ident else {}
         self.mods = mm.list_mods(d) if d else []
@@ -270,12 +273,19 @@ class ModsPage(ctk.CTkFrame):
 
     def _change(self, mods, fn):
         """fn(mod) em cada um; avisa os que não deram (arquivo em uso) e atualiza a tela."""
-        fail = []
+        fail, back = [], []
         for m in mods:
             try:
-                fn(m)
+                got = fn(m)
             except OSError:
                 fail.append(m["name"])
+                continue
+            if os.path.isdir(got or ""):                 # desinstalado: guarda onde ele foi parar
+                back.append((m["path"], os.path.join(got, m["file"])))
+            elif got and got != m["file"]:
+                back.append((m["path"], os.path.join(os.path.dirname(m["path"]), got)))
+        if back:
+            self.undos = self.undos[-29:] + [back]
         self.changed()
         self._warn_locked(fail)
         return len(mods) - len(fail)
@@ -354,6 +364,24 @@ class ModsPage(ctk.CTkFrame):
                     "Dependências", "Faltam estes mods (não instalados):\n" +
                     ", ".join(missing) + "\n\nBaixar agora?"):
                 self.install_deps(missing)
+
+    def undo(self):
+        """Desfaz a última vez que mods foram ligados, desligados ou desinstalados."""
+        if not self.undos:
+            self.app.status.configure(text="Nada para desfazer.")
+            return
+        fail, n = [], 0
+        for was, now in reversed(self.undos.pop()):
+            try:
+                if os.path.exists(was) or not os.path.exists(now):
+                    raise OSError
+                util.move_whole(now, was)
+                n += 1
+            except OSError:
+                fail.append(os.path.basename(was))
+        self.changed()
+        self._warn_locked(fail)
+        self.app.status.configure(text=f"Desfeito: {n} mod(s) como estavam antes.")
 
     def uninstall_many(self, mods):
         keys = {self._key(m) for m in mods}
@@ -473,6 +501,9 @@ def auth_last():
 
 # ====================================================================== lista
 class ModsList(ctk.CTkFrame):
+    ORDER = {"Nome": lambda m: 0, "Mais novos na pasta": lambda m: -m.get("mtime", 0),
+             "Maiores": lambda m: -m.get("size", 0), "Ligados primeiro": lambda m: not m["enabled"]}
+
     def __init__(self, master, page):
         super().__init__(master, fg_color=T.BG, corner_radius=0)
         self.page = page
@@ -480,7 +511,8 @@ class ModsList(ctk.CTkFrame):
         bar.pack(fill="x", padx=14, pady=(2, 6))
         self.q = ctk.CTkEntry(bar, placeholder_text="🔎 Procurar nos mods…", width=240)
         self.q.pack(side="left")
-        self.q.bind("<KeyRelease>", lambda e: self.render())
+        self.q.bind("<KeyRelease>", self._typed)
+        self.q.bind("<Escape>", lambda e: (self.q.delete(0, "end"), self.render()))
         self.filter = ctk.CTkSegmentedButton(bar, values=["Todos", "Ligados", "Desligados"],
                                              command=lambda _v: self.render())
         self.filter.set("Todos")
@@ -489,6 +521,11 @@ class ModsList(ctk.CTkFrame):
                                     command=self.render)
         self.libs.select()
         self.libs.pack(side="left", padx=4)
+        self.sort = ctk.CTkOptionMenu(bar, values=list(self.ORDER), width=150, fg_color=T.CARD,
+                                      button_color=T.CARD_H, command=lambda _v: self.render())
+        self.sort.pack(side="right")
+        self.undo_btn = ctk.CTkButton(bar, text="↶ Desfazer", width=90, fg_color=T.CARD,
+                                      hover_color=T.CARD_H, command=page.undo)
         # barra da seleção (aparece quando há mods marcados)
         self.selbar = ctk.CTkFrame(self, fg_color=T.CARD_H, corner_radius=10)
         self.sel_lbl = ctk.CTkLabel(self.selbar, text="", font=("Segoe UI", 13, "bold"),
@@ -521,7 +558,7 @@ class ModsList(ctk.CTkFrame):
                                          button_color=T.CARD_H, command=self._profile)
         self.profile.pack(side="right", padx=6)
         ctk.CTkLabel(bar2, text="Marque os mods para ligar/desligar vários de uma vez  ·  "
-                                "Shift+clique no nome marca vários seguidos",
+                                "Ctrl+A tudo, Espaço liga/desliga, Del desinstala, Ctrl+Z desfaz",
                      text_color=T.MUTED, font=("Segoe UI", 11)).pack(side="left", padx=10)
         self.selbar_anchor = bar2
         self.list = ctk.CTkScrollableFrame(self, fg_color="transparent")
@@ -532,6 +569,35 @@ class ModsList(ctk.CTkFrame):
         self.sel = set()          # nomes dos arquivos (sem .disabled) marcados
         self.checks = {}
         self._last_click = None
+        top = self.winfo_toplevel()
+        for key, fn in (("<Control-a>", self._select_visible), ("<Control-z>", page.undo),
+                        ("<Control-f>", self.q.focus_set), ("<Delete>", self._bulk_uninstall),
+                        ("<space>", self._flip), ("<Escape>", self._clear_sel)):
+            top.bind(key, lambda e, fn=fn: self._hotkey(e, fn), add="+")
+
+    def _hotkey(self, e, fn):
+        """Os atalhos só valem com a lista de mods na tela e ninguém digitando."""
+        page = self.page
+        if not T.is_front(page) or page.current != "mods" or \
+                e.widget.winfo_toplevel() is not self.winfo_toplevel():
+            return None
+        if isinstance(e.widget, (tk.Entry, tk.Text)) and fn != self.q.focus_set:
+            return None
+        fn()
+        return "break"
+
+    def _typed(self, e):
+        if e.keysym == "Escape":
+            return
+        q = self.q.get()
+        if q != getattr(self, "_last_q", ""):            # setas e Ctrl não mudam a busca
+            self._last_q = q
+            self.render()
+
+    def _flip(self):
+        mods = self._selected()
+        if mods:
+            self.page.toggle_many(mods, not all(m["enabled"] for m in mods))
 
     def on_show(self):
         d = self.page.mods_dir()
@@ -556,7 +622,7 @@ class ModsList(ctk.CTkFrame):
             if q and q not in (m["name"] + " " + (m.get("id") or "") + " " + m["file"]).lower():
                 continue
             out.append(m)
-        return out
+        return sorted(out, key=self.ORDER.get(self.sort.get(), self.ORDER["Nome"]))
 
     def _is_lib(self, m):
         return any(m is not x and x["enabled"] and m.get("id") in x.get("depends", {})
@@ -568,6 +634,10 @@ class ModsList(ctk.CTkFrame):
         self._gen += 1
         gen = self._gen
         mods = self._visible()
+        if self.page.undos and not self.undo_btn.winfo_manager():
+            self.undo_btn.pack(side="right", padx=6)
+        elif not self.page.undos:
+            self.undo_btn.pack_forget()
         order = [m["path"] for m in mods]
         same = bool(order) and order == self._order       # mesmas linhas: não tira do lugar
         self._order = order
@@ -685,6 +755,8 @@ class ModsList(ctk.CTkFrame):
         label(txt, m.get("title") or m["name"], 13, T.CREAM if m["enabled"] else T.MUTED,
               anchor="w", bold=True).pack(anchor="w")
         sub = m.get("version") or m["file"]
+        if m.get("size"):
+            sub += f"   ·   {m['size'] / 1048576:.1f} MB"
         users = req_of.get(m.get("id") or "-", [])
         if users:
             sub += f"   ·   necessário para {len(users)} mod(s)"

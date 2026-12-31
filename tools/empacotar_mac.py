@@ -17,14 +17,16 @@ for pkg in ("core", "ui"):
 files += [(f"core/lang/{f}", f"core/lang/{f}")
           for f in sorted(os.listdir(os.path.join(ROOT, "core", "lang"))) if f.endswith(".txt")]
 files += [(f"assets/{f}", f"assets/{f}") for f in sorted(os.listdir(os.path.join(ROOT, "assets")))
-          if f.endswith((".png", ".icns"))]
+          if f.endswith((".png", ".icns", ".jar"))]
+files += [(f"assets/modding/{f}", f"assets/modding/{f}")
+          for f in sorted(os.listdir(os.path.join(ROOT, "assets", "modding")))]
 
 stamp = time.localtime()[:6]
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
     for src, dst in files:
         with open(os.path.join(ROOT, src), "rb") as f:
             data = f.read()
-        if dst.endswith((".py", ".txt", ".command")):
+        if dst.endswith((".py", ".txt", ".command", "/gradlew")):
             data = data.replace(b"\r\n", b"\n")
         zi = zipfile.ZipInfo(f"{TOP}/{dst}", stamp)
         zi.create_system = 3                       # Unix: o Mac respeita a permissão abaixo

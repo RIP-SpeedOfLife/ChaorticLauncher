@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "chaortic-lab-test",
+  "version": "1.0.0",
+  "name": "Chaortic Lab tests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["chaortic.lab.test.LabTest"] }
+}

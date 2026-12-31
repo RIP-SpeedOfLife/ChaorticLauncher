@@ -1,4 +1,4 @@
-"""2.1.1: telas montadas só quando abrem, conferência dos mods ao jogar e importar modpack."""
+"""2.2.0: telas montadas só quando abrem, conferência dos mods ao jogar e importar modpack."""
 import json
 import os
 import unittest

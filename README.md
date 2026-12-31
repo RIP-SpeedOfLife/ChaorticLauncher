@@ -9,6 +9,16 @@ com túnel e convite por código, editor de NBT, **Datapacking Editor** (editor 
 verificador de comandos, autocompletar, templates e recarregar no jogo) e otimizador reversível do
 Windows/Linux.
 
+**Ferramentas** (singleplayer e servidores):
+- 🌍 **Mundos**: mapa e vista 3D do mundo, trocar blocos e bioma, copiar, colar e regenerar chunks,
+  waypoints, gamerules, inventário dos jogadores, busca de itens/blocos/bichos e NBT de qualquer
+  chunk. Tudo com Desfazer. Edita mundos a partir da 1.13 (biomas e cópia de chunks: 1.18+).
+- 🔬 **Laboratório**: o mod [Chaortic Lab](lab-mod/) (Fabric 26.3) grava cada tick na ordem exata
+  (updates, ticks agendados, eventos de pistão, TNT, entidades, chunks lazy) e o launcher mostra o
+  que custou caro e o que parece desperdício. Sem o mod, também lê os relatórios do F3+L e `/perf`.
+- 🛠 **Oficina de mods**: cria um projeto Fabric pronto (26.1+), com item, bloco, comando ou mixin em
+  um clique, editor com os erros explicados, compilar, testar e instalar. Precisa do JDK 25.
+
 ## Rodar a partir do código
 
 Precisa do Python 3.12+.
@@ -125,6 +135,8 @@ Ao Igor, do [Igor's Box](https://igorogamer1873.github.io/igorsbox/), cujo launc
 ## Licença
 
 [MIT](LICENSE) — use, modifique e distribua à vontade, mantendo o aviso de copyright.
+
+A Oficina inclui o [Gradle Wrapper](https://github.com/gradle/gradle) (licença Apache 2.0).
 
 Não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.
 "Minecraft" é uma marca da Mojang Synergies AB.

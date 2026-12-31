@@ -1,0 +1,31 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+    id 'java'
+}
+
+version = '1.0.0+26.3'
+group = 'chaortic'
+base { archivesName = 'chaortic-lab' }
+
+dependencies {
+    minecraft "com.mojang:minecraft:26.3"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.170.0+26.3"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'chaortic-lab-test'
+        enableGameTests = true
+        enableClientGameTests = false
+    }
+}

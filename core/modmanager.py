@@ -221,8 +221,9 @@ def list_mods(mods_dir):
             m = read_jar(p)
             m["_stamp"] = stamp
         m["file"], m["path"] = f, p
-        m["enabled"] = is_enabled(f)
-        new_cache[key] = {k: v for k, v in m.items() if k not in ("path", "enabled", "file")}
+        m["enabled"], m["size"], m["mtime"] = is_enabled(f), st.st_size, st.st_mtime
+        new_cache[key] = {k: v for k, v in m.items() if k not in (
+            "path", "enabled", "file", "size", "mtime")}
         out.append(m)
     if new_cache != cache:
         try:

@@ -1,0 +1,1199 @@
+Oficina de mods
+Mod workshop
+Taller de mods
+
+Laboratório
+Laboratory
+Laboratorio
+
+Mais novos na pasta
+Newest in folder
+Más nuevos en la carpeta
+
+Maiores
+Largest
+Más grandes
+
+Ligados primeiro
+Enabled first
+Activados primero
+
+Desfeito: {0} mod(s) como estavam antes.
+Undone: {0} mod(s) back as they were.
+Deshecho: {0} mod(s) como estaban antes.
+
+↶ Desfazer
+↶ Undo
+↶ Deshacer
+
+Nada para desfazer.
+Nothing to undo.
+Nada que deshacer.
+
+Marque os mods para ligar/desligar vários de uma vez  ·  Ctrl+A tudo, Espaço liga/desliga, Del desinstala, Ctrl+Z desfaz
+Tick mods to turn several on/off at once  ·  Ctrl+A all, Space on/off, Del uninstalls, Ctrl+Z undoes
+Marca mods para activar/desactivar varios a la vez  ·  Ctrl+A todo, Espacio activa/desactiva, Supr desinstala, Ctrl+Z deshace
+
+Vida (20 = cheia)
+Health (20 = full)
+Vida (20 = llena)
+
+Fome (20 = cheia)
+Hunger (20 = full)
+Hambre (20 = llena)
+
+Nível de XP
+XP level
+Nivel de XP
+
+Posição (X Y Z)
+Position (X Y Z)
+Posición (X Y Z)
+
+Armadura e segunda mão
+Armor and off hand
+Armadura y segunda mano
+
+Barra rápida
+Hotbar
+Barra rápida
+
+Escolher item
+Choose item
+Elegir objeto
+
+Mudanças não salvas
+Unsaved changes
+Cambios sin guardar
+
+✔ Salvo. Se não gostar, use Desfazer na página Mundos.
+✔ Saved. If you don't like it, use Undo on the Worlds page.
+✔ Guardado. Si no te gusta, usa Deshacer en la página Mundos.
+
+ex.: diamond_sword
+e.g. diamond_sword
+ej.: diamond_sword
+
+Confira os números: vida, fome (0 a 20), nível e posição (X Y Z).
+Check the numbers: health, hunger (0 to 20), level and position (X Y Z).
+Revisa los números: vida, hambre (0 a 20), nivel y posición (X Y Z).
+
+Salvar as mudanças antes de abrir o NBT?
+Save the changes before opening the NBT?
+¿Guardar los cambios antes de abrir el NBT?
+
+Confira o nome do item e a quantidade (1 a 99).
+Check the item name and the amount (1 to 99).
+Revisa el nombre del objeto y la cantidad (1 a 99).
+
+Dimensão
+Dimension
+Dimensión
+
+💖 Curar tudo
+💖 Heal fully
+💖 Curar todo
+
+Clique: trocar o item  ·  Botão direito: tirar
+Click: change the item  ·  Right click: remove
+Clic: cambiar el objeto  ·  Clic derecho: quitar
+
+🗺 Mapa
+🗺 Map
+🗺 Mapa
+
+🧊 Vista 3D
+🧊 3D view
+🧊 Vista 3D
+
+🌍 Mundo
+🌍 World
+🌍 Mundo
+
+👤 Jogadores
+👤 Players
+👤 Jugadores
+
+🔎 Procurar
+🔎 Search
+🔎 Buscar
+
+Não foi possível editar o mundo
+Could not edit the world
+No se pudo editar el mundo
+
+Itens, baús e bichos
+Items, chests and mobs
+Objetos, cofres y criaturas
+
+Blocos
+Blocks
+Bloques
+
+Escolha um mundo.
+Choose a world.
+Elige un mundo.
+
+Não foi possível copiar o mundo
+Could not copy the world
+No se pudo copiar el mundo
+
+▦ Selecionar área
+▦ Select area
+▦ Seleccionar área
+
+Nome do lugar:
+Place name:
+Nombre del lugar:
+
+Trocar blocos
+Replace blocks
+Reemplazar bloques
+
+Trocar o bioma
+Change the biome
+Cambiar el bioma
+
+Bioma novo (ex.: cherry_grove):
+New biome (e.g. cherry_grove):
+Bioma nuevo (ej.: cherry_grove):
+
+Não foi possível salvar a imagem
+Could not save the image
+No se pudo guardar la imagen
+
+Regras do jogo (gamerules)
+Game rules (gamerules)
+Reglas del juego (gamerules)
+
+🔎 Procurar mundo…
+🔎 Search world…
+🔎 Buscar mundo…
+
+Escolha um mundo
+Choose a world
+Elige un mundo
+
+Desfazer
+Undo
+Deshacer
+
+Não há edição para desfazer neste mundo.
+There is no edit to undo in this world.
+No hay ninguna edición que deshacer en este mundo.
+
+Desfazer '{0}' ({1})?\n\nOs arquivos mexidos voltam a como estavam antes. O que foi jogado nessa área depois disso se perde.
+Undo '{0}' ({1})?\n\nThe changed files go back to how they were. Anything played in that area since then is lost.
+¿Deshacer '{0}' ({1})?\n\nLos archivos modificados vuelven a como estaban. Lo jugado en esa zona después de eso se pierde.
+
+🔄 Trocar blocos
+🔄 Replace blocks
+🔄 Reemplazar bloques
+
+🌿 Bioma
+🌿 Biome
+🌿 Bioma
+
+♻ Regenerar
+♻ Regenerate
+♻ Regenerar
+
+Lendo o mundo…
+Reading the world…
+Leyendo el mundo…
+
+Superfície
+Surface
+Superficie
+
+📋 Copiar comando /tp
+📋 Copy /tp command
+📋 Copiar comando /tp
+
+🚩 Criar waypoint aqui…
+🚩 Create waypoint here…
+🚩 Crear waypoint aquí…
+
+🧬 NBT deste chunk
+🧬 NBT of this chunk
+🧬 NBT de este chunk
+
+🧬 NBT das entidades deste chunk
+🧬 NBT of this chunk's entities
+🧬 NBT de las entidades de este chunk
+
+Ir para…
+Go to…
+Ir a…
+
+🎯 Ir para…
+🎯 Go to…
+🎯 Ir a…
+
+Coordenadas (X Z ou X Y Z):
+Coordinates (X Z or X Y Z):
+Coordenadas (X Z o X Y Z):
+
+Regenerar chunks
+Regenerate chunks
+Regenerar chunks
+
+Apagar {0} chunks (construções, baús e bichos)? O jogo gera o terreno de novo quando alguém passar por lá.\n\nUma cópia fica guardada: dá para Desfazer.
+Delete {0} chunks (builds, chests and mobs)? The game generates the terrain again when someone goes there.\n\nA copy is kept: you can Undo.
+¿Borrar {0} chunks (construcciones, cofres y criaturas)? El juego vuelve a generar el terreno cuando alguien pase por allí.\n\nSe guarda una copia: puedes Deshacer.
+
+Copiado. Clique com o botão direito no destino (pode ser outro mundo) e escolha Colar.
+Copied. Right-click the destination (it can be another world) and choose Paste.
+Copiado. Haz clic derecho en el destino (puede ser otro mundo) y elige Pegar.
+
+Colar chunks
+Paste chunks
+Pegar chunks
+
+Colar {0} × {1} chunks a partir do chunk {2}, {3}? O que está nesse lugar é substituído.\n\nUma cópia fica guardada: dá para Desfazer.
+Paste {0} × {1} chunks starting at chunk {2}, {3}? What is there now is replaced.\n\nA copy is kept: you can Undo.
+¿Pegar {0} × {1} chunks a partir del chunk {2}, {3}? Lo que hay en ese lugar se reemplaza.\n\nSe guarda una copia: puedes Deshacer.
+
+Montando a vista 3D…
+Building the 3D view…
+Montando la vista 3D…
+
+Modo de jogo padrão
+Default game mode
+Modo de juego predeterminado
+
+Permitir comandos (cheats)
+Allow commands (cheats)
+Permitir comandos (trucos)
+
+Travar a dificuldade
+Lock the difficulty
+Bloquear la dificultad
+
+Chovendo
+Raining
+Lloviendo
+
+Trovejando
+Thundering
+Con tormenta
+
+Dia
+Day
+Día
+
+Nascimento (X Y Z)
+Spawn (X Y Z)
+Aparición (X Y Z)
+
+Nascimento
+Spawn
+Aparición
+
+✔ Salvo. Se não gostar, use Desfazer.
+✔ Saved. If you don't like it, use Undo.
+✔ Guardado. Si no te gusta, usa Deshacer.
+
+ex.: elytra, villager, texto de placa…
+e.g. elytra, villager, sign text…
+ej.: elytra, villager, texto de cartel…
+
+Clique duas vezes num resultado para ver no mapa
+Double-click a result to see it on the map
+Haz doble clic en un resultado para verlo en el mapa
+
+Onde está
+Where it is
+Dónde está
+
+Quantos
+How many
+Cuántos
+
+Procurando…
+Searching…
+Buscando…
+
+Procurando… {0}%
+Searching… {0}%
+Buscando… {0}%
+
+💾 Cópia
+💾 Copy
+💾 Copia
+
+↩ Desfazer
+↩ Undo
+↩ Deshacer
+
+Nenhum mundo ainda: jogue uma vez e ele aparece aqui.
+No world yet: play once and it shows up here.
+Ningún mundo todavía: juega una vez y aparecerá aquí.
+
+Há mudanças não salvas neste mundo. Descartar?
+There are unsaved changes in this world. Discard them?
+Hay cambios sin guardar en este mundo. ¿Descartarlos?
+
+Cópia do mundo
+World copy
+Copia del mundo
+
+{0}\n\nA cópia pode sair incompleta. Copiar mesmo assim?
+{0}\n\nThe copy may be incomplete. Copy anyway?
+{0}\n\nLa copia puede quedar incompleta. ¿Copiar igualmente?
+
+Cópia pronta:\n{0}
+Copy ready:\n{0}
+Copia lista:\n{0}
+
+Desenhando o mapa… faltam {0} de {1}
+Drawing the map… {0} of {1} left
+Dibujando el mapa… faltan {0} de {1}
+
+🗑 Apagar o waypoint '{0}'
+🗑 Delete the waypoint '{0}'
+🗑 Borrar el waypoint '{0}'
+
+💠 Nascimento do mundo aqui
+💠 World spawn here
+💠 Aparición del mundo aquí
+
+🧍 Trazer jogador para cá
+🧍 Bring player here
+🧍 Traer jugador aquí
+
+📥 Colar os chunks copiados aqui
+📥 Paste the copied chunks here
+📥 Pegar aquí los chunks copiados
+
+{0} chunks apagados
+{0} chunks deleted
+{0} chunks borrados
+
+Bloco que sai (ex.: stone)
+Block to remove (e.g. stone)
+Bloque que sale (ej.: stone)
+
+Bloco que entra (ex.: air)
+Block to put in (e.g. air)
+Bloque que entra (ej.: air)
+
+Da altura Y
+From height Y
+Desde la altura Y
+
+até a altura Y
+to height Y
+hasta la altura Y
+
+{0} blocos trocados
+{0} blocks replaced
+{0} bloques reemplazados
+
+{0} chunks colados
+{0} chunks pasted
+{0} chunks pegados
+
+Mapa
+Map
+Mapa
+
+Imagem salva:\n{0}
+Image saved:\n{0}
+Imagen guardada:\n{0}
+
+⟲ Girar
+⟲ Rotate
+⟲ Girar
+
+⟳ Girar
+⟳ Rotate
+⟳ Girar
+
+💾 Salvar imagem
+💾 Save image
+💾 Guardar imagen
+
+Abra o mapa primeiro e escolha uma área.
+Open the map first and choose an area.
+Abre primero el mapa y elige una zona.
+
+Essa área ainda não foi desenhada no mapa.
+That area has not been drawn on the map yet.
+Esa zona todavía no se ha dibujado en el mapa.
+
+Confira os números: o dia, a hora (ex.: 12:00), o nascimento (X Y Z) e as regras.
+Check the numbers: the day, the time (e.g. 12:00), the spawn (X Y Z) and the rules.
+Revisa los números: el día, la hora (ej.: 12:00), la aparición (X Y Z) y las reglas.
+
+Busca parada
+Search stopped
+Búsqueda detenida
+
+Escreva pelo menos 2 letras
+Type at least 2 letters
+Escribe al menos 2 letras
+
+Achei 5000 lugares e parei. Procure algo mais específico.
+Found 5000 places and stopped. Search for something more specific.
+Encontré 5000 lugares y paré. Busca algo más específico.
+
+{0} lugares encontrados
+{0} places found
+{0} lugares encontrados
+
+📂 Abrir outro arquivo…
+📂 Open another file…
+📂 Abrir otro archivo…
+
+Este mundo não tem mapa (formato antigo ou vazio).
+This world has no map (old format or empty).
+Este mundo no tiene mapa (formato antiguo o vacío).
+
+A altura precisa ser um número.
+The height must be a number.
+La altura debe ser un número.
+
+Bioma trocado em {0} chunks
+Biome changed in {0} chunks
+Bioma cambiado en {0} chunks
+
+Não consegui ler o mundo: {0}
+Could not read the world: {0}
+No pude leer el mundo: {0}
+
+✏ Editar
+✏ Edit
+✏ Editar
+
+Clique duas vezes para editar. Para um chunk, clique com o botão direito no mapa.
+Double-click to edit. For a chunk, right-click on the map.
+Haz doble clic para editar. Para un chunk, haz clic derecho en el mapa.
+
+Todos os arquivos
+All files
+Todos los archivos
+
+mostrando só os primeiros 16 × 16 chunks
+showing only the first 16 × 16 chunks
+mostrando solo los primeros 16 × 16 chunks
+
+Nenhum jogador entrou neste mundo ainda.
+No player has joined this world yet.
+Ningún jugador ha entrado todavía en este mundo.
+
+arquivo danificado
+damaged file
+archivo dañado
+
+O servidor está ligado. Pare o servidor para editar este mundo.
+The server is running. Stop the server to edit this world.
+El servidor está encendido. Detén el servidor para editar este mundo.
+
+Este mundo está aberto no jogo. Saia do mundo para editar.
+This world is open in the game. Leave the world to edit it.
+Este mundo está abierto en el juego. Sal del mundo para editarlo.
+
+Este mundo usa uma compressão que o launcher não lê (LZ4).
+This world uses a compression the launcher can't read (LZ4).
+Este mundo usa una compresión que el launcher no lee (LZ4).
+
+Trocar {0} por {1}
+Replace {0} with {1}
+Reemplazar {0} por {1}
+
+Trocar o bioma para {0}
+Change the biome to {0}
+Cambiar el bioma a {0}
+
+Editar o NBT de um chunk
+Edit a chunk's NBT
+Editar el NBT de un chunk
+
+Apagando os chunks...
+Deleting the chunks...
+Borrando los chunks...
+
+Bloco inválido: {0}
+Invalid block: {0}
+Bloque no válido: {0}
+
+Área grande demais para copiar de uma vez (máximo: 4096 chunks).
+Area too big to copy at once (maximum: 4096 chunks).
+Zona demasiado grande para copiar de una vez (máximo: 4096 chunks).
+
+Lendo os chunks...
+Reading the chunks...
+Leyendo los chunks...
+
+Não há nenhum chunk gerado na área escolhida.
+There is no generated chunk in the chosen area.
+No hay ningún chunk generado en la zona elegida.
+
+Copiar chunks só funciona em mundos 1.18 ou mais novos.
+Copying chunks only works in 1.18 or newer worlds.
+Copiar chunks solo funciona en mundos 1.18 o más nuevos.
+
+Gravando os chunks...
+Writing the chunks...
+Guardando los chunks...
+
+Este chunk ainda não foi gerado.
+This chunk has not been generated yet.
+Este chunk todavía no se ha generado.
+
+Configurações do mundo
+World settings
+Configuración del mundo
+
+Editar jogador
+Edit player
+Editar jugador
+
+Trocar o bioma só funciona em mundos 1.18 ou mais novos.
+Changing the biome only works in 1.18 or newer worlds.
+Cambiar el bioma solo funciona en mundos 1.18 o más nuevos.
+
+O mundo de destino é de uma versão mais antiga que o de origem.
+The destination world is from an older version than the source.
+El mundo de destino es de una versión más antigua que el de origen.
+
+As duas dimensões têm alturas diferentes; não dá para copiar.
+The two dimensions have different heights; can't copy.
+Las dos dimensiones tienen alturas distintas; no se puede copiar.
+
+Este mundo não guarda essa opção.
+This world does not store that option.
+Este mundo no guarda esa opción.
+
+Editando os chunks ({0}/{1})
+Editing the chunks ({0}/{1})
+Editando los chunks ({0}/{1})
+
+Mundos de antes do 1.13 só dá para ver, não editar.
+Worlds from before 1.13 can only be viewed, not edited.
+Los mundos anteriores a la 1.13 solo se pueden ver, no editar.
+
+Você (singleplayer)
+You (singleplayer)
+Tú (un jugador)
+
+Esta versão não aceita essa dimensão.
+This version does not accept that dimension.
+Esta versión no acepta esa dimensión.
+
+Copiando o mundo ({0}/{1})
+Copying the world ({0}/{1})
+Copiando el mundo ({0}/{1})
+
+NBT inválido
+Invalid NBT
+NBT no válido
+
+Baixando o modpack
+Downloading the modpack
+Descargando el modpack
+
+1.  Instale o mod Chaortic Lab numa instância Fabric 26.3 (botão acima) e abra o mundo.
+1.  Install the Chaortic Lab mod in a Fabric 26.3 instance (button above) and open the world.
+1.  Instala el mod Chaortic Lab en una instancia Fabric 26.3 (botón de arriba) y abre el mundo.
+
+2.  Perto da sua máquina, use  /lab start  (200 ticks) ou  /lab start 400 48  (400 ticks, só os eventos até 48 blocos de você).
+2.  Near your machine, use  /lab start  (200 ticks) or  /lab start 400 48  (400 ticks, only the events up to 48 blocks from you).
+2.  Cerca de tu máquina, usa  /lab start  (200 ticks) o  /lab start 400 48  (400 ticks, solo los eventos hasta 48 bloques de ti).
+
+3.  Volte aqui e clique em ⟳: a gravação aparece na lista, já com as suspeitas.
+3.  Come back here and click ⟳: the recording shows up in the list, already with the suspects.
+3.  Vuelve aquí y haz clic en ⟳: la grabación aparece en la lista, ya con las sospechas.
+
+Em outras versões, sem mod: aperte F3+L no jogo (ou use /perf start num servidor). O relatório também aparece aqui, só com os tempos.
+In other versions, without the mod: press F3+L in the game (or use /perf start on a server). The report also shows up here, with times only.
+En otras versiones, sin mod: pulsa F3+L en el juego (o usa /perf start en un servidor). El informe también aparece aquí, solo con los tiempos.
+
+🚨 Suspeitas
+🚨 Suspects
+🚨 Sospechas
+
+Suspeitas
+Suspects
+Sospechas
+
+⏱ O que gastou
+⏱ What it cost
+⏱ Qué gastó
+
+O que gastou
+What it cost
+Qué gastó
+
+🧾 Passo a passo
+🧾 Step by step
+🧾 Paso a paso
+
+📍 Lugares
+📍 Places
+📍 Lugares
+
+Todos os ticks
+All ticks
+Todos los ticks
+
+Não foi possível instalar o mod
+Could not install the mod
+No se pudo instalar el mod
+
+🔎 filtrar…
+🔎 filter…
+🔎 filtrar…
+
+Lendo a gravação…
+Reading the recording…
+Leyendo la grabación…
+
+Os relatórios do próprio Minecraft não têm o passo a passo. Grave com o mod Chaortic Lab para ver.
+Minecraft's own reports don't have the step by step. Record with the Chaortic Lab mod to see it.
+Los informes del propio Minecraft no tienen el paso a paso. Graba con el mod Chaortic Lab para verlo.
+
+Os relatórios do próprio Minecraft não têm os lugares. Grave com o mod Chaortic Lab para ver.
+Minecraft's own reports don't have the places. Record with the Chaortic Lab mod to see them.
+Los informes del propio Minecraft no tienen los lugares. Graba con el mod Chaortic Lab para verlos.
+
+Esta gravação não tem o estado dos chunks.
+This recording does not have the state of the chunks.
+Esta grabación no tiene el estado de los chunks.
+
+processa tudo
+everything ticks
+procesa todo
+
+lazy: só blocos, entidades paradas
+lazy: blocks only, entities frozen
+lazy: solo bloques, entidades quietas
+
+borda: carregado, nada anda
+border: loaded, nothing ticks
+borde: cargado, nada avanza
+
+onde você estava
+where you were
+dónde estabas
+
+O arquivo do mod não veio nesta cópia do launcher.
+The mod file is missing from this copy of the launcher.
+El archivo del mod no vino en esta copia del launcher.
+
+Crie uma instância Fabric {0} primeiro (Minecraft: Java → Instâncias). Em outras versões, use F3+L no jogo.
+Create a Fabric {0} instance first (Minecraft: Java → Instances). In other versions, use F3+L in the game.
+Crea primero una instancia Fabric {0} (Minecraft: Java → Instancias). En otras versiones, usa F3+L en el juego.
+
+❔ Como usar
+❔ How to use
+❔ Cómo usar
+
+🧪 Instalar o mod…
+🧪 Install the mod…
+🧪 Instalar el mod…
+
+📋 Copiar relatório
+📋 Copy report
+📋 Copiar informe
+
+Nenhuma gravação ainda
+No recording yet
+Ninguna grabación todavía
+
+Não consegui ler a gravação:\n{0}
+Could not read the recording:\n{0}
+No pude leer la grabación:\n{0}
+
+Relatório copiado. Cole com Ctrl+V.
+Report copied. Paste it with Ctrl+V.
+Informe copiado. Pégalo con Ctrl+V.
+
+Parte do jogo
+Part of the game
+Parte del juego
+
+Só ela
+Self
+Solo ella
+
+Com as de dentro
+With children
+Con las de dentro
+
+Vezes por tick
+Times per tick
+Veces por tick
+
+Quando
+When
+Cuándo
+
+O que houve
+What happened
+Qué pasó
+
+Bloco
+Block
+Bloque
+
+Custo
+Cost
+Coste
+
+Detalhe
+Detail
+Detalle
+
+Eventos
+Events
+Eventos
+
+Quais
+Which
+Cuáles
+
+chunk {0}, {1}   (X {2} a {3}, Z {4} a {5})   ·   {6} eventos
+chunk {0}, {1}   (X {2} to {3}, Z {4} to {5})   ·   {6} events
+chunk {0}, {1}   (X {2} a {3}, Z {4} a {5})   ·   {6} eventos
+
+Mod instalado em '{0}'. No jogo, use /lab start.
+Mod installed in '{0}'. In the game, use /lab start.
+Mod instalado en '{0}'. En el juego, usa /lab start.
+
+Gravações
+Recordings
+Grabaciones
+
+{0} ticks  ·  média {1}  ·  pior {2}
+{0} ticks  ·  average {1}  ·  worst {2}
+{0} ticks  ·  media {1}  ·  peor {2}
+
+✔ Nada estranho nesta gravação.
+✔ Nothing strange in this recording.
+✔ Nada extraño en esta grabación.
+
+Ver no tick
+See in tick
+Ver en el tick
+
+Update de bloco
+Block update
+Actualización de bloque
+
+Update de forma
+Shape update
+Actualización de forma
+
+Bloco mudou
+Block changed
+Bloque cambiado
+
+Tick agendado
+Scheduled tick
+Tick programado
+
+Tick de bloco
+Block tick
+Tick de bloque
+
+Tick de fluido
+Fluid tick
+Tick de fluido
+
+Evento de bloco (pistão...)
+Block event (piston...)
+Evento de bloque (pistón...)
+
+Bloco com lógica (funil...)
+Block entity (hopper...)
+Entidad de bloque (tolva...)
+
+Entidade
+Entity
+Entidad
+
+Explosão
+Explosion
+Explosión
+
+{0} explosões gastaram {1}; {2}% foi só calculando os raios que quebram blocos.
+{0} explosions cost {1}; {2}% was only computing the rays that break blocks.
+{0} explosiones gastaron {1}; el {2}% fue solo calculando los rayos que rompen bloques.
+
+Ticks acima de 50 ms (lag)
+Ticks above 50 ms (lag)
+Ticks de más de 50 ms (lag)
+
+{0} de {1} ticks passaram do limite. O pior levou {2}.
+{0} of {1} ticks went over the limit. The worst took {2}.
+{0} de {1} ticks pasaron el límite. El peor tardó {2}.
+
+Um só cálculo domina o tick
+One single calculation dominates the tick
+Un solo cálculo domina el tick
+
+{0} fica com {1}% do tempo ({2} por tick, {3} vezes).
+{0} takes {1}% of the time ({2} per tick, {3} times).
+{0} se lleva el {1}% del tiempo ({2} por tick, {3} veces).
+
+O mesmo bloco avisado várias vezes no mesmo tick
+The same block updated many times in the same tick
+El mismo bloque actualizado muchas veces en el mismo tick
+
+{0} blocos receberam 8 ou mais updates num tick só. O campeão: {1} com {2}. Em geral só o último update muda alguma coisa.
+{0} blocks received 8 or more updates in a single tick. The champion: {1} with {2}. Usually only the last update changes anything.
+{0} bloques recibieron 8 o más actualizaciones en un solo tick. El campeón: {1} con {2}. En general solo la última cambia algo.
+
+Blocos que mudam e voltam no mesmo tick
+Blocks that change and change back in the same tick
+Bloques que cambian y vuelven en el mismo tick
+
+{0} blocos terminaram o tick como começaram, depois de mudar no meio. Ex.: {1}, {2} vezes.
+{0} blocks ended the tick as they started, after changing in between. E.g. {1}, {2} times.
+{0} bloques terminaron el tick como empezaron, tras cambiar en medio. Ej.: {1}, {2} veces.
+
+Trocas de bloco que não mudaram nada
+Block changes that changed nothing
+Cambios de bloque que no cambiaron nada
+
+{0} chamadas pediram o mesmo bloco que já estava lá. Mais comum: {1}, {2} vezes.
+{0} calls asked for the block that was already there. Most common: {1}, {2} times.
+{0} llamadas pidieron el mismo bloque que ya estaba allí. Más común: {1}, {2} veces.
+
+Explosões
+Explosions
+Explosiones
+
+Eventos de bloco que falharam
+Block events that failed
+Eventos de bloque que fallaron
+
+{0} eventos não fizeram nada (pistão travado, bloco que já saiu...). Ex.: {1}, {2} vezes.
+{0} events did nothing (stuck piston, block already gone...). E.g. {1}, {2} times.
+{0} eventos no hicieron nada (pistón trabado, bloque que ya no está...). Ej.: {1}, {2} veces.
+
+Ticks agendados repetidos
+Repeated scheduled ticks
+Ticks programados repetidos
+
+{0} blocos pediram o mesmo tick mais de uma vez. Ex.: {1}, {2} vezes. O jogo descarta os repetidos, mas gasta para conferir.
+{0} blocks asked for the same tick more than once. E.g. {1}, {2} times. The game drops the repeats, but spends time checking.
+{0} bloques pidieron el mismo tick más de una vez. Ej.: {1}, {2} veces. El juego descarta los repetidos, pero gasta en comprobarlo.
+
+Blocos com lógica que mais gastam
+Most expensive block entities
+Entidades de bloque que más gastan
+
+Entidades que mais gastam
+Most expensive entities
+Entidades que más gastan
+
+{0} por tick
+{0} per tick
+{0} por tick
+
+Chunks lazy na área
+Lazy chunks in the area
+Chunks lazy en la zona
+
+{0} chunks só processam blocos: redstone anda, mas entidades (itens, TNT, mobs) ficam paradas. Veja quais na aba Chunks.
+{0} chunks only tick blocks: redstone runs, but entities (items, TNT, mobs) stay frozen. See which ones in the Chunks tab.
+{0} chunks solo procesan bloques: la redstone funciona, pero las entidades (objetos, TNT, mobs) quedan quietas. Mira cuáles en la pestaña Chunks.
+
+Gravação cortada
+Recording cut
+Grabación recortada
+
+{0} eventos passaram do limite de 20000 por tick e só foram contados. Grave com um raio menor: /lab start 200 32
+{0} events went over the limit of 20000 per tick and were only counted. Record with a smaller radius: /lab start 200 32
+{0} eventos pasaron el límite de 20000 por tick y solo se contaron. Graba con un radio menor: /lab start 200 32
+
+Essa gravação está vazia ou não é do Minecraft.
+This recording is empty or not from Minecraft.
+Esta grabación está vacía o no es de Minecraft.
+
+Explosões repetidas no mesmo ponto
+Repeated explosions at the same spot
+Explosiones repetidas en el mismo punto
+
+{0} explosões no mesmo bloco, no mesmo tick: o jogo refez os mesmos 1352 raios para cada uma.
+{0} explosions in the same block, in the same tick: the game recomputed the same 1352 rays for each one.
+{0} explosiones en el mismo bloque, en el mismo tick: el juego rehízo los mismos 1352 rayos para cada una.
+
+Explosões que não quebraram nada
+Explosions that broke nothing
+Explosiones que no rompieron nada
+
+{0} de {1} explosões calcularam todos os raios e não quebraram nenhum bloco (ex.: dentro d'água).
+{0} of {1} explosions computed every ray and broke no block (e.g. underwater).
+{0} de {1} explosiones calcularon todos los rayos y no rompieron ningún bloque (ej.: bajo el agua).
+
+Essa gravação é de outra versão do Laboratório.
+This recording is from another version of the Laboratory.
+Esta grabación es de otra versión del Laboratorio.
+
+⏹ Parar
+⏹ Stop
+⏹ Detener
+
+＋ Novo mod
+＋ New mod
+＋ Nuevo mod
+
+Novo mod
+New mod
+Nuevo mod
+
+Nome do mod
+Mod name
+Nombre del mod
+
+Meu Mod
+My Mod
+Mi Mod
+
+Autor (aparece no mod)
+Author (shown in the mod)
+Autor (aparece en el mod)
+
+Não foi possível criar o projeto
+Could not create the project
+No se pudo crear el proyecto
+
+＋ Adicionar…
+＋ Add…
+＋ Añadir…
+
+Adicionar
+Add
+Añadir
+
+🔨 Compilar
+🔨 Compile
+🔨 Compilar
+
+▶ Testar no jogo
+▶ Test in game
+▶ Probar en el juego
+
+📥 Pôr na instância…
+📥 Put in instance…
+📥 Poner en la instancia…
+
+📂 Abrir projeto…
+📂 Open project…
+📂 Abrir proyecto…
+
+Aqui você faz um mod de Minecraft sem montar nada na mão.
+Here you make a Minecraft mod without setting anything up by hand.
+Aquí haces un mod de Minecraft sin montar nada a mano.
+
+1. ＋ Novo mod: escolha o nome e a versão.
+1. ＋ New mod: choose the name and the version.
+1. ＋ Nuevo mod: elige el nombre y la versión.
+
+2. ＋ Adicionar: item, bloco, comando, algo a cada tick ou mixin, já funcionando.
+2. ＋ Add: item, block, command, something every tick or a mixin, already working.
+2. ＋ Añadir: objeto, bloque, comando, algo en cada tick o mixin, ya funcionando.
+
+3. 🔨 Compilar: os erros aparecem aqui; clique num erro para ir até a linha.
+3. 🔨 Compile: errors show up here; click an error to go to the line.
+3. 🔨 Compilar: los errores aparecen aquí; haz clic en un error para ir a la línea.
+
+4. ▶ Testar no jogo ou 📥 Pôr na instância.
+4. ▶ Test in game or 📥 Put in instance.
+4. ▶ Probar en el juego o 📥 Poner en la instancia.
+
+Projeto criado. Na primeira vez, compilar baixa o Gradle e o Minecraft (uns 500 MB) e demora alguns minutos; depois leva segundos.
+Project created. The first time, compiling downloads Gradle and Minecraft (about 500 MB) and takes a few minutes; after that it takes seconds.
+Proyecto creado. La primera vez, compilar descarga Gradle y Minecraft (unos 500 MB) y tarda unos minutos; después tarda segundos.
+
+Para compilar mods da 26.x é preciso o JDK 25 (grátis). Abrir a página oficial para baixar?\n\nNo instalador, deixe tudo como está e volte aqui depois.
+To compile 26.x mods you need JDK 25 (free). Open the official page to download it?\n\nIn the installer, leave everything as it is and come back here afterwards.
+Para compilar mods de la 26.x se necesita el JDK 25 (gratis). ¿Abrir la página oficial para descargarlo?\n\nEn el instalador, deja todo como está y vuelve aquí después.
+
+Trabalhando… na primeira vez demora alguns minutos.
+Working… the first time takes a few minutes.
+Trabajando… la primera vez tarda unos minutos.
+
+Compile o mod primeiro (🔨 Compilar).
+Compile the mod first (🔨 Compile).
+Compila el mod primero (🔨 Compilar).
+
+Compile o mod primeiro.
+Compile the mod first.
+Compila el mod primero.
+
+Crie uma instância Fabric primeiro.
+Create a Fabric instance first.
+Crea primero una instancia Fabric.
+
+Falta o JDK 25 (o Java que compila). Clique em 🔨 Compilar para ver onde baixar.
+JDK 25 (the Java that compiles) is missing. Click 🔨 Compile to see where to download it.
+Falta el JDK 25 (el Java que compila). Haz clic en 🔨 Compilar para ver dónde descargarlo.
+
+Falta o JDK {0} (o Java que compila).
+JDK {0} (the Java that compiles) is missing.
+Falta el JDK {0} (el Java que compila).
+
+Pasta do projeto (onde está o build.gradle)
+Project folder (where build.gradle is)
+Carpeta del proyecto (donde está el build.gradle)
+
+Pronto. O desenho provisório está em textures: troque o .png pelo seu (16x16).
+Done. The placeholder drawing is in textures: replace the .png with yours (16x16).
+Listo. El dibujo provisional está en textures: cambia el .png por el tuyo (16x16).
+
+Não consegui salvar:\n{0}
+Could not save:\n{0}
+No pude guardar:\n{0}
+
+Compilando…
+Compiling…
+Compilando…
+
+Jogo de teste ligado
+Test game running
+Juego de prueba abierto
+
+Nome (ex.: Espada do Caos):
+Name (e.g. Chaos Sword):
+Nombre (ej.: Espada del Caos):
+
+Arquivo grande demais para este editor.
+File too big for this editor.
+Archivo demasiado grande para este editor.
+
+Outro programa mudou este arquivo enquanto ele estava aberto aqui. Gravar por cima?
+Another program changed this file while it was open here. Overwrite it?
+Otro programa cambió este archivo mientras estaba abierto aquí. ¿Sobrescribirlo?
+
+✔ Mod instalado em '{0}'.
+✔ Mod installed in '{0}'.
+✔ Mod instalado en '{0}'.
+
+✖ {0} erros. Clique num erro para ir até a linha.
+✖ {0} errors. Click an error to go to the line.
+✖ {0} errores. Haz clic en un error para ir a la línea.
+
+✖ Não deu certo. O motivo está logo acima.
+✖ It did not work. The reason is right above.
+✖ No funcionó. El motivo está justo arriba.
+
+✔ Mod pronto:
+✔ Mod ready:
+✔ Mod listo:
+
+🗡 Item
+🗡 Item
+🗡 Objeto
+
+🧱 Bloco
+🧱 Block
+🧱 Bloque
+
+⌨ Comando
+⌨ Command
+⌨ Comando
+
+⏱ Algo a cada tick
+⏱ Something every tick
+⏱ Algo en cada tick
+
+🧬 Mixin (mudar o jogo)
+🧬 Mixin (change the game)
+🧬 Mixin (cambiar el juego)
+
+nome que não existe: falta um import ou está escrito errado
+name that does not exist: an import is missing or it is misspelled
+nombre que no existe: falta un import o está mal escrito
+
+faltou um ponto e vírgula
+a semicolon is missing
+falta un punto y coma
+
+faltou fechar uma chave }
+a closing brace } is missing
+falta cerrar una llave }
+
+o valor é de um tipo diferente do que se espera ali
+the value has a different type than expected there
+el valor es de un tipo distinto del que se espera ahí
+
+import de um pacote que não existe
+import of a package that does not exist
+import de un paquete que no existe
+
+há uma chave } a mais ou código solto
+there is an extra brace } or loose code
+hay una llave } de más o código suelto
+
+essa chamada pode dar erro: ponha dentro de try/catch
+this call can fail: put it inside try/catch
+esta llamada puede fallar: ponla dentro de try/catch
+
+variável usada antes de receber um valor
+variable used before getting a value
+variable usada antes de recibir un valor
+
+falta um return no fim do método
+a return is missing at the end of the method
+falta un return al final del método
+
+esse nome já foi usado no mesmo lugar
+that name is already used in the same place
+ese nombre ya se usó en el mismo lugar
+
+Essa pasta não tem um projeto de mod (falta o build.gradle).
+That folder has no mod project (build.gradle is missing).
+Esa carpeta no tiene un proyecto de mod (falta el build.gradle).
+
+Ainda não existe Fabric API para o Minecraft {0}.
+There is no Fabric API for Minecraft {0} yet.
+Todavía no existe Fabric API para Minecraft {0}.
+
+O nome precisa ter pelo menos duas letras.
+The name must have at least two letters.
+El nombre debe tener al menos dos letras.
+
+Já existe um projeto na pasta {0}.
+There is already a project in the folder {0}.
+Ya existe un proyecto en la carpeta {0}.
+
+Não achei a classe principal no fabric.mod.json.
+Could not find the main class in fabric.mod.json.
+No encontré la clase principal en fabric.mod.json.
+
+Não achei o arquivo da classe principal ({0}.java).
+Could not find the main class file ({0}.java).
+No encontré el archivo de la clase principal ({0}.java).
+
+{0}.java já existe.
+{0}.java already exists.
+{0}.java ya existe.
+
+Este projeto não foi criado pelo launcher (ou a marca '{0}' saiu da classe principal), então não sei onde ligar a coisa nova.
+This project was not created by the launcher (or the mark '{0}' is gone from the main class), so I don't know where to connect the new thing.
+Este proyecto no fue creado por el launcher (o la marca '{0}' ya no está en la clase principal), así que no sé dónde conectar lo nuevo.
+
+Este projeto não tem o gradlew.
+This project does not have gradlew.
+Este proyecto no tiene gradlew.
+
+🌍 Mundos: mapa, vista 3D, trocar blocos e bioma, copiar e regenerar chunks, regras do mundo, inventário dos jogadores, busca e NBT, com Desfazer. Singleplayer e servidores.
+🌍 Worlds: map, 3D view, replace blocks and biomes, copy and regenerate chunks, world rules, player inventories, search and NBT, with Undo. Singleplayer and servers.
+🌍 Mundos: mapa, vista 3D, reemplazar bloques y bioma, copiar y regenerar chunks, reglas del mundo, inventario de los jugadores, búsqueda y NBT, con Deshacer. Un jugador y servidores.
+
+🔬 Laboratório: grave o que o jogo fez e gastou em cada tick, passo a passo, e veja os desperdícios apontados. Para redstoners e caçadores de bug.
+🔬 Laboratory: record what the game did and spent on every tick, step by step, and see the waste pointed out. For redstoners and bug hunters.
+🔬 Laboratorio: graba lo que el juego hizo y gastó en cada tick, paso a paso, y ve señalados los desperdicios. Para redstoners y cazadores de bugs.
+
+🛠 Oficina de mods: crie um mod Fabric com item, bloco, comando ou mixin, compile, teste e ponha na instância.
+🛠 Mod workshop: create a Fabric mod with an item, block, command or mixin, compile it, test it and put it in an instance.
+🛠 Taller de mods: crea un mod Fabric con objeto, bloque, comando o mixin, compílalo, pruébalo y ponlo en una instancia.
+
+Mods: ordenar a lista, atalhos de teclado e Desfazer (Ctrl+Z).
+Mods: sort the list, keyboard shortcuts and Undo (Ctrl+Z).
+Mods: ordenar la lista, atajos de teclado y Deshacer (Ctrl+Z).

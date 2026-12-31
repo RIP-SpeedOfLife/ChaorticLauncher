@@ -296,6 +296,7 @@ class Tela(unittest.TestCase):
         self.assertEqual(base.ler(ed.path), "de fora")
         ed.dirty = False
         with mock.patch.object(self.pg, "winfo_ismapped", lambda: True), \
+                mock.patch.object(self.pg, "winfo_x", lambda: 0), \
                 mock.patch.object(self.pg, "after"):
             self.pg._watch_tick()
         self.assertEqual(ed.content(), "de fora")

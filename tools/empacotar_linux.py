@@ -18,13 +18,15 @@ for pkg in ("core", "ui"):
 files += [(f"core/lang/{f}", f"core/lang/{f}")
           for f in sorted(os.listdir(os.path.join(ROOT, "core", "lang"))) if f.endswith(".txt")]
 files += [(f"assets/{f}", f"assets/{f}") for f in sorted(os.listdir(os.path.join(ROOT, "assets")))
-          if f.endswith(".png")]
+          if f.endswith((".png", ".jar"))]
+files += [(f"assets/modding/{f}", f"assets/modding/{f}")
+          for f in sorted(os.listdir(os.path.join(ROOT, "assets", "modding")))]
 
 with tarfile.open(OUT, "w:gz") as tar:
     for src, dst in files:
         with open(os.path.join(ROOT, src), "rb") as f:
             data = f.read()
-        if not dst.endswith((".png", ".icns")):
+        if not dst.endswith((".png", ".icns", ".jar", ".bat")):
             data = data.replace(b"\r\n", b"\n")
         ti = tarfile.TarInfo(f"{TOP}/{dst}")
         ti.size, ti.mtime = len(data), int(time.time())

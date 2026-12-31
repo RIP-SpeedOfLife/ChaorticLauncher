@@ -14,7 +14,14 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
-    ("2.1.1", "Dezembro 2026", [
+    ("2.2.0", "Dezembro 2026", [
+        "🌍 Mundos: mapa, vista 3D, trocar blocos e bioma, copiar e regenerar chunks, regras do "
+        "mundo, inventário dos jogadores, busca e NBT, com Desfazer. Singleplayer e servidores.",
+        "🔬 Laboratório: grave o que o jogo fez e gastou em cada tick, passo a passo, e veja os "
+        "desperdícios apontados. Para redstoners e caçadores de bug.",
+        "🛠 Oficina de mods: crie um mod Fabric com item, bloco, comando ou mixin, compile, teste e "
+        "ponha na instância.",
+        "Mods: ordenar a lista, atalhos de teclado e Desfazer (Ctrl+Z).",
         "O launcher abre mais rápido e trava bem menos ao redimensionar, minimizar e trocar "
         "de tela.",
         "Windows com zoom (125%, 150%…): a janela abre no tamanho certo, sem botões cortados.",

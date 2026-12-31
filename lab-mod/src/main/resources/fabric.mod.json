@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "chaortic-lab",
+  "version": "${version}",
+  "name": "Chaortic Lab",
+  "description": "Records what the game did and spent on every tick, in order. Open the recording in Chaortic Launcher. / Grava o que o jogo fez e gastou em cada tick, na ordem.",
+  "authors": ["RIP-SpeedOfLife"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": { "main": ["chaortic.lab.Lab"] },
+  "mixins": ["chaortic-lab.mixins.json"],
+  "depends": { "fabricloader": ">=0.20.0", "minecraft": "~26.3", "fabric-api": "*", "java": ">=25" }
+}

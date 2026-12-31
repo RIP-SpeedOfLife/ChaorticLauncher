@@ -27,6 +27,8 @@ from ui.servers import ServersPage
 from ui.modmanager import ModsPage
 from ui.datapacking_editor import DatapackPage
 from ui.worlds import WorldsPage
+from ui.lab import LabPage
+from ui.modding import ModdingPage
 from core import server, skins
 
 ENGINES = {"fabric": "Java + Fabric (mods de FPS)", "vanilla": "Java Vanilla",
@@ -101,8 +103,8 @@ class Pages(dict):
         super().__init__()
         self.app = app
         self.classes = {c.__name__: c for c in (
-            HomePage, MinecraftPage, ModsPage, WorldsPage, ServersPage, DatapackPage, NewsPage,
-            AjustesPage, AccountsPage, HelpPage)}
+            HomePage, MinecraftPage, ModsPage, WorldsPage, ServersPage, DatapackPage, ModdingPage,
+            LabPage, NewsPage, AjustesPage, AccountsPage, HelpPage)}
 
     def __missing__(self, key):
         parent = "MinecraftPage" if key == "PlayView" else App.NESTED.get(key, (key,))[0]
@@ -311,7 +313,9 @@ class App(ctk.CTk):
                      ("ModsPage", "🧩", "Mods e Packs", None),
                      ("WorldsPage", "🌍", "Mundos", None),
                      ("ServersPage", "🖧", "Servidores", None),
-                     ("DatapackPage", "📜", "Datapacking Editor", None)]
+                     ("DatapackPage", "📜", "Datapacking Editor", None),
+                     ("ModdingPage", "🛠", "Oficina de mods", None),
+                     ("LabPage", "🔬", "Laboratório", None)]
         bottom_items = [("NewsPage", "📰", "Novidades", None),
                         ("AjustesPage", "⚙", "Ajustes e otimização", None),
                         ("HelpPage", "❓", "Ajuda", None)]
@@ -416,6 +420,10 @@ class App(ctk.CTk):
         if self.closing:
             return
         if not self._can_close():
+            self.restart_after_close = False
+            return
+        work = self.pages.get("ModdingPage")
+        if work and not work.close():             # mod aberto na oficina que não deu para gravar
             self.restart_after_close = False
             return
         self.closing = True
