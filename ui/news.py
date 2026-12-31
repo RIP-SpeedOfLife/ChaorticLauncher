@@ -14,9 +14,9 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
-    ("2.2.4", "Dezembro 2026", [
+    ("2.2.5", "Dezembro 2026", [
         "Instâncias do TLauncher abrem na pasta delas, com os mods e mundos certos.",
-        "Conserta sozinho o Java do Horizon quando o download ficou pela metade.",
+        "O jogo aberto pelo Horizon usa o Java conferido pelo Chaortic (erro \"missing server JVM\").",
         "Downloads funcionam em Windows novo, onde faltava um certificado (erro CERTIFICATE_VERIFY_FAILED).",
         "Abre perfis feitos por outros launchers, que davam erro ao iniciar.",
         "Horizon novo: ele parou de entregar a conta a outros launchers. Agora o Chaortic oferece uma cópia da instância que abre pelo Horizon, com a sua conta.",

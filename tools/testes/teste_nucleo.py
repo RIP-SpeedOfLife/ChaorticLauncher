@@ -102,32 +102,30 @@ class Contas(unittest.TestCase):
             with self.assertRaises(horizon.NoSession):
                 horizon.session("u")
 
-    def test_java_do_horizon_pela_metade(self):
-        raiz = pasta("hz-java")
-        java = os.path.join(raiz, "minecraft", "runtime", "java-x", "windows-x64", "java-x")
-        escrever(os.path.join(java, "bin", "java.exe"), "x")
-        casa = os.path.join(raiz, "run", "instances", "a")
+    def test_horizon_joga_no_java_conferido(self):
+        meu = os.path.join(pasta("java-meu"), "j")
+        exe = escrever(os.path.join(meu, "bin", "javaw.exe"), "x")
+        self.assertFalse(mojang.java_whole(meu))
+        for f in ("bin/server/jvm.dll", "lib/modules", "release"):
+            escrever(os.path.join(meu, f), "x")
+        self.assertTrue(mojang.java_whole(meu))
+        java = {"minecraft": "1.21.11", "loader": None}
         pedidos = []
-
-        def baixa(*a, **k):
-            pedidos.append(a)
-            escrever(os.path.join(java, "bin", "server", "jvm.dll"), "x")
-            escrever(os.path.join(java, "lib", "modules"), "x")
-        with mock.patch.object(horizon, "instances_info", lambda: [{"name": "A", "home": casa}]):
-            with mock.patch.object(horizon, "run", mock.Mock(side_effect=RuntimeError("sem rede"))), \
-                    self.assertRaisesRegex(RuntimeError, "incompleto"):
-                horizon.repair_java("A", NADA)
-            with mock.patch.object(horizon, "run", lambda *a, **k: None), \
-                    self.assertRaisesRegex(RuntimeError, "antivírus"):
-                horizon.repair_java("A", NADA)
-            with mock.patch.object(horizon, "run", baixa):
-                horizon.repair_java("A", NADA)
-                horizon.repair_java("A", NADA)          # já conferido
-                self.assertEqual(pedidos, [("java", "install", "java-x")])
-                os.remove(os.path.join(java, "bin", "server", "jvm.dll"))
-                horizon.repair_java("A", NADA)
-                self.assertEqual(len(pedidos), 2)
-                horizon.repair_java("Outra", NADA)
+        # as instâncias do Horizon não ficam na mesma pasta do Java dele
+        with mock.patch.object(horizon, "instances_info",
+                               lambda: [{"name": "A", "home": "Z:/outra/pasta", "java": java}]), \
+                mock.patch.object(horizon, "run", lambda *a, **k: pedidos.append(a)), \
+                mock.patch.object(mojang, "fetch_vanilla_json",
+                                  lambda *a: {"javaVersion": {"component": "java-runtime-delta"}}), \
+                mock.patch.object(mojang, "ensure_java", lambda c, p, custom=True: exe):
+            horizon.use_own_java("A", NADA)
+            self.assertEqual(pedidos, [("instance", "java", "A", "--home", os.path.realpath(meu))])
+            java["home"] = meu
+            horizon.use_own_java("A", NADA)
+            self.assertEqual(len(pedidos), 1)
+            os.remove(os.path.join(meu, "bin", "server", "jvm.dll"))
+            horizon.use_own_java("A", NADA)
+            self.assertEqual(len(pedidos), 2)
 
     def test_pasta_propria_do_tlauncher(self):
         lay = mojang.layout_minecraft()

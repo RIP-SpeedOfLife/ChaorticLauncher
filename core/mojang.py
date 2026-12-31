@@ -567,11 +567,24 @@ def system_java(major):
     return None
 
 
-def ensure_java(component, progress):
-    custom = os.environ.get("CHAORTIC_JAVA") or util.read_json(
-        os.path.join(util.DATA, "settings.json"), {}).get("java_path")
-    if custom and os.path.isfile(custom):
-        return custom
+def java_whole(home):
+    """O Java tem a máquina virtual e as classes? Um download interrompido ou um antivírus deixa só
+    parte dos arquivos, e o java existir não basta."""
+    vm = [os.path.join(home, *p) for p in (
+        ("bin", "server", "jvm.dll"), ("bin", "client", "jvm.dll"), ("lib", "server", "libjvm.so"),
+        ("lib", "server", "libjvm.dylib"))]
+    if glob.glob(os.path.join(glob.escape(home), "**", "rt.jar"), recursive=True):       # Java 8
+        return any(os.path.isfile(x) for x in vm) or bool(
+            glob.glob(os.path.join(glob.escape(home), "**", "*jvm.*"), recursive=True))
+    return any(os.path.isfile(x) for x in vm) and os.path.isfile(os.path.join(home, "lib", "modules"))
+
+
+def ensure_java(component, progress, custom=True):
+    """custom=False: ignora o Java que o usuário escolheu nas Configurações."""
+    chosen = custom and (os.environ.get("CHAORTIC_JAVA") or util.read_json(
+        os.path.join(util.DATA, "settings.json"), {}).get("java_path"))
+    if chosen and os.path.isfile(chosen):
+        return chosen
     if util.os_name() == "linux" and (util.os_arch() != "x64" or _is_musl() or
                                       os.path.exists("/etc/NIXOS")):
         # a Mojang só tem Java para Linux x64 com glibc: aqui usamos o da distro
@@ -585,10 +598,11 @@ def ensure_java(component, progress):
             f"sudo apt install openjdk-{major}-jre) e tente de novo.")
     exe = java_exe(component)
     marker = os.path.join(RUNTIMES, component, ".ok")
-    if os.path.isfile(exe) and os.path.isfile(marker):
+    home = os.path.dirname(os.path.dirname(exe))
+    if os.path.isfile(exe) and os.path.isfile(marker) and java_whole(home):
         return exe
     off = official_java(component)
-    if off:
+    if off and java_whole(os.path.dirname(os.path.dirname(off))):
         return off
     progress(f"Baixando Java ({component})...", None)
     allj = util.get_json(JAVA_ALL_URL)
@@ -625,6 +639,9 @@ def ensure_java(component, progress):
                 os.symlink(target, p)
         except OSError:
             pass
+    if not java_whole(home):
+        raise RuntimeError("O Java baixado está sem arquivos. Um antivírus pode estar apagando o jvm.dll: "
+                           "olhe o histórico de proteção dele.")
     open(marker, "w").close()
     return exe
 

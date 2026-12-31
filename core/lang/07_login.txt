@@ -222,21 +222,17 @@ Instâncias do TLauncher abrem na pasta delas, com os mods e mundos certos.
 TLauncher instances open in their own folder, with the right mods and worlds.
 Las instancias de TLauncher se abren en su propia carpeta, con los mods y mundos correctos.
 
-Conserta sozinho o Java do Horizon quando o download ficou pela metade.
-Repairs Horizon's Java by itself when the download was cut short.
-Repara solo el Java de Horizon cuando la descarga quedó a medias.
+O jogo aberto pelo Horizon usa o Java conferido pelo Chaortic (erro "missing server JVM").
+Games opened through Horizon use the Java checked by Chaortic ("missing server JVM" error).
+El juego abierto con Horizon usa el Java revisado por Chaortic (error "missing server JVM").
 
-Conferindo o Java do Horizon...
-Checking Horizon's Java...
-Revisando el Java de Horizon...
+Preparando o Java...
+Preparing Java...
+Preparando Java...
 
-O Java do Horizon está incompleto e não deu para baixar de novo.
-Horizon's Java is incomplete and couldn't be downloaded again.
-El Java de Horizon está incompleto y no se pudo descargar de nuevo.
-
-O Java do Horizon continua incompleto depois de baixar de novo. Um antivírus pode estar apagando o arquivo jvm.dll.
-Horizon's Java is still incomplete after downloading it again. An antivirus may be deleting the jvm.dll file.
-El Java de Horizon sigue incompleto tras descargarlo de nuevo. Un antivirus puede estar borrando el archivo jvm.dll.
+O Java baixado está sem arquivos. Um antivírus pode estar apagando o jvm.dll: olhe o histórico de proteção dele.
+The downloaded Java is missing files. An antivirus may be deleting jvm.dll: check its protection history.
+Al Java descargado le faltan archivos. Un antivirus puede estar borrando jvm.dll: revisa su historial de protección.
 
 Pasta das instâncias
 Instance folders
