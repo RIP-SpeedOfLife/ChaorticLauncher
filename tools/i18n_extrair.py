@@ -14,7 +14,8 @@ CORE_UI = {"core/dphelp.py", "core/dplint.py", "core/mcfunction.py", "core/datap
            "core/network.py", "core/server.py", "core/nbt.py", "core/launch.py",
            "core/modmanager.py", "core/instances.py", "core/util.py", "core/fabric.py",
            "core/skins.py", "core/paperconf.py", "core/world.py", "core/worldmap.py",
-           "core/lab.py", "core/modproj.py", "core/mrpack.py"}
+           "core/lab.py", "core/modproj.py", "core/mrpack.py",
+           "core/boost.py", "core/limpeza.py", "core/world3d.py"}
 
 
 def files():

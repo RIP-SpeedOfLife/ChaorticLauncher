@@ -368,6 +368,16 @@ class MapView(tk.Frame):
             self.tiles.clear()
             self._load_regions()
 
+    def jars(self):
+        """O .jar do jogo e os dos mods da instância: é de onde saem as texturas."""
+        mods = []
+        if self.page.world["kind"] == "single":
+            from core import instances
+            md = instances.mods_dir(self.page.world["owner"])
+            mods = [os.path.join(md, f) for f in (os.listdir(md) if os.path.isdir(md) else [])
+                    if f.endswith(".jar")]
+        return [M.game_jar(self.page.world.get("mc"))] + mods
+
     def _load_regions(self):
         if not self.dim or self.jobs:
             return
@@ -380,18 +390,11 @@ class MapView(tk.Frame):
                                                                     self.cz) ** 2)
         self.total, self.left = len(self.regs), len(need)
         if need:
-            jar = M.game_jar(self.page.world.get("mc"))
-            mods = []
-            if self.page.world["kind"] == "single":
-                from core import instances
-                md = instances.mods_dir(self.page.world["owner"])
-                mods = [os.path.join(md, f) for f in (os.listdir(md) if os.path.isdir(md) else [])
-                        if f.endswith(".jar")]
             n = max(1, min(4, (os.cpu_count() or 2) // 2, len(need)))
             for i in range(n):
                 self.jobs.append(M.Job({
                     "kind": "map", "folder": self.folder, "layer": self.layer,
-                    "jars": [jar] + mods,
+                    "jars": self.jars(),
                     "regions": [[*k, self.regs[k]] for k in need[i::n]]}))
             self.after(200, self._poll, self.jobs)
         self._status()
@@ -898,33 +901,48 @@ class _Fields(ctk.CTkToplevel):
 
 # ====================================================================== vista 3D
 class View3D(tk.Frame):
-    """Maquete isométrica da área (a selecionada no mapa ou a que está no centro dele)."""
+    """Maquete da área (a selecionada no mapa ou a do centro dele), com os blocos do jogo."""
     MAX = 256
+    DEPTHS = {"Fundo raso": 12, "Fundo médio": 40, "Até o fim do mundo": 500}
 
     def __init__(self, master, page):
         super().__init__(master, bg="#0b1622")
         self.page, self.app = page, page.app
-        self.turn, self.photo, self.base, self.zoom, self._n = 0, None, None, 1.0, 0
-        self.off = [0, 0]
+        self.turn, self.photo, self.base, self.zoom, self._n = 0, None, None, None, 0
+        self.off, self.job, self.key, self.small = [0, 0], None, None, {}
         bar = ctk.CTkFrame(self, fg_color=T.PANEL, corner_radius=0)
         bar.pack(fill="x")
         btn(bar, "⟲ Girar", lambda: self._turn(1), 80).pack(side="left", padx=6, pady=5)
         btn(bar, "⟳ Girar", lambda: self._turn(3), 80).pack(side="left")
-        btn(bar, "💾 Salvar imagem", self._save, 120).pack(side="left", padx=6)
+        self.depth = ctk.CTkOptionMenu(bar, values=list(self.DEPTHS), width=135, height=28,
+                                       command=lambda _v: self.on_show())
+        self.depth.pack(side="left", padx=6)
+        self.cut = ctk.CTkEntry(bar, width=105, height=28, placeholder_text="Cortar no Y…")
+        self.cut.pack(side="left")
+        self.cut.bind("<Return>", lambda e: self.on_show())
+        btn(bar, "💾 Imagem", self._save, 90).pack(side="left", padx=6)
         self.info = ctk.CTkLabel(bar, text="", text_color=T.MUTED)
         self.info.pack(side="right", padx=10)
         self.cv = tk.Canvas(self, bg="#0b1622", highlightthickness=0, cursor="fleur")
         self.cv.pack(fill="both", expand=True)
+        self.d = (0, 0, 0, 0)
         self.cv.bind("<Configure>", lambda e: self._show())
         self.cv.bind("<ButtonPress-1>", lambda e: setattr(self, "d", (e.x, e.y, *self.off)))
         self.cv.bind("<B1-Motion>", self._drag)
-        self.cv.bind("<MouseWheel>", lambda e: self._zoom(1.25 if e.delta > 0 else .8))
-        self.cv.bind("<Button-4>", lambda e: self._zoom(1.25))
-        self.cv.bind("<Button-5>", lambda e: self._zoom(.8))
+        self.cv.bind("<MouseWheel>", lambda e: self._zoom(1.25 if e.delta > 0 else .8, e))
+        self.cv.bind("<Button-4>", lambda e: self._zoom(1.25, e))
+        self.cv.bind("<Button-5>", lambda e: self._zoom(.8, e))
+        self.bind("<Destroy>", lambda e: self._stop())
+
+    def _stop(self):
+        self._n += 1
+        if self.job:
+            self.job.cancel()
+            self.job = None
 
     def world_changed(self):
-        self._n += 1
-        self.base = None
+        self._stop()
+        self.base = self.key = None
         self.cv.delete("all")
 
     def _drag(self, e):
@@ -932,8 +950,14 @@ class View3D(tk.Frame):
         self.off = [a + e.x - x, b + e.y - y]
         self._show()
 
-    def _zoom(self, f):
-        self.zoom = max(.25, min(6, self.zoom * f))
+    def _zoom(self, f, e):
+        if self.base is None or not self.zoom:
+            return
+        new = max(.05, min(6, self.zoom * f))
+        f = new / self.zoom                     # o ponto embaixo do mouse fica parado
+        mx, my = e.x - self.cv.winfo_width() / 2, e.y - self.cv.winfo_height() / 2
+        self.off = [mx - (mx - self.off[0]) * f, my - (my - self.off[1]) * f]
+        self.zoom = new
         self._show()
 
     def _turn(self, n):
@@ -952,37 +976,94 @@ class View3D(tk.Frame):
             x1, z1 = x0 + 128, z0 + 128
         cut = x1 - x0 > self.MAX or z1 - z0 > self.MAX
         x1, z1 = min(x1, x0 + self.MAX), min(z1, z0 + self.MAX)
-        self._n += 1
-        n, folder, turn = self._n, mp.folder, self.turn
+        try:
+            ymax = int(self.cut.get())
+        except ValueError:
+            ymax = None
+        # nada mudou (nem no disco): a imagem que já está na tela serve
+        stamp = []
+        for rz in range(z0 >> 9, (z1 - 1 >> 9) + 1):
+            for rx in range(x0 >> 9, (x1 - 1 >> 9) + 1):
+                try:
+                    stamp.append(os.path.getmtime(mp.regs[rx, rz]))
+                except (OSError, KeyError):
+                    stamp.append(0)
+        key = (mp.dim["path"], mp.layer, x0, z0, x1, z1, self.turn, ymax, self.depth.get(), *stamp)
+        if key == self.key and (self.base is not None or self.job):
+            return
+        self._stop()
+        self.key = key
+        text = f"X {x0} a {x1 - 1}   Z {z0} a {z1 - 1}"
+        if cut:
+            text += "   ·   " + i18n.tr("mostrando só os primeiros 16 × 16 chunks")
         self.info.configure(text="Montando a vista 3D…")
+        self.job = M.Job({"kind": "3d", "regions": os.path.join(mp.dim["path"], "region"),
+                          "box": [x0, z0, x1, z1], "turn": self.turn, "layer": mp.layer,
+                          "ymax": ymax, "depth": next((v for k, v in self.DEPTHS.items()
+                                         if self.depth.get() in (k, i18n.tr(k))), 12),
+                          "jars": mp.jars(),
+                          "out": os.path.join(M.CACHE, f"vista-{os.getpid()}-{self._n}.png")})
+        self.after(120, self._poll, self._n, text)
 
-        def done(im):
-            if n != self._n or not self.winfo_exists():
-                return
-            self.base, self.zoom, self.off = im, None, [0, 0]
-            text = f"X {x0} a {x1 - 1}   Z {z0} a {z1 - 1}"
-            if im is None:
-                text = i18n.tr("Essa área ainda não foi desenhada no mapa.")
-            elif cut:
-                text += "   ·   " + i18n.tr("mostrando só os primeiros 16 × 16 chunks")
+    def _poll(self, n, text):
+        if n != self._n or not self.winfo_exists():
+            return
+        for r in self.job.poll():
+            if "progress" in r:
+                self.info.configure(text=i18n.tr("Montando a vista 3D…") +
+                                    f" {int(r['progress'] * 100)}%")
+            elif r.get("empty"):
+                self.base = None
+                text = i18n.tr("Nada foi gerado nessa área ainda.")
+            elif r.get("error"):
+                self.base = None
+                text = r["error"]
+            elif r.get("image"):
+                from PIL import Image
+                try:
+                    with Image.open(r["image"]) as im:
+                        self.base = im.convert("RGB")
+                    os.remove(r["image"])
+                except OSError as e:
+                    self.base, text = None, str(e)
+                self.zoom, self.off, self.small = None, [0, 0], {}
+                self._show()
+        if self.job.done:
+            self.job = None
             self.info.configure(text=text)
-            self._show()
-        self.app.bg(lambda: build_3d(folder, x0, z0, x1, z1, turn), done)
+            if self.base is None:
+                self.cv.delete("all")
+            return
+        self.after(120, self._poll, n, text)
 
     def _show(self):
+        """Só o pedaço visível é ampliado: arrastar e dar zoom continuam leves."""
         from PIL import Image, ImageTk
         w, h = self.cv.winfo_width(), self.cv.winfo_height()
         self.cv.delete("all")
         if self.base is None or w < 20:
             return
+        bw, bh = self.base.size
         if self.zoom is None:
-            self.zoom = min(w / self.base.width, h / self.base.height, 3)
+            self.zoom = min(w / bw, h / bh, 3)
         s = self.zoom
-        size = max(1, int(self.base.width * s)), max(1, int(self.base.height * s))
-        if size[0] * size[1] < 40_000_000:
-            self.photo = ImageTk.PhotoImage(self.base.resize(size, Image.BILINEAR if s < 1 else
-                                                             Image.NEAREST))
-            self.cv.create_image(w / 2 + self.off[0], h / 2 + self.off[1], image=self.photo)
+        left, top = w / 2 + self.off[0] - bw * s / 2, h / 2 + self.off[1] - bh * s / 2
+        x0, y0 = max(0, -left / s), max(0, -top / s)
+        x1, y1 = min(bw, (w - left) / s), min(bh, (h - top) / s)
+        size = int((x1 - x0) * s), int((y1 - y0) * s)
+        if x1 <= x0 or y1 <= y0 or min(size) < 1:
+            return
+        # longe: parte de uma cópia já reduzida, para não borrar nem pesar
+        f = 1
+        while s * f * 2 <= 1 and f < 8:
+            f *= 2
+        if f not in self.small:
+            self.small[f] = self.base if f == 1 else self.base.reduce(f)
+        im = self.small[f].resize(size, Image.BILINEAR if s < 1 else Image.NEAREST,
+                                  (x0 / f, y0 / f, min(x1 / f, self.small[f].width),
+                                   min(y1 / f, self.small[f].height)))
+        self.photo = ImageTk.PhotoImage(im)
+        self.cv.create_image(max(0, left), max(0, top), image=self.photo, anchor="nw")
 
     def _save(self):
         if self.base is None:
@@ -990,67 +1071,6 @@ class View3D(tk.Frame):
         p = filedialog.asksaveasfilename(defaultextension=".png", filetypes=[("PNG", "*.png")])
         if p:
             self.base.save(p)
-
-
-def build_3d(folder, x0, z0, x1, z1, turn):
-    """Imagem da área em perspectiva isométrica, a partir do mapa já desenhado. None = nada lá."""
-    from PIL import Image, ImageDraw
-    w, d = x1 - x0, z1 - z0
-    col, hs, cache = {}, {}, {}
-    for z in range(d):
-        for x in range(w):
-            wx, wz = x0 + x, z0 + z
-            k = wx >> 9, wz >> 9
-            if k not in cache:
-                try:
-                    with Image.open(M.tile_file(folder, *k)) as im:
-                        cache[k] = im.convert("RGB").load(), M.heights(folder, *k)
-                except OSError:
-                    cache[k] = None
-            t = cache[k]
-            if not t or t[1] is None:
-                continue
-            y = t[1][(wz & 511) * 512 + (wx & 511)]
-            if y != M.NONE:
-                a, b = x, z
-                for _ in range(turn):
-                    a, b = b, (w if _ % 2 == 0 else d) - 1 - a
-                hs[a, b], col[a, b] = y, t[0][wx & 511, wz & 511]
-    if not hs:
-        return None
-    if turn % 2:
-        w, d = d, w
-    lo, hi = min(hs.values()), max(hs.values())
-    lo = max(lo, hi - 160)                              # um buraco fundo não estica a imagem
-    u = 4                                               # meia largura do bloco em pixels
-    img = Image.new("RGB", ((w + d) * u, (w + d) * u // 2 + (hi - lo + 4) * u), (11, 22, 34))
-    dr = ImageDraw.Draw(img)
-
-    def shade(c, f):
-        return tuple(int(v * f) for v in c)
-    for s in range(w + d - 1):
-        for x in range(max(0, s - d + 1), min(w, s + 1)):
-            z = s - x
-            y = hs.get((x, z))
-            if y is None:
-                continue
-            y = max(y, lo)
-            c = col[x, z]
-            px, py = (x - z + d - 1) * u, (x + z) * u // 2 + (hi - y) * u
-            h1 = y - max(lo - 2, hs.get((x, z + 1), lo - 2))
-            h2 = y - max(lo - 2, hs.get((x + 1, z), lo - 2))
-            m = u // 2
-            if h1 > 0:                                  # face da esquerda
-                b = h1 * u
-                dr.polygon([(px, py + m), (px + u, py + 2 * m), (px + u, py + 2 * m + b),
-                            (px, py + m + b)], fill=shade(c, .72))
-            if h2 > 0:                                  # face da direita
-                b = h2 * u
-                dr.polygon([(px + u, py + 2 * m), (px + 2 * u, py + m), (px + 2 * u, py + m + b),
-                            (px + u, py + 2 * m + b)], fill=shade(c, .55))
-            dr.polygon([(px, py + m), (px + u, py), (px + 2 * u, py + m), (px + u, py + 2 * m)],
-                       fill=c)
-    return img
 
 
 # ====================================================================== configurações do mundo

@@ -306,6 +306,8 @@ def play(instance, progress, on_exit=None, extra_args=(), java=False):
             flags |= 0x00000080
     proc = subprocess.Popen(_cmd(*args), creationflags=flags, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+    from . import boost
+    boost.playing(proc)
 
     def wait():
         out = proc.stdout.read()

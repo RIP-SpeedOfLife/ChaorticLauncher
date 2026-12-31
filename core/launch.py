@@ -142,7 +142,11 @@ def build_command(cfg, vjson, entries, java, account):
     features = {"has_custom_resolution": not cfg.get("fullscreen")}
 
     ram = int(cfg.get("ram_mb", 3072))
-    jvm = util.java_flags(ram, max(512, ram // 2), PERF_FLAGS, cfg.get("jvm_extra"))
+    tuned = PERF_FLAGS
+    if cfg.get("java_mojang"):
+        from . import boost
+        tuned = boost.java_flags(vjson, mojang.java_major(vjson), ram, PERF_FLAGS)
+    jvm = util.java_flags(ram, max(512, ram // 2), tuned, cfg.get("jvm_extra"))
 
     if "arguments" in vjson:
         jvm += _expand(vjson["arguments"].get("jvm", []), vars_, features)
@@ -261,6 +265,8 @@ def launch(cfg, progress, on_exit=None, on_output=None):
     proc = subprocess.Popen(cmd, cwd=gd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             creationflags=flags, text=True, encoding="utf-8", errors="replace",
                             env=env)
+    from . import boost
+    boost.playing(proc)
     logf = open(logpath, "w", encoding="utf-8", errors="replace")
     instances.update(cfg["name"], last_played=time.time())
     started = time.time()

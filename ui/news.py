@@ -17,6 +17,10 @@ CHANGELOG = [
     ("2.2.0", "Dezembro 2026", [
         "🌍 Mundos: mapa, vista 3D, trocar blocos e bioma, copiar e regenerar chunks, regras do "
         "mundo, inventário dos jogadores, busca e NBT, com Desfazer. Singleplayer e servidores.",
+        "🧊 Vista 3D com os blocos, modelos e texturas do jogo: árvores, casas, cavernas, minérios e "
+        "água de verdade.",
+        "🚀 Otimizar Minecraft: até 28 mods escolhidos pela função, vídeo, memória e Java em um "
+        "clique, com Desfazer. Também para servidores Fabric.",
         "🔬 Laboratório: grave o que o jogo fez e gastou em cada tick, passo a passo, e veja os "
         "desperdícios apontados. Para redstoners e caçadores de bug.",
         "🛠 Oficina de mods: crie um mod Fabric com item, bloco, comando ou mixin, compile, teste e "

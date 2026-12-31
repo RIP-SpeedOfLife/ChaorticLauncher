@@ -10,6 +10,9 @@ verificador de comandos, autocompletar, templates e recarregar no jogo) e otimiz
 Windows/Linux.
 
 **Ferramentas** (singleplayer e servidores):
+- 🚀 **Otimizar Minecraft**: mods de desempenho escolhidos pela função (só os que existem para a
+  versão e funcionam juntos), vídeo, memória e Java em um clique, com Desfazer. Também para
+  servidores Fabric.
 - 🌍 **Mundos**: mapa e vista 3D do mundo, trocar blocos e bioma, copiar, colar e regenerar chunks,
   waypoints, gamerules, inventário dos jogadores, busca de itens/blocos/bichos e NBT de qualquer
   chunk. Tudo com Desfazer. Edita mundos a partir da 1.13 (biomas e cópia de chunks: 1.18+).
@@ -65,7 +68,7 @@ Launcher de Minecraft para Windows 11 com:
 - **Qualquer versão nova**: Java Vanilla com releases, snapshots e versões antigas (beta/alpha).
 - **Instâncias separadas**: cada uma tem a própria pasta `.minecraft` com mundos, mods, configs e prints (igual à opção "separar pastas por versão" do TLauncher, só que mais organizado).
 - **Dois motores**:
-  - 🧵 **Java + Fabric**: o Minecraft Java original com o **Pacote FPS** instalado em 1 clique (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix, Dynamic FPS, Krypton, More Culling, C2ME). Opcional: **Distant Horizons** e **Iris Shaders**.
+  - 🧵 **Java + Fabric**: o Minecraft Java original com o **Pacote FPS** instalado em 1 clique (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, C2ME, ScalableLux e outros, conforme a versão). Opcional: **Distant Horizons** e **Iris Shaders**.
   - 🦀 **Horizon (Rust)**: usa o [Horizon](https://playhorizon.dev), o Minecraft reescrito em Rust, para o máximo de FPS no vanilla.
 - **Loja de mods** (Modrinth) dentro do launcher: busca, instala e já baixa as dependências (ex.: Fabric API). Também resource packs e shaders.
 - **Otimizador do Windows 11** (reversível): GPU dedicada forçada no jogo (essencial em notebook), plano Desempenho Máximo, Modo de Jogo e Game Bar sem gravação.

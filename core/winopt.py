@@ -25,6 +25,7 @@ GPU_KEY = r"Software\Microsoft\DirectX\UserGpuPreferences"
 GAMEBAR_KEY = r"Software\Microsoft\GameBar"
 DVR_KEY = r"Software\Microsoft\Windows\CurrentVersion\GameDVR"
 GCS_KEY = r"System\GameConfigStore"
+LOOK_KEY = r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"
 HAGS_KEY = r"SYSTEM\CurrentControlSet\Control\GraphicsDrivers"
 
 NO_WINDOW = 0x08000000
@@ -179,7 +180,7 @@ def status():
     }
 
 
-def apply(extra_exes=(), power=True, game_mode=True, dvr=True, gpu=True, log=print):
+def apply(extra_exes=(), power=True, game_mode=True, dvr=True, gpu=True, effects=False, log=print):
     if not available():
         raise RuntimeError("O otimizador só funciona no Windows.")
     import winreg
@@ -188,13 +189,13 @@ def apply(extra_exes=(), power=True, game_mode=True, dvr=True, gpu=True, log=pri
     if backup.get("power") is None:
         backup["power"] = current_power_scheme()
     try:
-        _apply(H, backup, extra_exes, power, game_mode, dvr, gpu, log)
+        _apply(H, backup, extra_exes, power, game_mode, dvr, gpu, effects, log)
     finally:                    # parou no meio: o que já mudou ainda pode ser desfeito
         util.write_json(BACKUP, backup)
     log("Pronto! Tudo pode ser desfeito no botão 'Restaurar padrões'.")
 
 
-def _apply(H, backup, extra_exes, power, game_mode, dvr, gpu, log):
+def _apply(H, backup, extra_exes, power, game_mode, dvr, gpu, effects, log):
     import winreg
     if gpu:
         n = set_gpu_high_performance(game_executables(extra_exes), backup)
@@ -214,6 +215,10 @@ def _apply(H, backup, extra_exes, power, game_mode, dvr, gpu, log):
         _reg_set(H, DVR_KEY, "AppCaptureEnabled", 0, winreg.REG_DWORD)
         _reg_set(H, GCS_KEY, "GameDVR_Enabled", 0, winreg.REG_DWORD)
         log("✔ Gravação em segundo plano do Xbox Game Bar desligada")
+    if effects:
+        _remember(backup, "HKEY_CURRENT_USER", LOOK_KEY, "EnableTransparency")
+        _reg_set(H, LOOK_KEY, "EnableTransparency", 0, winreg.REG_DWORD)
+        log("✔ Transparência do Windows desligada")
 
 
 def enable_hags(log=print):

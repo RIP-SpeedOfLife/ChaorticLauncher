@@ -526,6 +526,9 @@ def run(path):
     try:
         if job.get("kind") == "map":
             _run_map(job, say, alive)
+        elif job.get("kind") == "3d":
+            from . import world3d
+            world3d.run(job, say, alive)
         elif job.get("kind") == "find":
             _run_find(job, say, alive)
         say(end=True)

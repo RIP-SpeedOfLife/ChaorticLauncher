@@ -469,7 +469,7 @@ def java_flags(xmx, xms, tuned, extra):
     mem = [] if any(a.startswith("-Xmx") for a in extra) else [f"-Xmx{xmx}M"]
     if mem and not any(a.startswith("-Xms") for a in extra):
         mem.append(f"-Xms{xms}M")
-    if any(re.fullmatch(r"-XX:\+Use\w*GC", a) and a != "-XX:+UseG1GC" or a == "-XX:-UseG1GC"
+    if any(re.fullmatch(r"-XX:\+Use\w*GC", a) and a not in tuned or a == "-XX:-UseG1GC"
            for a in extra):
-        tuned = [a for a in tuned if not re.match(r"-XX:(\+UseG1GC$|G1)", a)]
+        tuned = [a for a in tuned if not re.match(r"-XX:(\+Use(G1|Z)GC$|G1)", a)]
     return mem + list(tuned) + extra

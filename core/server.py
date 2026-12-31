@@ -25,11 +25,6 @@ NO_WINDOW = 0x08000000
 EULA_URL = "https://aka.ms/MinecraftEULA"
 KINDS = {"paper": "Paper (mais rápido, aceita plugins)", "fabric": "Fabric (aceita mods)",
          "vanilla": "Vanilla (oficial da Mojang)"}
-# Pacote de desempenho para servidor Fabric (só mods que rodam no servidor)
-FABRIC_SERVER_PACK = [("fabric-api", "Fabric API"), ("lithium", "Lithium — lógica do jogo"),
-                      ("ferrite-core", "FerriteCore — menos RAM"),
-                      ("krypton", "Krypton — rede mais leve"),
-                      ("scalablelux", "ScalableLux — iluminação rápida")]
 # Flags do Aikar: as mais usadas em servidores (G1 ajustado para pausas curtas)
 AIKAR = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=200",
          "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch",
@@ -253,7 +248,7 @@ def create(name, kind, mc, progress, ram_mb=2048, optimize=True, eula=False, pro
         if kind == "fabric" and optimize:
             install_server_pack(cfg, progress)
         progress("Servidor criado!", 1.0)
-        return cfg
+        return get(name) or cfg
     except Exception:
         if not os.listdir(os.path.join(d)) or not os.path.isfile(os.path.join(d, CFG_NAME)):
             shutil.rmtree(d, ignore_errors=True)        # nada de pasta pela metade
@@ -261,17 +256,16 @@ def create(name, kind, mc, progress, ram_mb=2048, optimize=True, eula=False, pro
 
 
 def install_server_pack(cfg, progress):
-    mods = os.path.join(server_dir(cfg["name"]), "mods")
-    os.makedirs(mods, exist_ok=True)
-    ok, skipped, seen = [], [], set()
-    for i, (slug, desc) in enumerate(FABRIC_SERVER_PACK):
-        progress(f"Desempenho: {desc.split(' — ')[0]}", i / len(FABRIC_SERVER_PACK))
-        try:
-            modrinth.install(slug, cfg["mc_version"], "fabric", mods, progress, seen)
-            ok.append(slug)
-        except Exception:
-            skipped.append(slug)
-    return ok, skipped
+    """Fabric API e os mods de desempenho que rodam no servidor. Sem internet, fica sem eles."""
+    from . import boost
+    t = boost.Target("server", cfg["name"])
+    try:
+        os.makedirs(t.mods_dir, exist_ok=True)
+        modrinth.install("fabric-api", t.mc, "fabric", t.mods_dir, progress)
+        return boost.install_mods(t, {p.key for p in t.parts() if p.on}, progress)
+    except Exception:
+        util.log_error()
+        return [], [], []
 
 
 def delete(name, to_trash=True):

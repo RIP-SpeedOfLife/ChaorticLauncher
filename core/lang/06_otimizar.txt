@@ -1,0 +1,615 @@
+Otimizar Minecraft
+Optimize Minecraft
+Optimizar Minecraft
+
+Otimizar o Minecraft
+Optimize Minecraft
+Optimizar Minecraft
+
+Otimizar
+Optimize
+Optimizar
+
+Qual Minecraft?
+Which Minecraft?
+¿Qué Minecraft?
+
+Mods de desempenho
+Performance mods
+Mods de rendimiento
+
+Vídeo, memória e Java
+Video, memory and Java
+Vídeo, memoria y Java
+
+Liberar espaço
+Free up space
+Liberar espacio
+
+🚀 Otimizar tudo
+🚀 Optimize everything
+🚀 Optimizar todo
+
+↩ Desfazer tudo
+↩ Undo everything
+↩ Deshacer todo
+
+⬇ Instalar só os marcados
+⬇ Install only the ticked ones
+⬇ Instalar solo los marcados
+
+Usar este vídeo
+Use this video
+Usar este vídeo
+
+Argumentos do Java que a Mojang recomenda (versões 26 em diante)
+Java arguments Mojang recommends (versions 26 and up)
+Argumentos de Java que recomienda Mojang (versiones 26 en adelante)
+
+🗑 Apagar os marcados
+🗑 Delete the ticked ones
+🗑 Borrar los marcados
+
+Pasta .minecraft
+.minecraft folder
+Carpeta .minecraft
+
+Esta instância usa a sua pasta .minecraft: os mods e o vídeo mudam também para o launcher oficial. Continuar?\n\nDá para desfazer aqui depois.
+This instance uses your .minecraft folder: mods and video also change for the official launcher. Continue?\n\nYou can undo it here later.
+Esta instancia usa tu carpeta .minecraft: los mods y el vídeo cambian también para el launcher oficial. ¿Continuar?\n\nPuedes deshacerlo aquí después.
+
+Tirar os mods que a otimização instalou e voltar vídeo, memória e Java como estavam?\n\nOs mods vão para a lixeira do launcher.
+Remove the mods the optimization installed and put video, memory and Java back as they were?\n\nThe mods go to the launcher's trash.
+¿Quitar los mods que instaló la optimización y dejar vídeo, memoria y Java como estaban?\n\nLos mods van a la papelera del launcher.
+
+Escolha o Minecraft e clique em Otimizar tudo. O launcher instala só os mods que existem para a versão, confere se funcionam juntos e anota o que mudou para poder desfazer.
+Pick a Minecraft and click Optimize everything. The launcher installs only the mods that exist for the version, checks that they work together and writes down what changed so it can be undone.
+Elige el Minecraft y pulsa Optimizar todo. El launcher instala solo los mods que existen para la versión, comprueba que funcionen juntos y anota lo que cambió para poder deshacerlo.
+
+Travadinhas mais curtas quando o jogo tem 3 GB ou mais. O que você escreveu nos argumentos da instância continua valendo mais.
+Shorter stutters when the game has 3 GB or more. What you wrote in the instance's arguments still wins.
+Tirones más cortos cuando el juego tiene 3 GB o más. Lo que escribiste en los argumentos de la instancia sigue teniendo prioridad.
+
+Mundos, mods e a sua .minecraft nunca entram aqui.
+Worlds, mods and your .minecraft are never included here.
+Los mundos, los mods y tu .minecraft nunca entran aquí.
+
+Crie uma instância primeiro, depois volte aqui.
+Create an instance first, then come back here.
+Crea primero una instancia y luego vuelve aquí.
+
+✔ já está na pasta. Os desmarcados mudam algo no jogo ou só servem para alguns PCs.
+✔ already in the folder. The unticked ones change something in the game or only suit some PCs.
+✔ ya está en la carpeta. Los desmarcados cambian algo en el juego o solo sirven para algunos PC.
+
+Esta instância não aceita mods. O maior ganho está neles: crie uma com Fabric.
+This instance can't have mods. They give the biggest gain: create one with Fabric.
+Esta instancia no acepta mods. La mayor mejora viene de ellos: crea una con Fabric.
+
+• Esta instância não aceita mods. O maior ganho está neles: crie uma com Fabric.
+• This instance can't have mods. They give the biggest gain: create one with Fabric.
+• Esta instancia no acepta mods. La mayor mejora viene de ellos: crea una con Fabric.
+
+Usar {0} GB
+Use {0} GB
+Usar {0} GB
+
+Agora: {0} GB. Mais do que o jogo precisa não dá FPS.
+Now: {0} GB. More than the game needs gives no FPS.
+Ahora: {0} GB. Más de lo que el juego necesita no da FPS.
+
+A memória do servidor fica na página dele.
+The server's memory is set on its own page.
+La memoria del servidor se cambia en su página.
+
+Otimizando…
+Optimizing…
+Optimizando…
+
+Instalando os mods…
+Installing the mods…
+Instalando los mods…
+
+Apagar de vez
+Delete for good
+Borrar definitivamente
+
+{0} de {1} funções com mod.
+{0} of {1} jobs have a mod.
+{0} de {1} funciones con mod.
+
+Sem mods.
+No mods.
+Sin mods.
+
+Apagar os itens marcados? Não dá para recuperar depois.
+Delete the ticked items? They can't be recovered later.
+¿Borrar los elementos marcados? No se pueden recuperar después.
+
+Apagar os itens marcados? Não dá para recuperar depois.\n\nA lixeira do launcher pode ter mundos e servidores que você excluiu.
+Delete the ticked items? They can't be recovered later.\n\nThe launcher's trash may hold worlds and servers you deleted.
+¿Borrar los elementos marcados? No se pueden recuperar después.\n\nLa papelera del launcher puede tener mundos y servidores que eliminaste.
+
+✔ Espaço liberado: {0}
+✔ Space freed: {0}
+✔ Espacio liberado: {0}
+
+✖ {0} itens estavam em uso e ficaram.
+✖ {0} items were in use and stayed.
+✖ {0} elementos estaban en uso y se quedaron.
+
+Já otimizado pelo launcher.
+Already optimized by the launcher.
+Ya optimizado por el launcher.
+
+Tudo o que está marcado já estava na pasta.
+Everything ticked was already in the folder.
+Todo lo marcado ya estaba en la carpeta.
+
+✔ Vídeo: pronto para a primeira vez que o jogo abrir
+✔ Video: ready for the first time the game opens
+✔ Vídeo: listo para la primera vez que se abra el juego
+
+Nada para apagar.
+Nothing to delete.
+Nada que borrar.
+
+✔ Vídeo: {0} opções mais leves
+✔ Video: {0} lighter options
+✔ Vídeo: {0} opciones más ligeras
+
+• Vídeo: já estava leve
+• Video: it was already light
+• Vídeo: ya era ligero
+
+🧊 Vista 3D com os blocos, modelos e texturas do jogo: árvores, casas, cavernas, minérios e água de verdade.
+🧊 3D view with the game's own blocks, models and textures: real trees, houses, caves, ores and water.
+🧊 Vista 3D con los bloques, modelos y texturas del juego: árboles, casas, cuevas, minerales y agua de verdad.
+
+🚀 Otimizar Minecraft: até 28 mods escolhidos pela função, vídeo, memória e Java em um clique, com Desfazer. Também para servidores Fabric.
+🚀 Optimize Minecraft: up to 28 mods chosen by what they do, video, memory and Java in one click, with Undo. For Fabric servers too.
+🚀 Optimizar Minecraft: hasta 28 mods elegidos por su función, vídeo, memoria y Java en un clic, con Deshacer. También para servidores Fabric.
+
+Desenho do mundo
+Drawing the world
+Dibujo del mundo
+
+É o que mais dá FPS: troca o motor que desenha os blocos.
+Gives the most FPS: replaces the engine that draws the blocks.
+Lo que más FPS da: cambia el motor que dibuja los bloques.
+
+Lógica do jogo
+Game logic
+Lógica del juego
+
+Mobs, física, funis e redstone gastam menos processador, com o mesmo resultado.
+Mobs, physics, hoppers and redstone use less CPU, with the same result.
+Mobs, física, tolvas y redstone usan menos procesador, con el mismo resultado.
+
+Menos memória
+Less memory
+Menos memoria
+
+Os modelos dos blocos ocupam bem menos RAM.
+Block models take much less RAM.
+Los modelos de los bloques ocupan mucha menos RAM.
+
+O que está atrás da parede
+What is behind walls
+Lo que está detrás de la pared
+
+Mobs, baús e placas que você não vê não são desenhados.
+Mobs, chests and signs you can't see are not drawn.
+Los mobs, cofres y carteles que no ves no se dibujan.
+
+Faces escondidas
+Hidden faces
+Caras ocultas
+
+Pula os lados de folhas e blocos que ninguém vê.
+Skips the sides of leaves and blocks nobody sees.
+Omite los lados de hojas y bloques que nadie ve.
+
+Barra, textos e itens
+Hotbar, texts and items
+Barra, textos y objetos
+
+Acelera a tela de cima do jogo, placas, mapas e itens no chão.
+Speeds up the HUD, signs, maps and items on the ground.
+Acelera la interfaz, los carteles, los mapas y los objetos en el suelo.
+
+Baús, placas e camas
+Chests, signs and beds
+Cofres, carteles y camas
+
+Depósitos cheios de baús param de derrubar o FPS.
+Storage rooms full of chests stop dropping the FPS.
+Los almacenes llenos de cofres dejan de bajar los FPS.
+
+Partículas
+Particles
+Partículas
+
+As que estão fora da tela não são desenhadas.
+The ones off the screen are not drawn.
+Las que están fuera de la pantalla no se dibujan.
+
+Contas repetidas
+Repeated work
+Cálculos repetidos
+
+Corta várias contas pequenas que o jogo refaz a cada quadro.
+Cuts many small calculations the game redoes every frame.
+Quita muchos cálculos pequeños que el juego rehace en cada fotograma.
+
+Gerar e carregar chunks
+Making and loading chunks
+Generar y cargar chunks
+
+Usa todos os núcleos do processador em lugares novos.
+Uses every CPU core in new places.
+Usa todos los núcleos del procesador en lugares nuevos.
+
+Luz do mundo
+World light
+Luz del mundo
+
+A iluminação é calculada muito mais rápido.
+Lighting is calculated much faster.
+La iluminación se calcula mucho más rápido.
+
+Vilas e estruturas
+Villages and structures
+Aldeas y estructuras
+
+Menos travada quando nasce uma estrutura grande.
+Less freezing when a big structure is generated.
+Menos tirones cuando aparece una estructura grande.
+
+Bolinhas de XP
+XP orbs
+Orbes de XP
+
+Várias viram uma só: farms de XP param de travar.
+Many become one: XP farms stop lagging.
+Varios se unen en uno: las granjas de XP dejan de dar lag.
+
+Abrir o jogo
+Opening the game
+Abrir el juego
+
+Carrega mais rápido e conserta vazamentos de memória.
+Loads faster and fixes memory leaks.
+Carga más rápido y corrige fugas de memoria.
+
+Abrir o mundo
+Opening the world
+Abrir el mundo
+
+Entra no mundo sem carregar chunks à toa no nascimento.
+Enters the world without loading needless chunks at spawn.
+Entra al mundo sin cargar chunks de más en la aparición.
+
+Sair do mundo
+Leaving the world
+Salir del mundo
+
+Volta para o menu na hora e salva o mundo por trás.
+Goes back to the menu at once and saves the world in the background.
+Vuelve al menú al instante y guarda el mundo en segundo plano.
+
+Pacotes de texturas
+Resource packs
+Paquetes de texturas
+
+Carregam por trás, sem a tela vermelha da Mojang.
+They load in the background, without the red Mojang screen.
+Se cargan en segundo plano, sin la pantalla roja de Mojang.
+
+Multiplayer com menos processador e menos dados.
+Multiplayer with less CPU and less data.
+Multijugador con menos procesador y menos datos.
+
+Servidor por número (IP)
+Server by number (IP)
+Servidor por número (IP)
+
+Entrar por um IP não trava mais por alguns segundos.
+Joining by IP no longer freezes for a few seconds.
+Entrar por una IP ya no se congela unos segundos.
+
+Jogo em segundo plano
+Game in the background
+Juego en segundo plano
+
+Gasta quase nada enquanto você está em outra janela.
+Uses almost nothing while you are in another window.
+Gasta casi nada mientras estás en otra ventana.
+
+Mais opções de vídeo
+More video options
+Más opciones de vídeo
+
+Liga e desliga animações, névoa, chuva e outros detalhes.
+Turns animations, fog, rain and other details on and off.
+Activa y desactiva animaciones, niebla, lluvia y otros detalles.
+
+Tela de vídeo organizada
+Tidy video screen
+Pantalla de vídeo ordenada
+
+As opções do Sodium separadas por mod e com busca.
+Sodium's options split by mod, with search.
+Las opciones de Sodium separadas por mod y con búsqueda.
+
+Pó de redstone
+Redstone dust
+Polvo de redstone
+
+Circuitos grandes travam menos. Muda a ordem dos updates: algumas máquinas técnicas podem parar.
+Big circuits lag less. It changes the update order: some technical machines may stop.
+Los circuitos grandes dan menos lag. Cambia el orden de los updates: algunas máquinas técnicas pueden fallar.
+
+Mobs que nunca somem
+Mobs that never despawn
+Mobs que nunca desaparecen
+
+Mobs que pegaram um item voltam a sumir, e não se acumulam.
+Mobs that picked up an item can despawn again and don't pile up.
+Los mobs que recogieron un objeto vuelven a desaparecer y no se acumulan.
+
+Motor extra para NVIDIA
+Extra engine for NVIDIA
+Motor extra para NVIDIA
+
+Só para GTX 16xx, RTX e mais novas. Ajuda em distâncias bem grandes.
+Only for GTX 16xx, RTX and newer. Helps at very long distances.
+Solo para GTX 16xx, RTX y más nuevas. Ayuda en distancias muy grandes.
+
+Medidor de lag
+Lag meter
+Medidor de lag
+
+Mostra o que está pesando com /spark. Não dá FPS.
+Shows what is heavy with /spark. Gives no FPS.
+Muestra lo que pesa con /spark. No da FPS.
+
+Para usar shaders. Eles gastam FPS.
+To use shaders. They cost FPS.
+Para usar shaders. Gastan FPS.
+
+Enxergar muito longe
+See very far
+Ver muy lejos
+
+Terreno simples além da distância normal. Usa mais memória e disco.
+Simple terrain beyond the normal distance. Uses more memory and disk.
+Terreno simple más allá de la distancia normal. Usa más memoria y disco.
+
+Muitos jogadores
+Many players
+Muchos jugadores
+
+Menos trabalho do servidor por jogador.
+Less server work per player.
+Menos trabajo del servidor por jugador.
+
+Servidor cheio de mobs
+Server full of mobs
+Servidor lleno de mobs
+
+Ajusta sozinho mobs e distâncias quando o servidor pesa. Muda um pouco o jogo.
+Adjusts mobs and distances by itself when the server is heavy. Changes the game a little.
+Ajusta solo los mobs y las distancias cuando el servidor va cargado. Cambia un poco el juego.
+
+Mods de desempenho prontos
+Performance mods ready
+Mods de rendimiento listos
+
+PC bem fraco
+Very weak PC
+PC muy débil
+
+Tudo no mínimo: o jogo fica simples, mas roda.
+Everything at minimum: the game looks plain, but it runs.
+Todo al mínimo: el juego se ve simple, pero funciona.
+
+Mais FPS
+More FPS
+Más FPS
+
+Distância menor e folhas, nuvens e partículas mais simples.
+Shorter distance and simpler leaves, clouds and particles.
+Menos distancia y hojas, nubes y partículas más simples.
+
+Equilibrado
+Balanced
+Equilibrado
+
+Mantém a cara do jogo e tira só o que custa caro.
+Keeps the look of the game and removes only what costs a lot.
+Mantiene el aspecto del juego y quita solo lo que cuesta mucho.
+
+Mods de desempenho precisam de uma instância com Fabric, Quilt, Forge ou NeoForge.
+Performance mods need an instance with Fabric, Quilt, Forge or NeoForge.
+Los mods de rendimiento necesitan una instancia con Fabric, Quilt, Forge o NeoForge.
+
+O OptiFine está ligado nesta instância e não funciona com estes mods. Desligue ele na aba Mods e tente de novo.
+OptiFine is on in this instance and doesn't work with these mods. Turn it off in the Mods tab and try again.
+OptiFine está activado en esta instancia y no funciona con estos mods. Desactívalo en la pestaña Mods e inténtalo de nuevo.
+
+Otimizando: {0}
+Optimizing: {0}
+Optimizando: {0}
+
+↩ Mods retirados: {0}
+↩ Mods removed: {0}
+↩ Mods quitados: {0}
+
+↩ Vídeo: {0} opções de volta
+↩ Video: {0} options back
+↩ Vídeo: {0} opciones restauradas
+
+↩ Java: argumentos do launcher
+↩ Java: the launcher's arguments
+↩ Java: argumentos del launcher
+
+Nada para desfazer aqui.
+Nothing to undo here.
+Nada que deshacer aquí.
+
+• Já tinha: {0}
+• Already there: {0}
+• Ya estaban: {0}
+
+✔ Memória: {0} GB
+✔ Memory: {0} GB
+✔ Memoria: {0} GB
+
+✔ Java: argumentos recomendados pela Mojang para a versão
+✔ Java: arguments Mojang recommends for the version
+✔ Java: argumentos que recomienda Mojang para la versión
+
+• Ficaram, porque outro mod seu precisa: {0}
+• Stayed, because another mod of yours needs them: {0}
+• Se quedaron, porque otro mod tuyo los necesita: {0}
+
+↩ Memória: {0} GB
+↩ Memory: {0} GB
+↩ Memoria: {0} GB
+
+✖ {0}: {1}
+✖ {0}: {1}
+✖ {0}: {1}
+
+ainda não existe para esta versão
+does not exist for this version yet
+todavía no existe para esta versión
+
+não combinou com os outros mods
+did not go along with the other mods
+no combinó con los otros mods
+
+Desenhos dos mapas dos mundos
+Drawings of the world maps
+Dibujos de los mapas de los mundos
+
+São refeitos quando você abre o mapa.
+They are made again when you open the map.
+Se rehacen cuando abres el mapa.
+
+Registros e relatórios de erro antigos
+Old logs and crash reports
+Registros e informes de error antiguos
+
+Das instâncias e dos servidores.
+From instances and servers.
+De las instancias y los servidores.
+
+Versões do Minecraft sem uso
+Unused Minecraft versions
+Versiones de Minecraft sin uso
+
+Nenhuma instância usa. O launcher baixa de novo se precisar.
+No instance uses them. The launcher downloads them again if needed.
+Ninguna instancia las usa. El launcher las descarga de nuevo si hace falta.
+
+Lixeira do launcher
+Launcher's trash
+Papelera del launcher
+
+Mods, servidores e mundos que você excluiu. Depois disso não dá para recuperar.
+Mods, servers and worlds you deleted. After this they can't be recovered.
+Mods, servidores y mundos que eliminaste. Después de esto no se pueden recuperar.
+
+Energia no máximo só enquanto joga
+Full power only while playing
+Energía al máximo solo mientras juegas
+
+Liga quando o jogo abre e volta ao seu perfil quando ele fecha.
+Turns on when the game opens and goes back to your profile when it closes.
+Se activa al abrir el juego y vuelve a tu perfil cuando se cierra.
+
+O plano de energia sobe quando o jogo abre e volta ao seu quando ele fecha.
+The power plan goes up when the game opens and back to yours when it closes.
+El plan de energía sube al abrir el juego y vuelve al tuyo cuando se cierra.
+
+FPS acima do monitor
+FPS above the monitor
+FPS por encima del monitor
+
+Alguns drivers prendem o jogo nos Hz da tela mesmo com o VSync desligado. Isto solta.
+Some drivers lock the game to the screen's Hz even with VSync off. This unlocks it.
+Algunos drivers limitan el juego a los Hz de la pantalla aunque el VSync esté apagado. Esto lo libera.
+
+✔ FPS acima do monitor (com o VSync desligado no jogo)
+✔ FPS above the monitor (with VSync off in the game)
+✔ FPS por encima del monitor (con el VSync apagado en el juego)
+
+Minecraft antes dos outros programas
+Minecraft before other programs
+Minecraft antes que otros programas
+
+O Windows dá o processador primeiro para o jogo.
+Windows gives the CPU to the game first.
+Windows da el procesador primero al juego.
+
+Plano de energia Desempenho Máximo sempre
+Maximum Performance power plan always
+Plan de energía Máximo rendimiento siempre
+
+Mesmo fora do jogo. A CPU para de economizar energia. Em notebook, use na tomada (esquenta e gasta mais bateria).
+Even outside the game. The CPU stops saving power. On a laptop, keep it plugged in (it gets hotter and uses more battery).
+Incluso fuera del juego. La CPU deja de ahorrar energía. En portátil, úsalo enchufado (se calienta y gasta más batería).
+
+Desligar a transparência do Windows
+Turn off Windows transparency
+Desactivar la transparencia de Windows
+
+Ajuda um pouco em placa de vídeo fraca. O menu e a barra ficam lisos.
+Helps a little on a weak graphics card. The menu and taskbar become solid.
+Ayuda un poco con una tarjeta gráfica débil. El menú y la barra quedan lisos.
+
+✔ Transparência do Windows desligada
+✔ Windows transparency turned off
+✔ Transparencia de Windows desactivada
+
+Plano de energia atual: {0}\nEnergia no máximo só enquanto joga: {1}\nModo de Jogo: {2}\nGravação Game Bar: {3}\nAgendamento de GPU: {4}\n
+Current power plan: {0}\nFull power only while playing: {1}\nGame Mode: {2}\nGame Bar recording: {3}\nGPU scheduling: {4}\n
+Plan de energía actual: {0}\nEnergía al máximo solo mientras juegas: {1}\nModo de juego: {2}\nGrabación de Game Bar: {3}\nProgramación de GPU: {4}\n
+
+Instalados: {0}
+Installed: {0}
+Instalados: {0}
+
+Instalados: {0}. Ficaram de fora:
+Installed: {0}. Left out:
+Instalados: {0}. Quedaron fuera:
+
+Ficaram de fora:
+Left out:
+Quedaron fuera:
+
+Fundo raso
+Shallow bottom
+Fondo corto
+
+Fundo médio
+Medium bottom
+Fondo medio
+
+Até o fim do mundo
+Down to the bottom
+Hasta el fondo
+
+Cortar no Y…
+Cut at Y…
+Cortar en Y…
+
+💾 Imagem
+💾 Image
+💾 Imagen
+
+Nada foi gerado nessa área ainda.
+Nothing has been generated in this area yet.
+Todavía no se generó nada en esta zona.

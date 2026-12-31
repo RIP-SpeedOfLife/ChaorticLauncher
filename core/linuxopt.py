@@ -19,7 +19,7 @@ from .util import DATA
 
 BACKUP = os.path.join(DATA, "linuxopt_backup.json")
 SETTINGS_KEY = "linux_opt"
-OPTIONS = ("gamemode", "gpu", "glthread", "power")
+OPTIONS = ("gamemode", "gpu", "glthread", "unlock", "power")
 
 
 def available():
@@ -130,6 +130,9 @@ def game_wrapper(opts=None):
             env["DRI_PRIME"] = "1"
     if opts.get("glthread") and not (nvidia and env.get("__NV_PRIME_RENDER_OFFLOAD")):
         env["mesa_glthread"] = "true"
+    if opts.get("unlock"):          # Vulkan (26.2+) no Mesa; OpenGL no Mesa e na NVIDIA
+        env.update({"MESA_VK_WSI_PRESENT_MODE": "mailbox", "vblank_mode": "0",
+                    "__GL_SYNC_TO_VBLANK": "0"})
     return prefix, env
 
 
@@ -150,7 +153,7 @@ def status():
     }
 
 
-def apply(gamemode=True, gpu=True, glthread=True, power=True, log=print, **_):
+def apply(gamemode=True, gpu=True, glthread=True, power=True, unlock=False, log=print, **_):
     if not available():
         raise RuntimeError("Este otimizador é só para Linux.")
     st = status()
@@ -176,6 +179,9 @@ def apply(gamemode=True, gpu=True, glthread=True, power=True, log=print, **_):
         else:
             opts["glthread"] = True
             log("✔ OpenGL em várias threads (mesa_glthread) no Minecraft")
+    if unlock:
+        opts["unlock"] = True
+        log("✔ FPS acima do monitor (com o VSync desligado no jogo)")
     if power:
         cur = st["power"]
         if not st["power_tool"]:

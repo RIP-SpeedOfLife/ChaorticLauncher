@@ -7,30 +7,15 @@ from . import util
 
 API = "https://api.modrinth.com/v2"
 
-# Pacote de desempenho (todos para Fabric). Os que não existirem para a versão são pulados.
-FPS_PACK = [
-    ("sodium", "Sodium — motor de renderização muito mais rápido"),
-    ("lithium", "Lithium — otimiza física, IA e lógica do mundo"),
-    ("ferrite-core", "FerriteCore — reduz o uso de memória RAM"),
-    ("entityculling", "EntityCulling — não desenha entidades escondidas"),
-    ("immediatelyfast", "ImmediatelyFast — acelera HUD, textos e itens"),
-    ("modernfix", "ModernFix — carrega mais rápido e usa menos RAM"),
-    ("dynamic-fps", "Dynamic FPS — reduz o FPS quando o jogo está minimizado"),
-    ("krypton", "Krypton — otimiza a parte de rede"),
-    ("moreculling", "More Culling — esconde faces de blocos que não aparecem"),
-    ("c2me-fabric", "C2ME — gera e carrega chunks usando todos os núcleos"),
-]
-EXTRA_SHADERS = ("iris", "Iris — shaders compatíveis com o Sodium")
-EXTRA_HORIZONS = ("distanthorizons", "Distant Horizons — enxerga muito longe com LOD, sem matar o FPS")
-
 
 def _q(v):
     return urllib.parse.quote(json.dumps(v, separators=(",", ":")))
 
 
 def _loaders(loader):
-    """O Paper também roda os plugins feitos para Spigot e Bukkit."""
-    return ["paper", "spigot", "bukkit"] if loader == "paper" else [loader]
+    """O Paper também roda os plugins de Spigot e Bukkit; o Quilt, os mods de Fabric."""
+    return {"paper": ["paper", "spigot", "bukkit"], "quilt": ["quilt", "fabric"]}.get(loader,
+                                                                                     [loader])
 
 
 def search(query, mc_version=None, loader="fabric", project_type="mod", limit=30, index="relevance",
@@ -150,21 +135,6 @@ def install(project, mc_version, loader, mods_dir, progress, _seen=None, skip_if
             except LookupError:
                 pass    # quem chamou confere o jar depois e avisa o que faltou
     return installed
-
-
-def install_fps_pack(mc_version, mods_dir, progress, shaders=False, horizons=False):
-    pack = list(FPS_PACK) + ([EXTRA_SHADERS] if shaders else []) + ([EXTRA_HORIZONS] if horizons else [])
-    ok, skipped = [], []
-    seen = set()
-    for i, (slug, desc) in enumerate(pack):
-        progress(f"Pacote FPS: {desc.split(' — ')[0]}", i / len(pack))
-        try:
-            install(slug, mc_version, "fabric", mods_dir, progress, seen)
-            ok.append(slug)
-        except LookupError:                 # não existe para esta versão; erro de rede sobe
-            skipped.append(slug)
-    progress("Pacote FPS instalado", 1.0)
-    return ok, skipped
 
 
 def install_resource(project, mc_version, dest_dir, progress, loader=None):

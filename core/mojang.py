@@ -197,6 +197,7 @@ def merge_versions(child, parent):
         merged["arguments"] = {
             "game": pa.get("game", []) + ca.get("game", []),
             "jvm": pa.get("jvm", []) + ca.get("jvm", []),
+            "default-user-jvm": pa.get("default-user-jvm") or ca.get("default-user-jvm") or [],
         }
         # Forge 1.12 e afins: filho com minecraftArguments sobre pai novo
         if "minecraftArguments" in child and "arguments" not in child:

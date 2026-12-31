@@ -15,9 +15,8 @@ import customtkinter as ctk
 from core import i18n
 i18n.install()            # idioma (pt/en/es): traduz os textos na hora de mostrar
 
-from core import (auth, datapack, fabric, horizon, instances, launch, linuxopt, modmanager,
-                  modrinth, mojang, mrpack, util,
-                  winopt)
+from core import (auth, boost, datapack, fabric, horizon, instances, launch, linuxopt, modmanager,
+                  mojang, mrpack, util, winopt)
 from ui.theme import *  # noqa: F401,F403  (cores, apply_theme, image)
 from ui import theme
 from ui import login as ms_login
@@ -28,6 +27,7 @@ from ui.modmanager import ModsPage
 from ui.datapacking_editor import DatapackPage
 from ui.worlds import WorldsPage
 from ui.lab import LabPage
+from ui.boost import BoostPage
 from ui.modding import ModdingPage
 from core import server, skins
 
@@ -118,6 +118,7 @@ class Pages(dict):
 class App(ctk.CTk):
     # páginas que vivem dentro de outras (aba) -> (página principal, aba)
     NESTED = {"InstancesPage": ("MinecraftPage", "Instâncias"),
+              "BoostPage": ("AjustesPage", "Otimizar Minecraft"),
               "OptimizePage": ("AjustesPage", "Otimizar PC"),
               "SettingsPage": ("AjustesPage", "Configurações")}
 
@@ -176,6 +177,8 @@ class App(ctk.CTk):
                             not datapack.links())
         self._pointer = None
         self.after(1200, self._prebuild)
+
+        self.bg(boost.power_back)             # o launcher fechou com o jogo aberto
 
     def _prebuild(self):
         """Monta as outras telas uma por uma enquanto ninguém mexe: ao clicar, já estão prontas."""
@@ -944,9 +947,7 @@ class NewInstanceDialog(ctk.CTkToplevel):
                 self.app.progress("Criando a instância no Horizon...", None)
                 c = instances.create_horizon_java(name, ver, "fabric", copy_from_minecraft=copy)
                 if any(want) and not copy:  # com os seus mods, não duplica Sodium etc.
-                    return modrinth.install_fps_pack(ver, instances.mods_dir(c["name"]),
-                                                     self.app.progress, shaders=want[1],
-                                                     horizons=want[2])
+                    return boost.fps_pack(c["name"], self.app.progress, *want)
                 return None
 
             self.app.task(work_h, lambda r: self.app.instances_changed(), "Horizon")
@@ -988,27 +989,15 @@ class NewInstanceDialog(ctk.CTkToplevel):
                 horizon.create_instance(cfg["name"])
                 return None
             if want_fps or use_dh or want_iris:
-                if not want_fps:
-                    res = ([], [])
-                    md = instances.mods_dir(cfg["name"])
-                    for slug in (["distanthorizons"] if use_dh else []) + (["iris"] if want_iris else []):
-                        try:
-                            modrinth.install(slug, ver, "fabric", md, self.app.progress)
-                            res[0].append(slug)
-                        except LookupError:
-                            res[1].append(slug)
-                    return res
-                return modrinth.install_fps_pack(ver, instances.mods_dir(cfg["name"]),
-                                                 self.app.progress, shaders=want_iris,
-                                                 horizons=use_dh)
+                return boost.fps_pack(cfg["name"], self.app.progress, want_fps, want_iris, use_dh)
             return None
 
         def done(r):
             self.app.instances_changed()
             if r and r[1]:
                 messagebox.showinfo("Pacote FPS",
-                                    f"Instalados: {len(r[0])}.\nSem versão para {ver}: "
-                                    + ", ".join(r[1]))
+                                    i18n.tr(f"Instalados: {len(r[0])}. Ficaram de fora:") +
+                                    "\n" + "\n".join(r[1]))
 
         self.app.task(work, done)
 
@@ -1316,16 +1305,14 @@ class EditInstanceDialog(ctk.CTkToplevel):
             self._change_mods(instances.add_mod_files, files)
 
     def _fps_pack(self):
-        ver, md = self.cfg["mc_version"], instances.mods_dir(self.cfg["name"])
-
         def done(r):
             here = self.winfo_exists()        # a janela pode ter sido fechada no meio
             if here:
                 self._refresh_mods()
-            messagebox.showinfo("Pacote FPS", f"Instalados: {len(r[0])}" + (
-                f"\nSem versão para {ver}: {', '.join(r[1])}" if r[1] else ""),
+            messagebox.showinfo("Pacote FPS", i18n.tr(f"Instalados: {len(r[0])}") + (
+                "\n" + i18n.tr("Ficaram de fora:") + "\n" + "\n".join(r[1]) if r[1] else ""),
                                 parent=self if here else self.app)
-        self.app.task(lambda: modrinth.install_fps_pack(ver, md, self.app.progress), done)
+        self.app.task(lambda: boost.fps_pack(self.cfg["name"], self.app.progress), done)
 
     def _goto_store(self):
         self.destroy()
@@ -1547,20 +1534,34 @@ class OptimizePage(ctk.CTkFrame):
                       "Liga o mesa_glthread só no Minecraft: costuma dar bem mais FPS com Mesa."),
                      ("power", "Perfil de energia Desempenho",
                       "Troca o perfil para 'performance' (o anterior volta no Restaurar). "
-                      "Em notebook, use na tomada.")]
+                      "Em notebook, use na tomada."),
+                     ("playing", "Energia no máximo só enquanto joga",
+                      "Liga quando o jogo abre e volta ao seu perfil quando ele fecha."),
+                     ("unlock", "FPS acima do monitor",
+                      "Alguns drivers prendem o jogo nos Hz da tela mesmo com o VSync desligado. "
+                      "Isto solta.")]
         else:
-            items = [("gpu", "Usar a placa de vídeo dedicada no Minecraft",
+            items = [("priority", "Minecraft antes dos outros programas",
+                      "O Windows dá o processador primeiro para o jogo."),
+                     ("playing", "Energia no máximo só enquanto joga",
+                      "O plano de energia sobe quando o jogo abre e volta ao seu quando ele fecha."),
+                     ("gpu", "Usar a placa de vídeo dedicada no Minecraft",
                       "O mais importante em notebook: sem isso o jogo pode rodar na Intel "
                       "integrada e perder MUITO FPS."),
-                     ("power", "Plano de energia Desempenho Máximo",
-                      "A CPU para de economizar energia. Em notebook, use na tomada (esquenta e "
+                     ("power", "Plano de energia Desempenho Máximo sempre",
+                      "Mesmo fora do jogo. A CPU para de economizar energia. Em notebook, use na tomada (esquenta e "
                       "gasta mais bateria)."),
                      ("game_mode", "Modo de Jogo do Windows",
                       "O Windows dá prioridade ao jogo e segura atualizações."),
                      ("dvr", "Desligar gravação do Xbox Game Bar",
-                      "A gravação em segundo plano rouba FPS e pode dar travadinhas.")]
+                      "A gravação em segundo plano rouba FPS e pode dar travadinhas."),
+                     ("effects", "Desligar a transparência do Windows",
+                      "Ajuda um pouco em placa de vídeo fraca. O menu e a barra ficam lisos.")]
         for key, title, desc in items:
             self.switches[key] = self._opt(card, title, desc)
+        for key in ("power", "effects"):            # estes a pessoa escolhe
+            if key in self.switches:
+                self.switches[key].deselect()
         row = ctk.CTkFrame(sc, fg_color="transparent")
         row.pack(fill="x", padx=8)
         ctk.CTkButton(row, text="🚀 Aplicar otimizações", height=44, fg_color=GREEN,
@@ -1671,6 +1672,8 @@ class OptimizePage(ctk.CTkFrame):
                     f"Ajustes ativos no jogo: "
                     f"{', '.join(k for k in linuxopt.OPTIONS if on.get(k)) or 'nenhum'}\n")
         return (f"Plano de energia atual: {st.get('power')}\n"
+                f"Energia no máximo só enquanto joga: "
+                f"{'ligado' if auth.settings().get('power_playing') else 'desligado'}\n"
                 f"Modo de Jogo: {'ligado' if st.get('game_mode') else 'desligado'}\n"
                 f"Gravação Game Bar: {'desligada' if st.get('dvr_off') else 'ligada'}\n"
                 f"Agendamento de GPU: {'ligado' if st.get('hags') else 'desligado'}\n")
@@ -1692,6 +1695,11 @@ class OptimizePage(ctk.CTkFrame):
 
     def apply(self):
         opts = {k: bool(sw.get()) for k, sw in self.switches.items()}
+        st = auth.settings()
+        st["power_playing"] = opts.pop("playing")
+        if "priority" in opts:
+            st["high_priority"] = opts.pop("priority")
+        auth.save_settings(st)
         if self.linux:
             self.app.task(lambda: linuxopt.apply(log=self._log, **opts),
                           lambda r: self._update_status())
@@ -1705,10 +1713,11 @@ class OptimizePage(ctk.CTkFrame):
                       lambda r: self._update_status())
 
     def restore(self):
+        st = auth.settings()
+        st["power_playing"] = False
         if not self.linux:
-            st = auth.settings()
             st["auto_gpu"] = False
-            auth.save_settings(st)
+        auth.save_settings(st)
         self.app.task(lambda: self.opt.restore(log=self._log), lambda r: self._update_status())
 
     def hags(self):
@@ -2121,7 +2130,7 @@ class PlayView(ctk.CTkFrame):
 
 # ====================================================================== Ajustes
 class AjustesPage(ctk.CTkFrame):
-    TABS = ("Otimizar PC", "Configurações")
+    TABS = ("Otimizar Minecraft", "Otimizar PC", "Configurações")
 
     def __init__(self, master, app):
         super().__init__(master, fg_color=BG, corner_radius=0)
@@ -2135,13 +2144,15 @@ class AjustesPage(ctk.CTkFrame):
         body.grid(row=1, column=0, sticky="nsew")
         body.grid_columnconfigure(0, weight=1)
         body.grid_rowconfigure(0, weight=1)
-        self.views = {"Otimizar PC": OptimizePage(body, app),
+        self.views = {"Otimizar Minecraft": BoostPage(body, app),
+                      "Otimizar PC": OptimizePage(body, app),
                       "Configurações": SettingsPage(body, app)}
         for v in self.views.values():
             v.grid(row=0, column=0, sticky="nsew")
         app.pages["OptimizePage"] = self.views["Otimizar PC"]
         app.pages["SettingsPage"] = self.views["Configurações"]
-        self.current = "Otimizar PC"
+        app.pages["BoostPage"] = self.views["Otimizar Minecraft"]
+        self.current = "Otimizar Minecraft"
 
     def select(self, tab):
         self.current = tab

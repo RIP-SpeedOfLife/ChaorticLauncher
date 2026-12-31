@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 from base import MC, NADA, TMP, escrever, jar, jars, ler, na_lixeira, pasta
-from core import instances, modmanager as mm, modrinth, util
+from core import boost, instances, modmanager as mm, modrinth, util
 
 
 def versao(pid, arquivo, url=None):
@@ -92,7 +92,8 @@ class Instalar(unittest.TestCase):
     def test_pacote_fps_sem_internet_da_erro(self):
         with self.assertRaises(OSError), \
                 mock.patch.object(modrinth, "best_version", side_effect=OSError("rede")):
-            modrinth.install_fps_pack("1.21", self.d, NADA)
+            instances.create("Pacote", "1.21")
+            boost.fps_pack("Pacote", NADA)
 
     def test_troca_de_versao_tudo_ou_nada(self):
         jar(self.d + "/a-1.jar", "a"), jar(self.d + "/b-1.jar.disabled", "b")
