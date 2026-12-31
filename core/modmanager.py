@@ -22,6 +22,7 @@ BUILTIN = {"minecraft", "java", "fabricloader", "fabric-loader", "quilt_loader",
            "neoforge", "fml", "javafml", "lowcodefml", "mcp"}
 PROFILES = ".chaortic_profiles.json"
 META_CACHE = ".chaortic_meta.json"
+BISECT = ".chaortic_bisect.json"      # estado original enquanto se procura o mod quebrado
 
 
 # ------------------------------------------------------------------ ler jars
@@ -80,7 +81,7 @@ def _jarjar_ids(z, names, depth=0):
             elif "fabric.mod.json" in inames:
                 meta = json.loads(iz.read("fabric.mod.json").decode("utf-8", "replace"),
                                   strict=False)
-                out += [(i, False) for i in [meta.get("id")] + list(meta.get("provides", [])) if i]
+                out += [(i, False) for i in [meta.get("id")] + _list(meta.get("provides")) if i]
             if depth < 2:
                 out += _jarjar_ids(iz, inames, depth + 1)
         except Exception:
@@ -88,15 +89,19 @@ def _jarjar_ids(z, names, depth=0):
     return out
 
 
+def _list(v):
+    return [v] if isinstance(v, str) else list(v or [])
+
+
 def _fabric_info(data, z, out):
     out["loader"] = "fabric"
     out["id"] = data.get("id")
     out["name"] = data.get("name") or data.get("id")
     out["version"] = str(data.get("version", ""))
-    out["description"] = data.get("description", "")
+    out["description"] = data.get("description") or ""
     env = data.get("environment", "*")
     out["env"] = {"client": "client", "server": "server"}.get(env, "both")
-    out["provides"] = list(data.get("provides", []))
+    out["provides"] = _list(data.get("provides"))
     out["depends"] = {k: v for k, v in (data.get("depends") or {}).items()}
     out["breaks"] = {k: v for k, v in (data.get("breaks") or {}).items()}
     icon = data.get("icon")
@@ -110,7 +115,7 @@ def _fabric_info(data, z, out):
             meta = json.loads(inner.read("fabric.mod.json").decode("utf-8", "replace"),
                               strict=False)
             out["provides"].append(meta.get("id"))
-            out["provides"] += meta.get("provides", [])
+            out["provides"] += _list(meta.get("provides"))
         except Exception:
             pass
 
@@ -127,12 +132,12 @@ def read_jar(path):
                                         strict=False), z, out)
             elif "quilt.mod.json" in names:
                 q = json.loads(z.read("quilt.mod.json").decode("utf-8", "replace"))
-                ql = q.get("quilt_loader", {})
-                md = ql.get("metadata", {})
+                ql = q.get("quilt_loader") or {}
+                md = ql.get("metadata") or {}
                 out.update(loader="quilt", id=ql.get("id"), name=md.get("name") or ql.get("id"),
                            version=str(ql.get("version", "")),
-                           description=md.get("description", ""))
-                for d in ql.get("depends", []):
+                           description=md.get("description") or "")
+                for d in ql.get("depends") or []:
                     did = d if isinstance(d, str) else d.get("id")
                     if did and not (isinstance(d, dict) and d.get("optional")):
                         out["depends"][did] = "*"
@@ -166,12 +171,16 @@ def read_jar(path):
                     if not out["id"]:          # jar "casca" (ex.: mezz_config standalone)
                         first = inner[0]
                         out.update(loader="neoforge" if first[1] else "forge", id=first[0],
-                                   name=out["name"] or first[0])
+                                   shell=True, name=out["name"] or first[0])
                     out["provides"] += [i for i, _ in inner if i != out["id"]]
             if out["version"].startswith("${"):
                 out["version"] = ""
-    except (zipfile.BadZipFile, OSError, ValueError, KeyError):
+    except Exception:           # jar estragado ou fora do padrão: só ele fica marcado
         out["broken"] = True
+    for k in ("id", "name", "version", "description"):
+        if not isinstance(out[k], str):
+            out[k] = None if k in ("id", "name") else ""
+    out["provides"] = [i for i in out["provides"] if isinstance(i, str)]
     out["name"] = out["name"] or os.path.splitext(out["file"].replace(".disabled", ""))[0]
     return out
 
@@ -196,7 +205,7 @@ def list_mods(mods_dir):
     if not os.path.isdir(mods_dir):
         return []
     cache_p = os.path.join(mods_dir, META_CACHE)
-    cache = util.read_json(cache_p, {})
+    cache = util.read_dict(cache_p)
     out, new_cache = [], {}
     for f in sorted(os.listdir(mods_dir), key=str.lower):
         if not (f.endswith(".jar") or f.endswith(".jar.disabled")):
@@ -204,7 +213,7 @@ def list_mods(mods_dir):
         p = os.path.join(mods_dir, f)
         st = os.stat(p)
         key = f.replace(".disabled", "")
-        stamp = f"v2-{st.st_size}-{int(st.st_mtime)}"   # v2: lê tipo da dependência e jarjar
+        stamp = f"v3-{st.st_size}-{int(st.st_mtime)}"   # v3: jar fora do padrão vira "broken"
         c = cache.get(key)
         if c and c.get("_stamp") == stamp:
             m = dict(c)
@@ -264,7 +273,10 @@ def _cmp(a, b):
         return 1
     if not pb:
         return -1
-    return -1 if pa < pb else 1
+    # pré-lançamento: "beta.10" é mais novo que "beta.9" (número compara como número)
+    ka, kb = ([(0, int(x), "") if x.isdigit() else (1, 0, x) for x in p.split(".")]
+              for p in (pa, pb))
+    return (ka > kb) - (ka < kb)
 
 
 def _one(pred, have):
@@ -308,6 +320,18 @@ def _fabric_api_alias(dep):
     return "fabric-api" if dep == "fabric" else dep
 
 
+def _in_fabric_api(dep, api):
+    """O id é um módulo de dentro da Fabric API? (fabric-language-kotlin e outros mods de nome
+    parecido não são). Usa os módulos lidos do jar; sem eles, o padrão do nome."""
+    if not api or not dep.startswith("fabric-"):
+        return False
+    inside = [i for i in api.get("provides", []) if i.startswith("fabric-")]
+    if inside:
+        return dep in inside
+    return dep in ("fabric-api-base", "fabric-renderer-indigo") or \
+        bool(re.search(r"-v\d+$", dep)) and dep != "fabric-permissions-api-v0"
+
+
 def problems(mods, mc_version=None):
     """Lista de problemas dos mods LIGADOS: dependência faltando ou velha, duplicado,
     incompatível, mod de outra versão do Minecraft."""
@@ -331,7 +355,7 @@ def problems(mods, mc_version=None):
                 out.append({"kind": "mc", "mod": m,
                             "text": f"{m['name']} é para outra versão do Minecraft ({rng})."})
                 continue
-            if dep in BUILTIN or dep.startswith("fabric-") and "fabric-api" in ids:
+            if dep in BUILTIN or _in_fabric_api(dep, ids.get("fabric-api")):
                 continue
             have = ids.get(dep) or ids.get(_fabric_api_alias(dep))
             if have and m.get("loader") in ("fabric", "quilt") and have.get("id") == dep and \
@@ -348,9 +372,11 @@ def problems(mods, mc_version=None):
                                     (" (está desligado)" if off else " (não instalado)")})
         for b, rng in m.get("breaks", {}).items():
             other = ids.get(b)
-            if other and other.get("id") == b and other.get("version") and \
-                    version_ok(rng, other["version"]) is not True:
-                continue   # só avisa quando a regra bate com certeza
+            # só avisa quando a regra bate com certeza; se 'b' é só um id que o outro mod
+            # fornece, a versão do outro mod não diz nada sobre ele
+            if other and rng not in ("*", ["*"]) and not (
+                    other.get("id") == b and version_ok(rng, other.get("version")) is True):
+                continue
             if other:
                 out.append({"kind": "breaks", "mod": m, "dep": b,
                             "text": f"{m['name']} não funciona junto com '{other['name']}' "
@@ -362,12 +388,13 @@ def dependents(mods, target):
     """Mods ligados que precisam do mod 'target'."""
     tids = {target.get("id")} | set(target.get("provides", []))
     tids.discard(None)
+    api = target if target.get("id") == "fabric-api" else None
     out = []
     for m in mods:
         if m is target or not m["enabled"]:
             continue
         if any(d in tids or _fabric_api_alias(d) in tids or
-               (d.startswith("fabric-") and "fabric-api" in tids) for d in m.get("depends", {})):
+               _in_fabric_api(d, api) for d in m.get("depends", {})):
             out.append(m)
     return out
 
@@ -390,16 +417,54 @@ def set_enabled(mod, on):
     d = os.path.dirname(mod["path"])
     base = mod["file"].replace(".disabled", "")
     new = base if on else base + ".disabled"
-    if new != mod["file"]:
-        os.rename(mod["path"], os.path.join(d, new))
+    if new != mod["file"] and os.path.exists(mod["path"]):
+        dst = os.path.join(d, new)
+        if os.path.exists(dst):           # x.jar e x.jar.disabled juntos: a outra cópia sai
+            util.to_trash(dst, "mods")
+        os.rename(mod["path"], dst)
     return new
+
+
+def same_mod_files(mods_dir, new_jar, final, also=()):
+    """Outros arquivos da pasta que são o mesmo mod de 'new_jar' (que vai se chamar 'final'):
+    mesmo id dentro do jar, mesmo nome ligado/desligado e os nomes de 'also'."""
+    mine = os.path.basename(final).replace(".disabled", "")
+    names = {n.lower() for n in [mine, *also] if n}
+    new = read_jar(new_jar)
+    mod_id = None if new.get("shell") else new.get("id")
+    skip = {os.path.normcase(os.path.abspath(p)) for p in (new_jar, final)}
+    out = []
+    for m in list_mods(mods_dir):
+        if os.path.normcase(os.path.abspath(m["path"])) in skip:
+            continue
+        if m["file"].replace(".disabled", "").lower() in names or \
+                (mod_id and m.get("id") == mod_id and not m.get("shell")):
+            out.append(m["path"])
+    return out
+
+
+def put_jar(new_jar, final, also=()):
+    """Coloca um jar já baixado e conferido no lugar: as outras cópias do mesmo mod vão para a
+    lixeira (só pode haver uma). Se algo falhar, tudo volta como estava."""
+    old = same_mod_files(os.path.dirname(final), new_jar, final, also)
+    if new_jar != final and os.path.exists(final):
+        old.append(final)
+    moved = []
+    try:
+        for p in old:
+            moved.append((os.path.join(util.to_trash(p, "mods"), os.path.basename(p)), p))
+        if new_jar != final:
+            os.rename(new_jar, final)
+    except OSError:
+        for saved, p in reversed(moved):
+            if not os.path.exists(p):
+                shutil.move(saved, p)
+        raise
 
 
 def uninstall(mod):
     """Move o jar para dados/lixeira/mods (dá para voltar)."""
-    dest = os.path.join(util.DATA, "lixeira", "mods", time.strftime("%Y%m%d-%H%M%S"))
-    os.makedirs(dest, exist_ok=True)
-    shutil.move(mod["path"], os.path.join(dest, mod["file"]))
+    dest = util.to_trash(mod["path"], "mods")
     idx, ipath = modrinth.installed_index(os.path.dirname(mod["path"]))
     base = mod["file"].replace(".disabled", "")
     idx = {k: v for k, v in idx.items() if v.get("file") != base}
@@ -479,9 +544,12 @@ def apply_update(mod, version, progress):
     name = f["filename"] + ("" if mod["enabled"] else ".disabled")
     progress(f"Atualizando {mod.get('title') or mod['name']}...", None)
     tmp = os.path.join(d, f["filename"] + ".baixando")
-    util.download_file(f["url"], tmp, f.get("hashes", {}).get("sha1"))
-    uninstall(mod)
-    os.replace(tmp, os.path.join(d, name))
+    try:
+        util.download_file(f["url"], tmp, f.get("hashes", {}).get("sha1"))
+        put_jar(tmp, os.path.join(d, name), also=[mod["file"].replace(".disabled", "")])
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
     idx, ipath = modrinth.installed_index(d)
     idx[version["project_id"]] = {"file": f["filename"], "version": version["version_number"],
                                   "slug": mod.get("slug")}
@@ -607,33 +675,69 @@ def version_check(mods, target_mc, loader, progress=lambda *a: None):
 
 
 def switch_version(mods_dir, ok, target_mc, progress):
-    """Guarda os mods atuais em mods_backup_<data> e baixa as versões para target_mc."""
-    backup = os.path.join(os.path.dirname(mods_dir),
-                          "mods_backup_" + time.strftime("%Y%m%d-%H%M%S"))
-    shutil.copytree(mods_dir, backup)
-    for i, (m, v) in enumerate(ok):
-        progress(f"{target_mc}: {m.get('title') or m['name']}", i / max(1, len(ok)))
-        f = modrinth._primary_file(v)
-        tmp = os.path.join(mods_dir, f["filename"] + ".baixando")
-        util.download_file(f["url"], tmp, f.get("hashes", {}).get("sha1"))
+    """Guarda os mods atuais em mods_backup_<data> e troca pelas versões para target_mc. Tudo é
+    baixado antes: se um download falhar, a pasta de mods continua como estava."""
+    here = os.path.normcase(os.path.abspath(mods_dir))
+    if any(os.path.normcase(os.path.dirname(os.path.abspath(m["path"]))) != here for m, _ in ok):
+        raise ValueError("Esses mods são de outra instância. Confira de novo.")
+    new = []
+    try:
+        for i, (m, v) in enumerate(ok):
+            progress(f"{target_mc}: {m.get('title') or m['name']}", i / max(1, len(ok)))
+            f = modrinth._primary_file(v)
+            tmp = os.path.join(mods_dir, f["filename"] + ".baixando")
+            new.append((m, v, f, tmp))
+            util.download_file(f["url"], tmp, f.get("hashes", {}).get("sha1"))
+        backup, i = os.path.join(os.path.dirname(mods_dir),
+                                 "mods_backup_" + time.strftime("%Y%m%d-%H%M%S")), 2
+        while os.path.exists(backup):
+            backup, i = f"{backup}-{i}", i + 1
+        shutil.copytree(mods_dir, backup, ignore=shutil.ignore_patterns("*.baixando"))
+        idx, ipath = modrinth.installed_index(mods_dir)
+        touched = []
         try:
-            os.remove(m["path"])
+            for m, v, f, tmp in new:
+                final = os.path.join(mods_dir, f["filename"] + ("" if m["enabled"]
+                                                                else ".disabled"))
+                touched += [m["path"], final]
+                if os.path.exists(m["path"]):
+                    os.remove(m["path"])        # a cópia está no backup
+                os.replace(tmp, final)
+                idx[v["project_id"]] = {
+                    "file": f["filename"], "version": v["version_number"],
+                    "slug": m.get("slug") or (idx.get(v["project_id"]) or {}).get("slug")}
         except OSError:
-            pass
-        os.replace(tmp, os.path.join(mods_dir, f["filename"] + ("" if m["enabled"]
-                                                                else ".disabled")))
+            for p in dict.fromkeys(touched):
+                saved = os.path.join(backup, os.path.basename(p))
+                try:
+                    if not os.path.exists(saved):
+                        os.remove(p)
+                    elif not os.path.exists(p) or _sha1(p) != _sha1(saved):
+                        shutil.copy2(saved, p)
+                except OSError:
+                    pass
+            raise
+        util.write_json(ipath, idx)
+    finally:
+        for *_x, tmp in new:
+            if os.path.exists(tmp):
+                os.remove(tmp)
     progress("Versão trocada", 1.0)
     return backup
 
 
 # ------------------------------------------------------------------ perfis
 def profiles(mods_dir):
-    return util.read_json(os.path.join(mods_dir, PROFILES), {})
+    """{nome: [{"file", "id"}]}; perfis antigos eram só uma lista de arquivos."""
+    return {n: [x if isinstance(x, dict) else {"file": x} for x in v]
+            for n, v in util.read_dict(os.path.join(mods_dir, PROFILES)).items()
+            if isinstance(v, list)}
 
 
 def save_profile(mods_dir, name, mods):
     p = profiles(mods_dir)
-    p[name] = sorted(m["file"].replace(".disabled", "") for m in mods if m["enabled"])
+    p[name] = sorted(({"file": m["file"].replace(".disabled", ""), "id": m.get("id")}
+                      for m in mods if m["enabled"]), key=lambda x: x["file"])
     util.write_json(os.path.join(mods_dir, PROFILES), p)
 
 
@@ -644,62 +748,120 @@ def delete_profile(mods_dir, name):
 
 
 def load_profile(mods_dir, name, mods):
-    want = set(profiles(mods_dir).get(name, []))
-    for m in mods:
-        set_enabled(m, m["file"].replace(".disabled", "") in want)
+    """Liga os mods do perfil e desliga os outros. Um mod atualizado (outro nome de arquivo)
+    é reconhecido pelo id. Devolve os nomes dos que não deu para mudar (arquivo em uso)."""
+    want = profiles(mods_dir).get(name, [])
+    files = {w["file"] for w in want}
+    here = {m["file"].replace(".disabled", "") for m in mods}
+    ids = {w.get("id") for w in want if w.get("id") and w["file"] not in here}
+    fail = []
+    for m in sorted(mods, key=lambda m: not m["enabled"]):
+        on = m["file"].replace(".disabled", "") in files
+        if not on and m.get("id") in ids:
+            on = True
+            ids.discard(m["id"])          # uma cópia só
+        try:
+            set_enabled(m, on)
+        except OSError:
+            fail.append(m["name"])
+    return fail
 
 
 # ------------------------------------------------------------------ achar o mod quebrado
+def bisect_pending(mods_dir):
+    """True se uma busca pelo mod quebrado foi interrompida nesta pasta."""
+    return bool(mods_dir) and os.path.isfile(os.path.join(mods_dir, BISECT))
+
+
+def bisect_restore(mods_dir):
+    """Volta os mods como estavam antes da busca. Se algum estiver em uso, o arquivo com o
+    estado original fica guardado para tentar de novo."""
+    path = os.path.join(mods_dir, BISECT)
+    original = util.read_dict(path)
+    fail = []
+    for m in list_mods(mods_dir):
+        b = m["file"].replace(".disabled", "")
+        if b in original:
+            try:
+                set_enabled(m, bool(original[b]))
+            except OSError:
+                fail.append(m["name"])
+    if not fail and os.path.isfile(path):
+        os.remove(path)
+    return fail
+
+
 class Bisect:
-    """Busca binária: desliga metade dos mods suspeitos; você abre o jogo e diz se deu
-    certo. Em ~log2(N) testes acha o culpado. Dependências vão junto com quem precisa delas."""
+    """Busca binária: liga só uma parte dos mods suspeitos; você abre o jogo e diz se deu
+    certo. Em ~log2(N) testes acha o culpado. Dependências vão junto com quem precisa delas e
+    também contam como suspeitas. No fim, o último suspeito é testado: 'suspects' vazio quer
+    dizer que nenhum mod sozinho quebra o jogo."""
 
     def __init__(self, mods_dir):
         self.dir = mods_dir
+        if bisect_pending(mods_dir):       # uma busca anterior parou no meio
+            bisect_restore(mods_dir)
         mods = list_mods(mods_dir)
         self.original = {m["file"].replace(".disabled", ""): m["enabled"] for m in mods}
         self.suspects = [m["file"].replace(".disabled", "") for m in mods if m["enabled"]]
         self.testing = []
         self.step = 0
+        self.confirmed = False
+        self._mods = [m for m in mods if m["enabled"]]
+        util.write_json(os.path.join(mods_dir, BISECT), self.original)
+
+    def _closure(self, names):
+        """'names' e tudo de que eles dependem (entre os mods que estavam ligados)."""
+        need, todo = set(names), list(names)
+        while todo:
+            b = todo.pop()
+            m = next((x for x in self._mods if x["file"].replace(".disabled", "") == b), None)
+            for dep in (m or {}).get("depends", {}):
+                r = next((x for x in self._mods if
+                          _fabric_api_alias(dep) in [x.get("id")] + x.get("provides", [])
+                          or dep in [x.get("id")] + x.get("provides", [])
+                          or _in_fabric_api(dep, x if x.get("id") == "fabric-api" else None)),
+                         None)
+                k = r and r["file"].replace(".disabled", "")
+                if k and k not in need:
+                    need.add(k)
+                    todo.append(k)
+        return need
 
     def _apply(self, active):
-        mods = list_mods(self.dir)
-        need = set(active)
-        # liga também as dependências dos que estão sendo testados
-        changed = True
-        while changed:
-            changed = False
-            on = [m for m in mods if m["file"].replace(".disabled", "") in need]
-            for m in on:
-                for r in requirements([dict(x, enabled=x["file"].replace(".disabled", "") in need)
-                                       for x in mods], m):
-                    b = r["file"].replace(".disabled", "")
-                    if b not in need:
-                        need.add(b)
-                        changed = True
-        base_on = {k for k, v in self.original.items() if v} - set(self.suspects)
-        for m in mods:
-            b = m["file"].replace(".disabled", "")
-            set_enabled(m, b in need or b in base_on)
+        on = self._closure(active)
+        sus = set(self.suspects)
+        for b, was_on in self.original.items():      # inocentes que não puxam um suspeito
+            if was_on and b not in sus and b not in on:
+                c = self._closure([b])
+                if not c & sus:
+                    on |= c
+        for m in list_mods(self.dir):
+            set_enabled(m, m["file"].replace(".disabled", "") in on)
 
     def next(self):
-        """Prepara o próximo teste. Devolve None quando achou (self.suspects[0])."""
-        if len(self.suspects) <= 1:
+        """Prepara o próximo teste. Devolve None quando acabou: self.suspects tem o culpado
+        (ou os que só funcionam juntos), ou está vazio se nenhum foi achado."""
+        if not self.suspects or self.confirmed:
             return None
+        sus = set(self.suspects)
+        groups = sorted((self._closure([s]) & sus for s in self.suspects), key=len)
+        pick = set(groups[0])
+        for g in groups:
+            if len(pick | g) <= len(sus) // 2:
+                pick |= g
         self.step += 1
-        self.testing = self.suspects[:len(self.suspects) // 2]
+        self.testing = [s for s in self.suspects if s in pick]
         self._apply(self.testing)
         return self.testing
 
     def answer(self, broke):
-        """broke=True: o jogo quebrou com a metade ligada -> o culpado está nela."""
+        """broke=True: o jogo quebrou com esta parte ligada -> o culpado está nela."""
         if broke:
+            self.confirmed = len(self.testing) == 1 or len(self.testing) == len(self.suspects)
             self.suspects = self.testing
         else:
             self.suspects = [s for s in self.suspects if s not in self.testing]
 
     def restore(self):
-        for m in list_mods(self.dir):
-            b = m["file"].replace(".disabled", "")
-            if b in self.original:
-                set_enabled(m, self.original[b])
+        return bisect_restore(self.dir)

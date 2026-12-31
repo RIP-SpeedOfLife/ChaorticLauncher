@@ -68,12 +68,14 @@ def _primary_file(version):
 
 def installed_index(mods_dir):
     path = os.path.join(mods_dir, ".modrinth.json")
-    return util.read_json(path, {}), path
+    return {k: v for k, v in util.read_dict(path).items() if isinstance(v, dict)}, path
 
 
 def install(project, mc_version, loader, mods_dir, progress, _seen=None, skip_if_present=None,
             _is_dep=False):
     """Instala um mod e as dependências obrigatórias. Retorna lista de nomes instalados.
+    O jar novo é baixado e conferido antes de os antigos (versão velha, cópia desligada, outro
+    arquivo do mesmo mod) irem para dados/lixeira/mods.
     skip_if_present(projeto) -> True pula uma DEPENDÊNCIA que já está na pasta."""
     _seen = _seen if _seen is not None else set()
     if project in _seen:
@@ -89,7 +91,7 @@ def install(project, mc_version, loader, mods_dir, progress, _seen=None, skip_if
     index, ipath = installed_index(mods_dir)
     if _is_dep:
         old = index.get(pid)
-        if old and any(os.path.exists(os.path.join(mods_dir, n))
+        if old and old.get("file") and any(os.path.exists(os.path.join(mods_dir, n))
                        for n in (old["file"], old["file"] + ".disabled")):
             if os.path.exists(os.path.join(mods_dir, old["file"] + ".disabled")) and \
                     not os.path.exists(os.path.join(mods_dir, old["file"])):
@@ -107,17 +109,21 @@ def install(project, mc_version, loader, mods_dir, progress, _seen=None, skip_if
     f = _primary_file(v)
     if f is None:
         return []
-    # remove versão antiga do mesmo projeto
-    old = index.get(pid)
-    if old and old.get("file") != f["filename"]:
-        for name in (old["file"], old["file"] + ".disabled"):
-            try:
-                os.remove(os.path.join(mods_dir, name))
-            except OSError:
-                pass
+    from . import modmanager
     progress(f"Baixando {f['filename']}...", None)
-    util.download_file(f["url"], os.path.join(mods_dir, f["filename"]), f.get("hashes", {}).get("sha1"))
-    index = util.read_json(ipath, {})
+    final = os.path.join(mods_dir, f["filename"])
+    sha1 = f.get("hashes", {}).get("sha1")
+    if not (sha1 and util.file_ok(final, sha1)):
+        tmp = final + ".baixando"
+        try:
+            util.download_file(f["url"], tmp, sha1)
+            modmanager.put_jar(tmp, final, also=[(index.get(pid) or {}).get("file")])
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+    else:
+        modmanager.put_jar(final, final, also=[(index.get(pid) or {}).get("file")])
+    index, ipath = installed_index(mods_dir)
     index[pid] = {"file": f["filename"], "version": v["version_number"], "slug": project}
     util.write_json(ipath, index)
     installed.append(f["filename"])
@@ -148,7 +154,7 @@ def install_fps_pack(mc_version, mods_dir, progress, shaders=False, horizons=Fal
         try:
             install(slug, mc_version, "fabric", mods_dir, progress, seen)
             ok.append(slug)
-        except Exception:
+        except LookupError:                 # não existe para esta versão; erro de rede sobe
             skipped.append(slug)
     progress("Pacote FPS instalado", 1.0)
     return ok, skipped

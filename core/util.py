@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import platform
+import shutil
 import sys
 import threading
 import time
@@ -127,6 +128,12 @@ def read_json(path, default=None):
         return default
 
 
+def read_dict(path) -> dict:
+    """Como read_json, para arquivos que têm de ser um objeto: outra coisa vira {}."""
+    d = read_json(path)
+    return d if isinstance(d, dict) else {}
+
+
 def write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
@@ -198,6 +205,9 @@ def cached_json(url, name, max_age=3600):
 
 
 # ---------------------------------------------------------------- arquivos
+SMALL_FILE = 1 << 20      # até aqui, conferir o sha1 a cada abertura é rápido
+
+
 def sha1_file(path) -> str:
     h = hashlib.sha1()
     with open(path, "rb") as f:
@@ -216,6 +226,31 @@ def file_ok(path, sha1=None, size=None) -> bool:
     return True
 
 
+def to_trash(path, *sub):
+    """Move um arquivo ou pasta para dados/lixeira/<sub>/<data e hora>. Nunca escreve por cima
+    do que já está lá. Devolve a pasta de destino."""
+    stamp = os.path.join(DATA, "lixeira", *sub, time.strftime("%Y%m%d-%H%M%S"))
+    name, dest, i = os.path.basename(path.rstrip("\\/")), stamp, 2
+    while os.path.lexists(os.path.join(dest, name)):
+        dest, i = f"{stamp}-{i}", i + 1
+    os.makedirs(dest, exist_ok=True)
+    dst = os.path.join(dest, name)
+    try:
+        shutil.move(path, dst)
+    except OSError:
+        if os.path.isfile(path):          # em uso: o original ficou, a cópia não serve
+            try:
+                os.remove(dst)
+            except OSError:
+                pass
+        try:
+            os.rmdir(dest)                # só sai se estiver vazia
+        except OSError:
+            pass
+        raise
+    return dest
+
+
 def _local_twin(path):
     """Mesmo arquivo dentro da .minecraft (bibliotecas, assets e jars são idênticos)."""
     ap = os.path.abspath(path)
@@ -231,23 +266,21 @@ def _reuse_local(path, sha1, size):
     if not twin or not (sha1 or size) or not file_ok(twin, sha1, size):
         return False
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".part"
     try:
-        os.link(twin, path)  # hardlink: não ocupa espaço extra
-    except FileExistsError:
-        return file_ok(path, sha1, size)
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        os.link(twin, tmp)  # hardlink: não ocupa espaço extra
     except OSError:
-        import shutil
-        tmp = path + ".part"
         shutil.copyfile(twin, tmp)
-        os.replace(tmp, path)
+    os.replace(tmp, path)
     return True
 
 
 def download_file(url, path, sha1=None, size=None):
     if file_ok(path, sha1, size):
         return False
-    if os.path.exists(path):
-        os.remove(path)
+    # o arquivo antigo só sai quando o novo já está completo e conferido (os.replace)
     if _reuse_local(path, sha1, size):
         return True
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -281,8 +314,10 @@ def download_many(jobs, progress: Progress, label="Baixando", workers=16):
     uniq = {}
     for j in jobs:  # o mesmo arquivo pode aparecer várias vezes (assets com nomes diferentes)
         uniq.setdefault(os.path.normcase(os.path.abspath(j[1])), j)
-    todo = [j for j in uniq.values() if not file_ok(j[1], None, j[3] if len(j) > 3 else None)]
     # se o tamanho bate, ainda verificamos o sha1 somente dos arquivos pequenos (rápido)
+    todo = [j for j in uniq.values() if not file_ok(
+        j[1], j[2] if len(j) > 3 and (j[3] or SMALL_FILE) < SMALL_FILE else None,
+        j[3] if len(j) > 3 else None)]
     total = len(todo)
     if total == 0:
         return
@@ -302,7 +337,10 @@ def download_many(jobs, progress: Progress, label="Baixando", workers=16):
             try:
                 fut.result()
             except Exception as e:
-                errors.append(f"{futs[fut][0]}: {e}")
+                j = futs[fut]
+                # sem internet, um arquivo do tamanho certo continua sendo usado
+                if not (len(j) > 3 and j[3] and file_ok(j[1], None, j[3])):
+                    errors.append(f"{j[0]}: {e}")
             with lock:
                 done += 1
                 progress(f"{label} ({done}/{total})", done / total)

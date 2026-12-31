@@ -166,25 +166,31 @@ def list_mods(name):
 
 def toggle_mod(name, filename):
     d = mods_dir(name)
-    src = os.path.join(d, filename)
-    dst = src[:-9] if filename.endswith(".disabled") else src + ".disabled"
-    os.rename(src, dst)
+    from . import modmanager
+    modmanager.set_enabled({"path": os.path.join(d, filename), "file": filename},
+                           filename.endswith(".disabled"))
 
 
 def remove_mod(name, filename):
     """Não apaga: move para dados/lixeira (dá para recuperar)."""
-    trash = os.path.join(util.DATA, "lixeira", time.strftime("%Y-%m-%d"))
-    os.makedirs(trash, exist_ok=True)
-    dst = os.path.join(trash, filename)
-    if os.path.exists(dst):
-        dst = os.path.join(trash, f"{int(time.time())}-{filename}")
-    shutil.move(os.path.join(mods_dir(name), filename), dst)
+    util.to_trash(os.path.join(mods_dir(name), filename), "mods")
 
 
 def add_mod_files(name, paths):
+    """Copia jars para a pasta de mods. A cópia que já existir do mesmo mod vai para a lixeira."""
+    from . import modmanager
     d = mods_dir(name)
     for p in paths:
-        shutil.copy2(p, os.path.join(d, os.path.basename(p)))
+        dst = os.path.join(d, os.path.basename(p))
+        if os.path.exists(dst) and os.path.samefile(p, dst):
+            continue                       # já é o arquivo da própria pasta
+        tmp = dst + ".baixando"
+        try:
+            shutil.copy2(p, tmp)
+            modmanager.put_jar(tmp, dst)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)
 
 
 # ---------------------------------------------------------------- mundos
