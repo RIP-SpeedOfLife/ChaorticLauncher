@@ -231,12 +231,12 @@ class LogCleaner:
         return None
 
 
-def launch(cfg, progress, on_exit=None, on_output=None):
+def launch(cfg, progress, on_exit=None, on_output=None, offline=False):
     st = auth.settings()
     account = auth.selected()
     if account is None:
         raise RuntimeError("Adicione uma conta primeiro (canto superior direito).")
-    account = auth.ensure_valid(account)
+    account = auth.for_game(account, offline)
     vjson, entries, java = prepare(cfg, progress)
     if st.get("auto_gpu", True):
         from . import winopt

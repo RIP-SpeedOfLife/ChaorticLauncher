@@ -14,6 +14,11 @@ NOTES_URL = "https://launchercontent.mojang.com/v2/javaPatchNotes.json"
 NOTES_BASE = "https://launchercontent.mojang.com/v2/"
 
 CHANGELOG = [
+    ("2.2.1", "Dezembro 2026", [
+        "Horizon novo: ele parou de entregar a conta a outros launchers. Agora o Chaortic oferece uma cópia da instância que abre pelo Horizon, com a sua conta.",
+        "Se a conta não autenticar, o launcher avisa e pergunta se você quer entrar offline.",
+        "Login Microsoft com dois caminhos: pelo Horizon ou direto pelo Chaortic (este espera a aprovação da Microsoft).",
+    ]),
     ("2.2.0", "Dezembro 2026", [
         "🌍 Mundos: mapa, vista 3D, trocar blocos e bioma, copiar e regenerar chunks, regras do "
         "mundo, inventário dos jogadores, busca e NBT, com Desfazer. Singleplayer e servidores.",

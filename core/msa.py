@@ -32,6 +32,10 @@ _refresh = {}            # uuid -> chave de renovação
 _sessions = {}           # uuid -> (sessão, validade)
 
 
+class NotOwned(RuntimeError):
+    """A conta entrou, mas não tem o jogo."""
+
+
 def client_id() -> str:
     if CLIENT_ID:
         return CLIENT_ID
@@ -133,8 +137,8 @@ def _open(tokens):
     code, p = _post(lambda url, h: util.get_json(url, h), MC + "/minecraft/profile",
                     {"Authorization": "Bearer " + m["access_token"]})
     if code == 404:
-        raise RuntimeError("Esta conta não tem o Minecraft Java, ou ainda não escolheu o nome do jogador "
-                           "em minecraft.net.")
+        raise NotOwned("Esta conta não tem o Minecraft Java, ou ainda não escolheu o nome do jogador "
+                       "em minecraft.net.")
     if code != 200:
         raise _fail("O Minecraft", code)
     s = {"name": p["name"], "uuid": str(uuid.UUID(p["id"])), "token": m["access_token"], "xuid": "0"}

@@ -40,6 +40,58 @@ class Principal(unittest.TestCase):
         roda(lambda: not self.app.busy)
         self.app.running.clear()
 
+    def test_horizon_novo_oferece_a_copia(self):
+        from core import horizon
+        nova("Conta")
+        auth.add_offline("Teste")
+        jogou = []
+
+        def copia(nome, worlds):
+            return instances.create("Conta H", "1.21", "fabric", 2048)
+        with mock.patch.object(launch, "launch", mock.Mock(side_effect=horizon.NoSession("motivo"))), \
+                mock.patch.object(instances, "through_horizon", copia):
+            original = self.app.play
+
+            def play(cfg, checked=False, offline=False):
+                jogou.append(cfg["name"] + (" offline" if offline else ""))
+                if jogou[-1] == "Conta":
+                    original(cfg, checked=True)
+            with mock.patch.object(self.app, "play", play):
+                respostas["Conta Microsoft"] = None
+                self.app.play(instances.get("Conta"))
+                roda(lambda: any(a[1] == "Conta Microsoft" for a in avisos))
+                roda(lambda: not self.app.busy)
+                self.assertEqual(jogou, ["Conta"])
+                respostas["Conta Microsoft"] = False
+                self.app.play(instances.get("Conta"))
+                roda(lambda: "Conta offline" in jogou)
+                roda(lambda: not self.app.busy)
+                respostas["Conta Microsoft"] = True
+                self.app.play(instances.get("Conta"))
+                roda(lambda: "Conta H" in jogou)
+        self.assertFalse([a for a in avisos if a[0] == "showerror"])
+
+    def test_sem_autenticar_pergunta_se_entra_offline(self):
+        nova("SemRede")
+        escrever = {"selected": "u", "accounts": [{"type": "msa", "name": "Ana", "uuid": "u"}]}
+        auth.save(escrever)
+        self.addCleanup(auth.save, {"selected": None, "accounts": []})
+        abriu = []
+
+        def abre(cfg, progress, on_exit, on_output, offline=False):
+            abriu.append(auth.for_game(auth.selected(), offline))
+            return Processo()
+        with mock.patch.object(launch, "launch", abre):
+            respostas["Conta Microsoft"] = False
+            self.app.play(instances.get("SemRede"), checked=True)
+            roda(lambda: avisos and not self.app.busy)
+            self.assertIn("Não foi possível autenticar.", avisos[-1][2])
+            self.assertEqual(abriu, [])
+            respostas["Conta Microsoft"] = True
+            self.app.play(instances.get("SemRede"), checked=True)
+            roda(lambda: abriu)
+        self.assertEqual(abriu[0], {"type": "offline", "name": "Ana", "uuid": "u", "token": "0"})
+
     def test_editar_vale_na_barra_e_ram_nao_encolhe(self):
         import main
         nova("Edit")

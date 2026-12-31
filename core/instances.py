@@ -318,6 +318,41 @@ def create_horizon_java(name, mc_version, loader="fabric", loader_version=None,
     return adopt_horizon_java(info, copy_from_minecraft, ram_mb)
 
 
+COPY_DIRS = ("mods", "config", "resourcepacks", "shaderpacks", "saves")
+COPY_FILES = ("options.txt", "optionsof.txt", "servers.dat")
+
+
+def horizon_twin(name):
+    """A cópia desta instância que abre pelo Horizon, se já foi feita."""
+    twin = (get(name) or {}).get("horizon_twin")
+    cfg = get(twin) if isinstance(twin, str) and twin else None
+    return cfg if cfg and cfg.get("engine") == "horizon" else None
+
+
+def through_horizon(name, worlds=True):
+    """Copia a instância para uma que o Horizon abre com a conta Microsoft. A original fica igual."""
+    cfg = get(name)
+    if cfg["loader"] not in ("vanilla", "fabric", "forge", "neoforge", "quilt"):
+        raise RuntimeError("O Horizon não abre instâncias com OptiFine. Crie uma com Fabric.")
+    src = game_dir(name)
+    subs = [d for d in COPY_DIRS if (worlds or d != "saves") and os.path.isdir(os.path.join(src, d))]
+    need = sum(os.path.getsize(os.path.join(r, f)) for d in subs
+               for r, _, fs in os.walk(os.path.join(src, d)) for f in fs)
+    if need + (1 << 30) > shutil.disk_usage(util.DATA).free:
+        raise RuntimeError("Falta espaço no disco para copiar a instância.")
+    new = create_horizon_java(f"{name} (Microsoft)", cfg["mc_version"], cfg["loader"],
+                              copy_from_minecraft=(), ram_mb=cfg.get("ram_mb"))
+    dst = game_dir(new["name"])
+    for d in subs:
+        shutil.copytree(os.path.join(src, d), os.path.join(dst, d), dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns("session.lock"))
+    for f in COPY_FILES:
+        if os.path.isfile(os.path.join(src, f)):
+            shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
+    update(name, horizon_twin=new["name"])      # só no fim: se a cópia falhar, tenta de novo
+    return new
+
+
 def adopt_horizon_java(info, copy_from_minecraft=(), ram_mb=None):
     """Cria o card para uma instância Java que já existe no Horizon (dict de `instance list`)."""
     from . import horizon

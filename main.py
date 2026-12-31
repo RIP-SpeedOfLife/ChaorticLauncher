@@ -574,7 +574,41 @@ class App(ctk.CTk):
         self.status.configure(text="Conferindo os mods…")
         self.task(check, done, "Não foi possível conferir os mods")
 
-    def play(self, cfg, checked=False):
+    def _no_auth(self, name, why):
+        """A conta não autenticou: pergunta se joga offline (ou pelo Horizon, quando é ele que
+        não entrega mais a conta)."""
+        head = i18n.tr("Não foi possível autenticar.") + "\n" + i18n.tr(friendly_error(why)) + "\n\n"
+        only = i18n.tr("Offline só serve para um jogador, LAN e servidores que aceitam contas offline.")
+        if not isinstance(why, horizon.NoSession):
+            if messagebox.askyesno("Conta Microsoft", head + i18n.tr("Deseja entrar offline mesmo assim?") +
+                                   "\n\n" + only):
+                self.play(instances.get(name) or {"name": name}, checked=True, offline=True)
+            return
+        twin = instances.horizon_twin(name)
+        if twin:
+            self.play(twin)
+            return
+        r = messagebox.askyesnocancel(
+            "Conta Microsoft", head +
+            i18n.tr("Sim = fazer uma cópia desta instância que abre pelo Horizon, com a sua conta (a original "
+                    "não muda)\nNão = entrar offline mesmo assim") + "\n\n" + only)
+        if r is None:
+            return
+        if not r:
+            self.play(instances.get(name) or {"name": name}, checked=True, offline=True)
+            return
+        worlds = messagebox.askyesno("Copiar a instância", "Copiar os mundos também?")
+
+        def work():
+            self.progress("Copiando a instância...", None)
+            return instances.through_horizon(name, worlds=worlds)
+
+        def done(new):
+            self.instances_changed()
+            self.play(new)
+        self.task(work, done, "Não foi possível copiar")
+
+    def play(self, cfg, checked=False, offline=False):
         name = cfg["name"]
         if name in self.running and self.running[name].poll() is None:
             messagebox.showinfo("Já aberto", f"'{name}' já está rodando.")
@@ -610,9 +644,17 @@ class App(ctk.CTk):
                 logs.append(line)
                 if len(logs) > 20000:
                     del logs[:5000]
-            fn = lambda: launch.launch(cfg, self.progress, on_exit, on_output)
+
+            def fn():
+                try:
+                    return launch.launch(cfg, self.progress, on_exit, on_output, offline)
+                except (horizon.NoSession, auth.AuthFailed) as e:
+                    return e
 
         def started(proc):
+            if isinstance(proc, Exception):
+                self._no_auth(name, proc)
+                return
             if proc.poll() is None:       # se já fechou, _game_closed cuida do resto
                 self.running[name] = proc
             self.status.configure(text=f"{name} em execução")

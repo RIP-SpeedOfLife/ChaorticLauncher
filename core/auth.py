@@ -121,6 +121,26 @@ def is_premium(acc):
     return bool(acc) and acc.get("type") in ("microsoft", "horizon", "msa")
 
 
+class AuthFailed(RuntimeError):
+    """Não deu para autenticar agora (sem internet, login vencido...): dá para jogar offline."""
+
+
+def for_game(acc, offline=False):
+    """A conta para abrir o jogo. offline: sem autenticar, com o mesmo nick e UUID (o jogador dos
+    mundos continua o mesmo); só serve para um jogador, LAN e servidores offline."""
+    if offline:
+        return {"type": "offline", "name": acc["name"], "uuid": acc["uuid"], "token": "0"}
+    from . import horizon
+    try:
+        return ensure_valid(acc)
+    except (horizon.NoSession, msa.NotOwned):
+        raise
+    except Exception as e:
+        if not is_premium(acc):
+            raise
+        raise AuthFailed(str(e) or type(e).__name__) from e
+
+
 def ensure_valid(acc):
     """Conta pronta para jogar. Horizon: pede uma sessão nova (token só na memória)."""
     if acc["type"] == "horizon":

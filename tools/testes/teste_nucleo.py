@@ -91,6 +91,46 @@ class Contas(unittest.TestCase):
             self.assertEqual(auth.ensure_valid(auth.selected())["token"], "SESSAO")
         self.assertNotIn("SESSAO", ler(auth.ACCOUNTS))
 
+    def test_horizon_sem_o_comando_da_sessao(self):
+        saida = ("error: unrecognized subcommand 'session'\n\nUsage: horizon-launcher.exe account [OPTIONS] "
+                 "[COMMAND]\n\nFor more information, try '--help'.\n")
+        r = mock.Mock(returncode=2, stderr=saida, stdout="")
+        with mock.patch.object(horizon, "_cmd", lambda *a: list(a)), \
+                mock.patch.object(horizon.subprocess, "run", lambda *a, **k: r):
+            with self.assertRaisesRegex(RuntimeError, "unrecognized subcommand 'session'"):
+                horizon.run("account", "session")
+            with self.assertRaises(horizon.NoSession):
+                horizon.session("u")
+
+    def test_copia_que_abre_pelo_horizon(self):
+        instances.create("Orig", "1.21", "fabric", 3000)
+        gd = instances.game_dir("Orig")
+        escrever(os.path.join(gd, "mods", "a.jar"), "mod")
+        escrever(os.path.join(gd, "saves", "Casa", "level.dat"), "mundo")
+        escrever(os.path.join(gd, "options.txt"), "fov:1")
+        n = []
+
+        def cria(nome, mc, loader, versao):
+            home = os.path.join(util.DATA, f"hz{len(n)}")
+            os.makedirs(os.path.join(home, "mods"))
+            n.append((nome, mc, loader))
+            return {"name": nome, "home": home, "java": {"minecraft": mc, "loader": {"kind": loader}}}
+        with mock.patch.object(horizon, "create_java_instance", cria), \
+                mock.patch.object(horizon, "set_java_options", lambda *a: None):
+            self.assertIsNone(instances.horizon_twin("Orig"))
+            novo = instances.through_horizon("Orig")
+            d = instances.game_dir(novo["name"])
+            for f in ("mods/a.jar", "saves/Casa/level.dat", "options.txt"):
+                self.assertTrue(os.path.isfile(os.path.join(d, f)), f)
+                self.assertTrue(os.path.isfile(os.path.join(gd, f)), f)
+            self.assertEqual(instances.horizon_twin("Orig")["name"], novo["name"])
+            d = instances.game_dir(instances.through_horizon("Orig", worlds=False)["name"])
+            self.assertFalse(os.path.exists(os.path.join(d, "saves")))
+        self.assertEqual(n[0], ("Orig (Microsoft)", "1.21", "fabric"))
+        instances.create("Opti", "1.21", "optifine", 2048)
+        with self.assertRaisesRegex(RuntimeError, "OptiFine"):
+            instances.through_horizon("Opti")
+
     def test_nick(self):
         for ruim in ("João", "日本語", "²²²", "ab", "a" * 17, "a b"):
             with self.assertRaises(ValueError):

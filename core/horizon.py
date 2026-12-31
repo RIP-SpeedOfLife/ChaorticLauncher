@@ -60,13 +60,23 @@ def _cmd(*args):
     return [exe] + [str(a) for a in args]
 
 
+class NoSession(RuntimeError):
+    """O Horizon novo (fim de 2026) não entrega mais a sessão: só ele abre o jogo com a conta."""
+
+
+def _error(text, code):
+    """A linha que diz o erro. Num comando recusado ela vem primeiro ("error: ..."), não no fim."""
+    lines = [x.strip() for x in text.splitlines() if x.strip()]
+    said = next((x[6:].strip() for x in lines if x.lower().startswith("error:")), None)
+    return said or (lines[-1] if lines else f"erro {code}")
+
+
 def run(*args, timeout=600):
     flags = NO_WINDOW if util.os_name() == "windows" else 0
     r = subprocess.run(_cmd(*args), capture_output=True, text=True, timeout=timeout,
                        creationflags=flags, encoding="utf-8", errors="replace")
     if r.returncode != 0:
-        msg = (r.stderr or r.stdout or "").strip().splitlines()
-        raise RuntimeError("Horizon: " + (msg[-1] if msg else f"erro {r.returncode}"))
+        raise RuntimeError("Horizon: " + _error(r.stderr or r.stdout or "", r.returncode))
     return r.stdout
 
 
@@ -129,7 +139,13 @@ def accounts():
 def session(who):
     """Sessão nova para jogar online (nome, uuid, token). O Horizon entrega um arquivo que só
     pode ser lido uma vez: lemos e apagamos na hora; o token fica só na memória."""
-    data = run_json("account", "session", who)
+    try:
+        data = run_json("account", "session", who)
+    except RuntimeError as e:
+        if "unrecognized subcommand" in str(e):
+            raise NoSession("Esta versão do Horizon só usa a conta Microsoft quando ele mesmo abre o "
+                            "jogo.") from None
+        raise
     path = data.get("session_file") if isinstance(data, dict) else None
     if not path:
         raise RuntimeError("O Horizon não renovou a sessão. Entre de novo na conta Microsoft "

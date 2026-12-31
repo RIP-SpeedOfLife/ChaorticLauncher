@@ -149,3 +149,59 @@ Microsoft devolvió otra cuenta. Entra de nuevo en Cuentas → Iniciar sesión c
 Fazer login
 Sign in
 Iniciar sesión
+
+Esta versão do Horizon só usa a conta Microsoft quando ele mesmo abre o jogo.
+This version of Horizon only uses the Microsoft account when Horizon itself opens the game.
+Esta versión de Horizon solo usa la cuenta Microsoft cuando él mismo abre el juego.
+
+Não foi possível autenticar.
+Couldn't authenticate.
+No se pudo autenticar.
+
+Deseja entrar offline mesmo assim?
+Do you want to play offline anyway?
+¿Quieres entrar sin conexión de todos modos?
+
+Offline só serve para um jogador, LAN e servidores que aceitam contas offline.
+Offline only works for singleplayer, LAN and servers that accept offline accounts.
+Sin conexión solo sirve para un jugador, LAN y servidores que aceptan cuentas offline.
+
+Sim = fazer uma cópia desta instância que abre pelo Horizon, com a sua conta (a original não muda)\nNão = entrar offline mesmo assim
+Yes = make a copy of this instance that opens through Horizon, with your account (the original stays the same)\nNo = play offline anyway
+Sí = hacer una copia de esta instancia que se abre con Horizon, con tu cuenta (la original no cambia)\nNo = entrar sin conexión de todos modos
+
+Copiar a instância
+Copy the instance
+Copiar la instancia
+
+Copiar os mundos também?
+Copy the worlds too?
+¿Copiar también los mundos?
+
+Copiando a instância...
+Copying the instance...
+Copiando la instancia...
+
+Não foi possível copiar
+Couldn't copy
+No se pudo copiar
+
+O Horizon não abre instâncias com OptiFine. Crie uma com Fabric.
+Horizon can't open OptiFine instances. Create one with Fabric.
+Horizon no abre instancias con OptiFine. Crea una con Fabric.
+
+Falta espaço no disco para copiar a instância.
+Not enough disk space to copy the instance.
+Falta espacio en el disco para copiar la instancia.
+
+Horizon novo: ele parou de entregar a conta a outros launchers. Agora o Chaortic oferece uma cópia da instância que abre pelo Horizon, com a sua conta.
+New Horizon: it stopped handing the account to other launchers. Chaortic now offers a copy of the instance that opens through Horizon, with your account.
+Horizon nuevo: dejó de entregar la cuenta a otros launchers. Ahora Chaortic ofrece una copia de la instancia que se abre con Horizon, con tu cuenta.
+
+Se a conta não autenticar, o launcher avisa e pergunta se você quer entrar offline.
+If the account can't authenticate, the launcher tells you and asks if you want to play offline.
+Si la cuenta no se autentica, el launcher avisa y pregunta si quieres entrar sin conexión.
+
+Login Microsoft com dois caminhos: pelo Horizon ou direto pelo Chaortic (este espera a aprovação da Microsoft).
+Two ways to sign in with Microsoft: with Horizon or directly with Chaortic (this one awaits Microsoft's approval).
+Dos formas de iniciar sesión con Microsoft: con Horizon o directo con Chaortic (esta espera la aprobación de Microsoft).
