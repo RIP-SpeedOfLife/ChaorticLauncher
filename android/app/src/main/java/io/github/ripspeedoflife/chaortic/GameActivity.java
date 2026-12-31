@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "2";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "3";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
@@ -115,7 +115,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!mark.isFile() || !Installer.read(mark).equals(stamp)) {
             wipe(jre);
             wipe(lwjgl);
-            unzip("pecas/jre8.zip", jre);
+            unzip("pecas/jre8.zip.xz", jre);
             unzip("pecas/lwjgl.zip", lwjgl);
             write(mark, stamp);
         }
@@ -162,7 +162,8 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void unzip(String asset, File to) throws IOException {
         byte[] b = new byte[65536];
-        try (InputStream in = getAssets().open(asset); ZipInputStream z = new ZipInputStream(in)) {
+        try (InputStream in = getAssets().open(asset);
+             ZipInputStream z = new ZipInputStream(asset.endsWith(".xz") ? new org.tukaani.xz.XZInputStream(in) : in)) {
             for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
                 if (e.isDirectory()) continue;
                 Mojang.safe(e.getName());

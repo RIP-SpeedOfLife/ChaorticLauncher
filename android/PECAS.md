@@ -9,6 +9,7 @@ Os binários não ficam no repositório: `preparar_pecas.py` monta tudo a partir
 | LWJGL 3.3.3 (núcleo `lwjgl.jar` e .so do Amethyst, outros jars do Maven) | Ligar o jogo ao aparelho | BSD-3-Clause | https://github.com/LWJGL/lwjgl3 e https://github.com/AngelAuraMC/lwjgl3 |
 | MobileGlues | OpenGL em cima do OpenGL ES | LGPL-2.1 | https://github.com/MobileGL-Dev/MobileGlues |
 | SimpleFPEWrapper | Comandos antigos do OpenGL | LGPL-3.0 | https://github.com/MobileGL-Dev/SimpleFPEWrapper |
+| XZ for Java | Abrir o pacote do Java | 0BSD | https://github.com/tukaani-project/xz-java |
 | OpenAL Soft | Som | LGPL-2.0 ou mais nova | https://github.com/kcat/openal-soft |
 
 O `lwjgl.jar` vem de `app_pojavlauncher/src/main/assets/components/lwjgl3/3.3.3` e os `.aar` de `app_pojavlauncher/libs` do Amethyst (commit b0c24f8b7646aeda6dba23bdbb1c71d778ef904f):

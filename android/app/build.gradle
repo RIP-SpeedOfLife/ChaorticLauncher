@@ -10,7 +10,7 @@ android {
         jniLibs.srcDirs = ["pecas/$abi/lib"]
         assets.srcDirs = ["pecas/$abi/assets"]
     }
-    androidResources { noCompress 'zip' }
+    androidResources { noCompress 'zip', 'xz' }
     packaging { jniLibs { useLegacyPackaging = true } }
     namespace 'io.github.ripspeedoflife.chaortic'
     compileSdk 36
@@ -37,6 +37,7 @@ android {
 }
 
 dependencies {
+    implementation 'org.tukaani:xz:1.9'         // a 1.10+ usa recursos que faltam no Android 7
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.json:json:20240303'
     testImplementation 'org.robolectric:robolectric:4.18.1'

@@ -3,6 +3,7 @@ Uso: py -3 preparar_pecas.py <pasta com os arquivos baixados> [arm64-v8a|x86_64]
 Precisa de: jre/jre8-<arm64|x86_64>.tar.xz, aar/*.aar e lwjgl/*.jar (origens e licenças em PECAS.md)."""
 import hashlib
 import io
+import lzma
 import os
 import sys
 import tarfile
@@ -15,9 +16,9 @@ SKIP = ("bin/", "man/", "lib/fonts/", "lib/images/", "lib/jfr", "lib/applet/", "
         "lib/management-agent.jar", "lib/ext/cldrdata.jar", "lib/psfont")
 
 
-def put(z, name, data):
+def put(z, name, data, how=zipfile.ZIP_DEFLATED):
     i = zipfile.ZipInfo(name, (2020, 1, 1, 0, 0, 0))
-    i.compress_type = zipfile.ZIP_DEFLATED
+    i.compress_type = how
     z.writestr(i, data)
 
 
@@ -30,11 +31,13 @@ def main(src, abi="arm64-v8a"):
     if hashlib.sha256(data).hexdigest() != SHA[name]:
         sys.exit("O Java baixado não confere: " + name)
     with tarfile.open(fileobj=io.BytesIO(data)) as t, \
-            zipfile.ZipFile(out + "/assets/pecas/jre8.zip", "w", compresslevel=9) as z:
+            zipfile.ZipFile(solid := io.BytesIO(), "w") as z:
         for m in sorted(t.getmembers(), key=lambda m: m.name):
             n = m.name.removeprefix("./")
             if m.isfile() and not n.startswith(SKIP):
-                put(z, n, t.extractfile(m).read())
+                put(z, n, t.extractfile(m).read(), zipfile.ZIP_STORED)
+    # zip sem compactar dentro de um xz: 13 MB a menos que um zip comum
+    open(out + "/assets/pecas/jre8.zip.xz", "wb").write(lzma.compress(solid.getvalue(), preset=6))
     with zipfile.ZipFile(out + "/assets/pecas/lwjgl.zip", "w") as z:
         for j in sorted(os.listdir(os.path.join(src, "lwjgl"))):
             if j.endswith(".jar"):
