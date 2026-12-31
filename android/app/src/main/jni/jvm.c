@@ -134,6 +134,9 @@ Java_io_github_ripspeedoflife_chaortic_Game_start(JNIEnv *e, jclass k, jstring l
     int n;
     char **v = strings(e, env, &n);
     for (int i = 0; i + 1 < n; i += 2) setenv(v[i], v[i + 1], 1);
+    // o Java usa a pasta do processo para caminhos como logs/latest.log
+    const char *home = getenv("HOME");
+    if (home && chdir(home)) LOG("Não entrou na pasta do jogo.");
     S.exit_file = string(e, exit_file);
     S.libs = strings(e, libs, &S.nlibs);
     S.opts = strings(e, opts, &S.nopts);

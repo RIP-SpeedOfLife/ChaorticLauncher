@@ -12,7 +12,6 @@
         android:theme="@style/Chaortic"
         android:allowBackup="false"
         android:allowNativeHeapPointerTagging="false"
-        android:extractNativeLibs="true"
         android:largeHeap="true"
         android:isGame="true"
         android:usesCleartextTraffic="false">
@@ -32,7 +31,7 @@
             android:process=":game"
             android:launchMode="singleTop"
             android:screenOrientation="sensorLandscape"
-            android:windowSoftInputMode="adjustNothing"
+            android:windowSoftInputMode="stateAlwaysHidden|adjustNothing"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density"/>
         <service
             android:name=".DownloadService"

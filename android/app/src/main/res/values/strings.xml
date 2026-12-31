@@ -49,7 +49,7 @@
     <string name="play">▶ Jogar</string>
     <string name="player">Jogador</string>
     <string name="nick">Seu nick</string>
-    <string name="nick_note">Sem conta: serve para um jogador, LAN e servidores sem verificação.</string>
+    <string name="nick_note">Sem conta: serve para um jogador. Na 1.16.5 o próprio jogo desliga o multijogador sem conta.</string>
     <string name="nick_bad">Escreva um nick de 3 a 16 letras, números ou _.</string>
     <string name="sharpness">Nitidez da tela</string>
     <string name="sharpness_note">Menor = mais FPS.</string>

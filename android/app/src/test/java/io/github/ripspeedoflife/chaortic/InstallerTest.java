@@ -203,6 +203,11 @@ public class InstallerTest {
             assertFalse(a.contains("--demo"));
             assertTrue(Mojang.gameFiles(j).stream().anyMatch(x -> x.path().startsWith("assets/log_configs/")));
         }
+        // medidas da tela de teste: 1200x720, interface 3x, barra de 330 a 870
+        assertEquals(0, Controls.slot(331, 700, 1200, 720));
+        assertEquals(8, Controls.slot(869, 700, 1200, 720));
+        assertEquals(-1, Controls.slot(329, 700, 1200, 720));
+        assertEquals(-1, Controls.slot(600, 600, 1200, 720));
         assertEquals(Integer.valueOf(1216), Integer.valueOf(Launch.ram(3700)));
         assertTrue(Launch.goodNick("Speed_1") && !Launch.goodNick("a b") && !Launch.goodNick("oi"));
     }

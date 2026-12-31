@@ -160,6 +160,11 @@ final class Controls extends View {
             return;
         }
         if (inGame) {
+            int slot = slot(x * scale, y * scale, Math.round(getWidth() * scale), Math.round(getHeight() * scale));
+            if (slot >= 0) {
+                tap('1' + slot);
+                return;
+            }
             if (stick.contains(x, y)) {
                 f.stick = true;
                 steer(x, y);
@@ -183,6 +188,14 @@ final class Controls extends View {
         menuButton = right.on ? 1 : 0;
         Game.cursor(x * scale, y * scale);
         Game.mouse(menuButton, Game.DOWN);
+    }
+
+    /** Item da barra (0 a 8) nesse ponto da tela do jogo, com a interface no tamanho automático; -1 = fora dela. */
+    static int slot(float x, float y, int w, int h) {
+        int s = Math.max(1, Math.min(w / 320, h / 240));
+        float left = w / 2f - 90 * s;
+        if (y < h - 22 * s || x < left || x >= left + 180 * s) return -1;
+        return (int) ((x - left) / (20 * s));
     }
 
     private void move(int id, float x, float y) {

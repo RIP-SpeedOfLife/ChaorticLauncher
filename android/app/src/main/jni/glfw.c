@@ -447,7 +447,7 @@ static void deliver(Window *w, Event e) {
             if (w->scroll) w->scroll(w, 0, e.y);
             break;
         case E_SIZE:
-            if (w->w == e.a && w->h == e.b) break;
+            // avisa sempre: o jogo pede 854x480 e só descobre o tamanho verdadeiro por aqui
             w->w = e.a;
             w->h = e.b;
             if (w->size) w->size(w, w->w, w->h);

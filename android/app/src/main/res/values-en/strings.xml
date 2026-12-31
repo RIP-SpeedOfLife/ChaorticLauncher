@@ -49,7 +49,7 @@
     <string name="play">▶ Play</string>
     <string name="player">Player</string>
     <string name="nick">Your nickname</string>
-    <string name="nick_note">No account: works for singleplayer, LAN and servers without verification.</string>
+    <string name="nick_note">No account: works for singleplayer. In 1.16.5 the game itself turns multiplayer off without an account.</string>
     <string name="nick_bad">Write a nickname with 3 to 16 letters, numbers or _.</string>
     <string name="sharpness">Screen sharpness</string>
     <string name="sharpness_note">Lower = more FPS.</string>

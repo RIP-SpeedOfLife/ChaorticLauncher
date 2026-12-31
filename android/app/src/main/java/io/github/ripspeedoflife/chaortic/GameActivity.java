@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
 
 /** A tela do jogo. Roda em um processo separado (:game), que termina junto com o Minecraft. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
-    private static final String PIECES = "1";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "2";           // muda quando o Java ou o LWJGL do app mudarem
     private static boolean started;                     // um jogo por processo
     private TextView status;
     private Controls controls;
