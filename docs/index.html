@@ -143,7 +143,7 @@
         <a class="btn gold" id="main-dl" href="#baixar">⬇ <span id="main-dl-text" data-t="dl_generic">Baixar</span></a>
         <span class="small"><span data-t="free">Grátis · sem anúncios · sem login obrigatório</span> · v<span id="ver">2.1.0</span></span>
         <span class="small others"><span data-t="other_sys">Outros sistemas:</span>
-          <a href="#baixar">Windows</a> · <a href="#baixar">Mac</a> · <a href="#baixar">Linux</a> · <a href="#beta">Android (beta)</a></span>
+          <a href="#baixar">Windows</a> · <a href="#baixar">Mac</a> · <a href="#baixar">Linux</a> · <a href="#beta">Android (beta)</a> · <a href="#beta-ios">iOS (beta)</a></span>
       </div>
     </div>
   </div>
@@ -228,7 +228,7 @@
 
   <section id="beta">
     <div class="wrap">
-      <h2>📱 <span data-t="beta_title">Beta testers</span> <span class="badge">Android</span></h2>
+      <h2>📱 <span data-t="beta_title">Beta testers</span> <span class="badge">Android · iOS</span></h2>
       <p class="sub" data-t="beta_sub">O Chaortic está chegando ao celular. Ajude a testar antes de todo mundo.</p>
       <div class="dl">
         <div class="card me">
@@ -244,12 +244,25 @@
             <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/tag/android-beta" data-t="b_files">Licenças e arquivos</a>
           </div>
         </div>
+        <div class="card" id="beta-ios">
+          <h3>🍎 iPhone / iPad <span class="badge">beta <span id="ios-ver"></span></span></h3>
+          <ol>
+            <li data-t="i1">Funciona a partir do iOS 14, mas o ideal é do 17.4 ao 18. Instale o <a href="https://sidestore.io">SideStore</a> ou o <a href="https://altstore.io">AltStore</a>. Os dois pedem um computador na primeira vez.</li>
+            <li data-t="i2">Baixe o .ipa e abra com ele. Com conta Apple grátis, é preciso renovar a cada 7 dias.</li>
+            <li data-t="i3">Antes de jogar, ligue o JIT com o <a href="https://github.com/StikDebug/StikDebug">StikDebug</a> ou o SideStore. Sem isso a Apple não deixa o Java rodar.</li>
+          </ol>
+          <p class="small" style="margin:0">⚠ <span data-t="i_note">Ninguém da equipe tem iPhone: só testamos no simulador da Apple. Lá, o Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 e 1.21.4 chegou ao menu; entrar num mundo ainda não foi testado. As versões 26.x ainda não abrem: use a 1.21.11 ou mais antiga. Do iOS 26 em diante pode não funcionar. Conte o que acontecer. O login da Microsoft é o que veio do Amethyst e usa a identificação do launcher oficial; pode parar de funcionar.</span></p>
+          <div class="btns">
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-beta/ChaorticLauncher-ios.ipa" data-t="i_btn">Baixar o beta (.ipa)</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/issues/new/choose" data-t="b_report">Contar como foi</a>
+          </div>
+        </div>
         <div class="card">
           <h3>🧪 <span data-t="b_help_t">O que testar</span></h3>
           <p data-t="b_help">Conte o modelo do aparelho, a versão do jogo, quantos FPS deu e o que deu errado. Se o jogo fechar, toque em "Mandar registro" no app e anexe o arquivo. Ele pode mostrar o seu nick, e o aviso no GitHub é público.</p>
           <p data-t="b_up">Para atualizar, instale o .apk novo por cima. Desinstalar o app apaga os mundos dele.</p>
           <div class="btns">
-            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues/new?title=%5BAndroid%20beta%5D%20" data-t="b_report">Contar como foi</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues/new?title=%5BAndroid%20beta%5D%20" data-t="b_report_a">Contar como foi no Android</a>
           </div>
         </div>
       </div>
@@ -301,7 +314,13 @@ const T = {
     b_report: "Tell us how it went",
     b_files: "Licenses and files",
     b_up: "To update, install the new .apk on top. Uninstalling the app deletes its worlds.",
-    dl_android: "Try it on Android (beta)",
+    b_report_a: "Android: tell us how it went",
+    i1: "It needs iOS 14 or newer, and 17.4 to 18 is the best case. Install <a href=\"https://sidestore.io\">SideStore</a> or <a href=\"https://altstore.io\">AltStore</a>. Both need a computer the first time.",
+    i2: "Download the .ipa and open it with that app. With a free Apple ID it must be refreshed every 7 days.",
+    i3: "Before playing, turn on JIT with <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> or SideStore. Without it Apple doesn't let Java run.",
+    i_note: "Nobody on the team owns an iPhone: we only tested in Apple's simulator. There, Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 and 1.21.4 reached the menu; entering a world has not been tested yet. Versions 26.x do not open yet: use 1.21.11 or older. It may not work on iOS 26 and later. Tell us what happens. The Microsoft sign-in comes from Amethyst and uses the official launcher's ID; it may stop working.",
+    i_btn: "Download the beta (.ipa)",
+    dl_android: "Try it on Android (beta)", dl_ios: "Try it on iPhone (beta)",
     nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
     h1a: "Chaos", h1b: "and", h1c: "light", h1d: "in every block.",
     lead: "A free and open-source Minecraft launcher: separate instances, FPS mods in 1 click, servers with your friends and a full datapack editor.",
@@ -348,7 +367,13 @@ const T = {
     b_report: "Contar cómo fue",
     b_files: "Licencias y archivos",
     b_up: "Para actualizar, instala el .apk nuevo encima. Desinstalar la app borra sus mundos.",
-    dl_android: "Probar en Android (beta)",
+    b_report_a: "Android: contar cómo fue",
+    i1: "Necesita iOS 14 o más nuevo; lo ideal es del 17.4 al 18. Instala <a href=\"https://sidestore.io\">SideStore</a> o <a href=\"https://altstore.io\">AltStore</a>. Los dos piden un ordenador la primera vez.",
+    i2: "Descarga el .ipa y ábrelo con esa app. Con una cuenta de Apple gratis hay que renovarlo cada 7 días.",
+    i3: "Antes de jugar, activa el JIT con <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> o SideStore. Sin eso Apple no deja que Java funcione.",
+    i_note: "Nadie del equipo tiene iPhone: solo probamos en el simulador de Apple. Ahí, Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 y 1.21.4 llegó al menú; entrar en un mundo aún no se ha probado. Las versiones 26.x todavía no abren: usa la 1.21.11 o una anterior. Puede no funcionar en iOS 26 o más nuevo. Cuéntanos qué pasa. El inicio de sesión de Microsoft viene de Amethyst y usa la identificación del launcher oficial; puede dejar de funcionar.",
+    i_btn: "Descargar la beta (.ipa)",
+    dl_android: "Probar en Android (beta)", dl_ios: "Probar en iPhone (beta)",
     nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
     h1a: "Caos", h1b: "y", h1c: "luz", h1d: "en cada bloque.",
     lead: "Un launcher de Minecraft gratis y de código abierto: instancias separadas, mods de FPS en 1 clic, servidores con amigos y un editor de datapacks completo.",
@@ -383,7 +408,7 @@ const T = {
     foot1: "C\u00f3digo abierto, licencia <a href=\"https://github.com/RIP-SpeedOfLife/ChaorticLauncher/blob/main/LICENSE\">GPLv3</a>.", foot2: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB."
   }
 };
-T.pt = { dl_android: "Testar no Android (beta)", dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu",
+T.pt = { dl_android: "Testar no Android (beta)", dl_ios: "Testar no iPhone (beta)", dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu",
          title: "Chaortic Launcher — launcher de Minecraft" };
 T.en.title = "Chaortic Launcher — Minecraft launcher";
 T.es.title = "Chaortic Launcher — launcher de Minecraft";
@@ -395,7 +420,7 @@ const os = (() => {
   const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   const ua = navigator.userAgent;
   if (/Android/i.test(ua)) return "android";
-  if (/iPhone|iPad/i.test(ua)) return null;
+  if (/iPhone|iPad/i.test(ua) || /Mac/i.test(p) && navigator.maxTouchPoints > 1) return "ios";   // o iPad diz que é Mac
   if (/Win/i.test(p) || /Windows/i.test(ua)) return "windows";
   if (/Mac/i.test(p) || /Mac OS X/i.test(ua)) return "mac";
   if (/Linux|X11|CrOS/i.test(p + ua)) return "linux";
@@ -414,7 +439,7 @@ function setLang(l) {
     if (v !== undefined) el.innerHTML = v;
   });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  const key = { windows: "dl_win", mac: "dl_mac", linux: "dl_linux", android: "dl_android" }[os] || "dl_generic";
+  const key = { windows: "dl_win", mac: "dl_mac", linux: "dl_linux", android: "dl_android", ios: "dl_ios" }[os] || "dl_generic";
   document.getElementById("main-dl-text").innerHTML = T[lang][key] || T.pt[key];
   document.getElementById("shot").src = `img/${shotName()}-${lang}.jpg`;
   try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
@@ -427,8 +452,8 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
 }));
 
 // o card do sistema de quem está vendo vai primeiro e fica marcado
-if (os === "android") {
-  document.getElementById("main-dl").href = "#beta";
+if (os === "android" || os === "ios") {
+  document.getElementById("main-dl").href = os === "ios" ? "#beta-ios" : "#beta";
 } else if (os) {
   const card = document.querySelector(`.dl .card[data-os="${os}"]`);
   card.classList.add("me");
@@ -451,10 +476,11 @@ fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/la
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && j.tag_name) document.getElementById("ver").textContent = j.tag_name.replace(/^v/, ""); })
   .catch(() => {});
-fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/tags/android-beta")
-  .then(r => r.ok ? r.json() : null)
-  .then(j => { const v = j && /\d+\.\d+\.\d+/.exec(j.name || ""); if (v) document.getElementById("beta-ver").textContent = v[0]; })
-  .catch(() => {});
+for (const [repo, tag, id] of [["ChaorticLauncher", "android-beta", "beta-ver"], ["ChaorticLauncher-iOS", "ios-beta", "ios-ver"]])
+  fetch(`https://api.github.com/repos/RIP-SpeedOfLife/${repo}/releases/tags/${tag}`)
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { const v = j && /\d+\.\d+\.\d+/.exec(j.name || ""); if (v) document.getElementById(id).textContent = v[0]; })
+    .catch(() => {});
 </script>
 </body>
 </html>
