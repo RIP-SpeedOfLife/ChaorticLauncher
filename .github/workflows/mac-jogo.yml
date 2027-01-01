@@ -1,0 +1,42 @@
+# Instala a versão de Mac como um usuário faria, roda os testes e abre o Minecraft de verdade.
+name: Jogo no Mac
+
+on:
+  push:
+    branches: [teste-mac]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jogo:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar
+        run: |
+          python3 tools/empacotar_mac.py
+          cd "$RUNNER_TEMP" && unzip -q "$GITHUB_WORKSPACE/installers/mac/ChaorticLauncher-mac.zip"
+          bash "$RUNNER_TEMP/Chaortic Launcher (Mac)/instalar.command" --sem-abrir
+          cp -R "$GITHUB_WORKSPACE/tools" "$HOME/Library/Application Support/Chaortic Launcher App/"
+      - name: Abrir pelo app e fotografar
+        run: |
+          mkdir -p fotos
+          open "$HOME/Applications/Chaortic Launcher.app"; sleep 25
+          screencapture -x fotos/launcher.png; pgrep -fl main.py
+          pkill -f main.py || true
+      - name: Jogar
+        run: |
+          APP="$HOME/Library/Application Support/Chaortic Launcher App"
+          "$APP/python/bin/python3" "$APP/tools/jogar.py" "$PWD/fotos" 1.20.1 1.21.4:fabric:fps latest 1.16.5 1.8.9
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: jogo-${{ matrix.runner }}
+          path: fotos
