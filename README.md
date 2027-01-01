@@ -124,7 +124,8 @@ Sem isso, use a conta offline (singleplayer, LAN e servidores offline).
 
 ## Licença
 
-[MIT](LICENSE) — use, modifique e distribua à vontade, mantendo o aviso de copyright.
+Copyright (C) 2026 RIP-SpeedOfLife. Software livre sob a [GNU GPLv3](LICENSE): use, modifique e distribua à vontade;
+quem distribuir uma versão modificada precisa abrir o código dela sob a mesma licença. Sem nenhuma garantia.
 
 Não é um produto oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.
 "Minecraft" é uma marca da Mojang Synergies AB.
