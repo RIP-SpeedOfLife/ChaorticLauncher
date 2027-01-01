@@ -131,7 +131,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         else if (options.exists()) Launch.fixLang(options, mc);
         it.put("played", System.currentTimeMillis());
         return () -> {
-            if (kind == 2 && mc.startsWith("1.6"))      // a 1.6 não acompanha a janela
+            if (kind == 2 && mc.matches("1\\.([6-9]|1[0-2])(\\..*)?"))      // a 1.6 não acompanha a janela; nas outras a tela de carregar saía pequena
                 l.args.addAll(List.of("--width", "" + width, "--height", "" + height));
             try {
                 if (Machine.start(this, major, game, log(this), exit(this), l.options, l.mainClass, l.args) == 0) return;

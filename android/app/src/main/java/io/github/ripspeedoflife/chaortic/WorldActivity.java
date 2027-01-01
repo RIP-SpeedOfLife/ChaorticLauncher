@@ -73,7 +73,7 @@ public final class WorldActivity extends Ui {
         List<Job> jobs = new ArrayList<>();                 // cada campo sabe se gravar
         c.addView(text(w.text("name", dir.getName()), 22, CREAM, true));
         String seed = w.text("seed", "");
-        c.addView(text(w.version() + (seed.isEmpty() ? "" : "\n" + getString(R.string.seed, seed)), 14, MUTED, false));
+        c.addView(text((w.version() + (seed.isEmpty() ? "" : "\n" + getString(R.string.seed, seed))).trim(), 14, MUTED, false));
 
         LinearLayout k = card(c);
         if (w.has("name")) {
@@ -86,7 +86,7 @@ public final class WorldActivity extends Ui {
         }
         if (w.has("mode")) {
             Spinner s = spinner(getResources().getStringArray(R.array.modes), (int) w.number("mode", 0), null);
-            row(k, getString(R.string.mode), s);
+            row(k, getString(R.string.mode_new), s);
             jobs.add(() -> w.set("mode", s.getSelectedItemPosition()));
         }
         if (w.has("difficulty")) {

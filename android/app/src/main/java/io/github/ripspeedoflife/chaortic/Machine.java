@@ -14,7 +14,7 @@ import java.util.zip.ZipInputStream;
 
 /** Prepara o Java que vem no app (ou o baixado) e o liga neste processo: no jogo e no instalador do Forge. */
 final class Machine {
-    private static final String PIECES = "17";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "18";           // muda quando o Java ou o LWJGL do app mudarem
 
     /** "arm64", "arm", "x86_64" ou "x86" */
     static String cpu(Context c) {

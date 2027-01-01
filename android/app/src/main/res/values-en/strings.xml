@@ -136,6 +136,7 @@
     <string name="save">Save</string>
     <string name="seed">Seed: %1$s</string>
     <string name="mode">Game mode</string>
+    <string name="mode_new">Game mode (first-time players)</string>
     <string name="difficulty">Difficulty</string>
     <string name="commands">Allow commands</string>
     <string name="hardcore">Hardcore (one life)</string>

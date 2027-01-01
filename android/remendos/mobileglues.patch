@@ -327,6 +327,33 @@ index d3c9619..12ac42d 100644
  }
  
  void prepareForDraw() {
+diff --git a/MobileGlues-cpp/gl/getter.cpp b/MobileGlues-cpp/gl/getter.cpp
+index b58e3dd..b0ff313 100644
+--- a/MobileGlues-cpp/gl/getter.cpp
++++ b/MobileGlues-cpp/gl/getter.cpp
+@@ -6,6 +6,7 @@
+ // End of Source File Header
+ 
+ #include "getter.h"
++#include "texel.h"
+ #include "enable.h"
+ #include "../egl/context.h"
+ #include "buffer.h"
+@@ -46,6 +47,14 @@ void glGetIntegerv(GLenum pname, GLint* params) {
+     case GL_NUM_EXTENSIONS + GL_BACKEND_GETTER_MG:
+         GLES.glGetIntegerv(pname - GL_BACKEND_GETTER_MG, params);
+         return;
++    case GL_MAX_TEXTURE_BUFFER_SIZE:
++        if (hardware && hardware->emulate_texture_buffer) {
++            *params = MG_TEXEL_REPORTED;
++            return;
++        }
++        GLES.glGetIntegerv(pname, params);
++        CHECK_GL_ERROR
++        break;
+     case GL_CONTEXT_PROFILE_MASK:
+         (*params) = GL_CONTEXT_CORE_PROFILE_BIT;
+         break;
 diff --git a/MobileGlues-cpp/gl/gl_native.cpp b/MobileGlues-cpp/gl/gl_native.cpp
 index 9c0ec31..2978177 100644
 --- a/MobileGlues-cpp/gl/gl_native.cpp
@@ -631,10 +658,10 @@ index 0000000..090f6e3
 +}
 diff --git a/MobileGlues-cpp/gl/texel.h b/MobileGlues-cpp/gl/texel.h
 new file mode 100644
-index 0000000..0be6d2a
+index 0000000..b2bf8b7
 --- /dev/null
 +++ b/MobileGlues-cpp/gl/texel.h
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,26 @@
 +// Chaortic: buffer textures over GLES 3.1, which has none.
 +//
 +// Each buffer read through a samplerBuffer gets one hidden GL_TEXTURE_2D per format,
@@ -646,6 +673,9 @@ index 0000000..0be6d2a
 +
 +constexpr int MG_TEXEL_UNIT = 15;
 +constexpr GLuint MG_TEXEL_WIDTH = 4096;     // every GLES 3 device takes 4096; keep a power of two
++
++// What GL_MAX_TEXTURE_BUFFER_SIZE answers while this is on: 16 MB of 16-byte texels, 256 rows.
++constexpr GLint MG_TEXEL_REPORTED = 1 << 20;
 +
 +// The application's side: what is attached to which texture, and what is bound.
 +void mg_texel_attach(GLuint app_texture, GLuint real_buffer, GLenum format, GLuint texel, GLenum f, GLenum t);
@@ -701,3 +731,33 @@ index f4dd2f7..1b6f620 100644
          set_driver_texture_binding(driver_unit, driver_target, texture);
      }
      CHECK_GL_ERROR_NO_INIT
+diff --git a/MobileGlues-cpp/gles/loader.cpp b/MobileGlues-cpp/gles/loader.cpp
+index ccc8e22..fdee592 100644
+--- a/MobileGlues-cpp/gles/loader.cpp
++++ b/MobileGlues-cpp/gles/loader.cpp
+@@ -11,6 +11,7 @@
+ #include <string>
+ #include "loader.h"
+ #include "../includes.h"
++#include "../gl/texel.h"
+ #include "loader.h"
+ #include <GL/gl.h>
+ #include "../gl/glext.h"
+@@ -174,10 +175,13 @@ void* proc_address(void* lib, const char* name) {
+ void set_hardware() {
+     hardware = new hardware_s;
+     set_es_version();
+-    if (hardware->es_version <= 310)
+-        hardware->emulate_texture_buffer = true;
+-    else
+-        hardware->emulate_texture_buffer = false;
++    hardware->emulate_texture_buffer = hardware->es_version <= 310;
++    if (!hardware->emulate_texture_buffer) {
++        // Chaortic: many phones stop at 65536 texels, 1 MB of terrain, and the game throws on a bigger section
++        GLint texels = 0;
++        GLES.glGetIntegerv(GL_MAX_TEXTURE_BUFFER_SIZE, &texels);
++        hardware->emulate_texture_buffer = texels >= 0 && texels < MG_TEXEL_REPORTED;
++    }
+ }
+ 
+ void init_gl_state() {

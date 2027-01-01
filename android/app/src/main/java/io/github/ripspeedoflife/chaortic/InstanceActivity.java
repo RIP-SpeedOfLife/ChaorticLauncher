@@ -228,7 +228,7 @@ public final class InstanceActivity extends Ui {
             try {
                 World x = new World(w);
                 name = x.text("name", name);
-                info = x.version() + "  ·  ";
+                if (!x.version().isEmpty()) info = x.version() + "  ·  ";
             } catch (IOException | RuntimeException ignored) {     // estragado: ainda dá para guardar ou copiar
             }
             k.addView(text(name, 18, CREAM, true));

@@ -26,6 +26,9 @@ final class Mojang {
     record Item(String url, String path, String sha1, long size) {
     }
 
+    private static final Item JNA = new Item("https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.19.1/jna-5.19.1.jar",
+            "libraries/net/java/dev/jna/jna/5.19.1/jna-5.19.1.jar", "ca303052cd617c1af2e2c8d344c98a706fb63143", 1950853);
+
     static List<Version> parseVersions(String text) throws JSONException {
         JSONArray a = new JSONObject(text).getJSONArray("versions");
         List<Version> out = new ArrayList<>(a.length());
@@ -64,7 +67,10 @@ final class Mojang {
             if (l.optString("name").contains(":natives-") || !allowed(l.optJSONArray("rules"))) continue;
             JSONObject d = l.optJSONObject("downloads");
             JSONObject art = d == null ? null : d.optJSONObject("artifact");
-            if (art != null) add(out, art, "libraries/" + art.getString("path"));
+            if (art == null) continue;
+            // a JNA confere se a parte nativa é da versão dela, e a que existe para Android é uma só
+            if (l.optString("name").startsWith("net.java.dev.jna:jna:")) out.put(JNA.path(), JNA);
+            else add(out, art, "libraries/" + art.getString("path"));
         }
         JSONObject x = v.optJSONObject("assetIndex");
         if (x != null) add(out, x, "assets/indexes/" + x.getString("id") + ".json");
