@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <unistd.h>
 
 #define LOG(...) do { printf("[chaortic] " __VA_ARGS__); printf("\n"); fflush(stdout); \
@@ -71,6 +72,30 @@ static jint print(FILE *f, const char *fmt, va_list a) {
 void chaos_stack_fix(void);
 #endif
 
+#ifndef __LP64__
+static void *hold(size_t mb) {
+    void *p = mmap(NULL, mb << 20, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    return p == MAP_FAILED ? NULL : p;
+}
+
+// Em 32 bits o Java quer a memória do jogo num pedaço só, e o espaço livre pode estar picado:
+// pede de verdade, já com lugar para o código dele, e diminui até caber.
+static void fit_heap(void) {
+    for (int i = 0; i < S.nopts; i++) {
+        if (strncmp(S.opts[i], "-Xmx", 4)) continue;
+        int want = atoi(S.opts[i] + 4), mb = want;
+        void *code = hold(130), *heap = NULL;
+        while (!(heap = hold((size_t) mb + 32)) && mb > 256) mb = mb - 32 < 256 ? 256 : mb - 32;
+        if (heap) munmap(heap, ((size_t) mb + 32) << 20);
+        if (code) munmap(code, (size_t) 130 << 20);
+        if (mb == want) return;
+        LOG("Memória do jogo: %d MB em vez de %d, o maior pedaço livre.", mb, want);
+        snprintf(S.opts[i], strlen(S.opts[i]) + 1, "-Xmx%dm", mb);
+        return;
+    }
+}
+#endif
+
 static void *run(void *unused) {
     // O Android bloqueia alguns sinais nas threads dele; o Java precisa de todos livres na sua.
     sigset_t none;
@@ -90,6 +115,9 @@ static void *run(void *unused) {
     }
 #ifdef __i386__
     chaos_stack_fix();
+#endif
+#ifndef __LP64__
+    fit_heap();
 #endif
     JavaVMOption *o = calloc((size_t) S.nopts + 3, sizeof *o);
     int n = 0;

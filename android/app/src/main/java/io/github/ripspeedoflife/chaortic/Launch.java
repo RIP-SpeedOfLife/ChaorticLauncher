@@ -100,7 +100,10 @@ final class Launch {
         if (bits64) {
             options.add("-XX:+UseG1GC");
             options.add("-XX:MaxGCPauseMillis=50");
-        } else options.add("-XX:+UseSerialGC");     // o que menos gasta endereços, que são poucos em 32 bits
+        } else {                                    // o que menos gasta endereços, que são poucos em 32 bits
+            options.add("-XX:+UseSerialGC");
+            options.add("-XX:ReservedCodeCacheSize=128m");      // o normal reserva 240 (jvm.c conta com este número)
+        }
         if (applet) options.add("-Xbootclasspath/p:" + new File(jars.get(0).getParentFile(), "boot/applet.jar"));
         options.add("-XX:ErrorFile=" + new File(game, "java-erro.log"));
         prop("java.class.path", String.join(":", cp));
