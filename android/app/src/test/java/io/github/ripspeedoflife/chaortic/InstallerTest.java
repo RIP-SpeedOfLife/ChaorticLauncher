@@ -214,6 +214,8 @@ public class InstallerTest {
         assertEquals(-1, Controls.slot(600, 600, 1200, 720));
         assertEquals(Integer.valueOf(1216), Integer.valueOf(Launch.ram(3700, true)));
         assertEquals(768, Launch.ram(3700, false));
+        assertEquals(768, Launch.fit(768, "12c00000-52c00000 rw-p 0\nf0000000-ffe00000 r-xp 0 a\n"));
+        assertEquals(434, Launch.fit(768, "12c00000-52c00000 rw-p 0\n60000000-95000000 rw-p 0 b\nbf000000-c0000000 r-xp 0 a\n"));
         assertTrue(Launch.goodNick("Speed_1") && !Launch.goodNick("a b") && !Launch.goodNick("oi"));
     }
 

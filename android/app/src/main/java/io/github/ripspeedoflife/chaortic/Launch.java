@@ -201,6 +201,19 @@ final class Launch {
     }
 
     /** Um terço da memória do aparelho, para o Android não fechar o jogo. Em 32 bits não cabe um bloco grande. */
+    /** Em 32 bits o programa todo cabe em 3 ou 4 GB de endereços: diminui a memória do jogo até sobrar lugar para o resto. */
+    static int fit(int ramMb, String maps) {
+        long used = 0, top = 0;
+        for (String l : maps.split("\n")) {
+            int a = l.indexOf('-'), b = l.indexOf(' ');
+            if (a < 1 || b < a) continue;
+            top = Long.parseLong(l.substring(a + 1, b), 16);
+            used += top - Long.parseLong(l.substring(0, a), 16);
+        }
+        long free = (top > 0xC0100000L ? 4096 : 3072) - (used >> 20);
+        return (int) Math.max(320, Math.min(ramMb, free - 750));        // 750: o que o jogo usa fora da memória dele
+    }
+
     static int ram(long totalMb, boolean bits64) {
         return (int) Math.max(512, Math.min(bits64 ? 2048 : 768, totalMb / 3 / 64 * 64));
     }

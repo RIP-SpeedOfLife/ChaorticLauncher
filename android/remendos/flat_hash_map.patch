@@ -1,0 +1,22 @@
+diff --git a/flat_hash_map.hpp b/flat_hash_map.hpp
+index 6e9b968..5ababe3 100644
+--- a/flat_hash_map.hpp
++++ b/flat_hash_map.hpp
+@@ -205,7 +205,7 @@ struct sherwood_v3_entry
+     union { T value; };
+ };
+ 
+-inline int8_t log2(size_t value)
++inline int8_t log2(uint64_t value)
+ {
+     static constexpr int8_t table[64] =
+     {
+@@ -250,7 +250,7 @@ struct AssignIfTrue<T, false>
+     }
+ };
+ 
+-inline size_t next_power_of_two(size_t i)
++inline size_t next_power_of_two(uint64_t i)
+ {
+     --i;
+     i |= i >> 1;

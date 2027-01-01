@@ -2,7 +2,8 @@
 Uso: py -3 compilar_pecas.py <peça> <pasta do código> <pasta das peças> <pasta do NDK> [abi...]
 Peças: spvc (SPIRV-Cross), mobileglues (MobileGlues-cpp) e sfpew (SimpleFPEWrapper).
 As duas últimas precisam do CMake do SDK do Android (sdkmanager "cmake;3.31.6") e dos consertos da pasta
-remendos: git -C <código> apply mobileglues.patch (sobre o commit e341beb) ou sfpew.patch (sobre o 961f004)."""
+remendos: git -C <código> apply mobileglues.patch (sobre o commit e341beb) ou sfpew.patch (sobre o 961f004).
+No MobileGlues, também flat_hash_map.patch dentro de MobileGlues-cpp/include/ska (conserta os 32 bits)."""
 import concurrent.futures
 import functools
 import glob

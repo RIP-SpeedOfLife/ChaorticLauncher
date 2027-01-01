@@ -122,6 +122,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (last[0] >= 0) runOnUiThread(() -> status.setText(R.string.opening));
         int ram = it.info.optInt("ram");
         if (ram <= 0) ram = Launch.ram(Machine.memoryMb(this), bits64);
+        if (!bits64) ram = Launch.fit(ram, Installer.read(new File("/proc/self/maps")));
         Launch l = new Launch(v, root, game, Launch.pieces(files, kind),
                 kind >= 34 ? new File(files, "lwjgl34").getPath() : natives, natives, tmp, nick, ram, bits64);
         File options = new File(game, "options.txt");

@@ -67,6 +67,10 @@ static jint print(FILE *f, const char *fmt, va_list a) {
     return n;
 }
 
+#ifdef __i386__
+void chaos_stack_fix(void);
+#endif
+
 static void *run(void *unused) {
     // O Android bloqueia alguns sinais nas threads dele; o Java precisa de todos livres na sua.
     sigset_t none;
@@ -84,6 +88,9 @@ static void *run(void *unused) {
         LOG("Sem libjvm.so.");
         leave(120);
     }
+#ifdef __i386__
+    chaos_stack_fix();
+#endif
     JavaVMOption *o = calloc((size_t) S.nopts + 3, sizeof *o);
     int n = 0;
     o[n].optionString = "vfprintf"; o[n++].extraInfo = (void *) print;
