@@ -17,13 +17,13 @@
     --radius: 14px; --max: 1120px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; }
   body {
     margin: 0; background: var(--bg); color: var(--cream);
     font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   }
   a { color: var(--gold); }
-  img { max-width: 100%; display: block; }
+  img { max-width: 100%; height: auto; display: block; }
   .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
 
   /* topo */
@@ -123,6 +123,7 @@
       <a href="#destaques" data-t="nav_features">Destaques</a>
       <a href="#prints" data-t="nav_shots">Telas</a>
       <a href="#baixar" data-t="nav_download">Baixar</a>
+      <a href="#beta">Beta</a>
       <a href="#duvidas" data-t="nav_faq">Dúvidas</a>
       <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a>
     </nav>
@@ -142,7 +143,7 @@
         <a class="btn gold" id="main-dl" href="#baixar">⬇ <span id="main-dl-text" data-t="dl_generic">Baixar</span></a>
         <span class="small"><span data-t="free">Grátis · sem anúncios · sem login obrigatório</span> · v<span id="ver">2.1.0</span></span>
         <span class="small others"><span data-t="other_sys">Outros sistemas:</span>
-          <a href="#baixar">Windows</a> · <a href="#baixar">Mac</a> · <a href="#baixar">Linux</a></span>
+          <a href="#baixar">Windows</a> · <a href="#baixar">Mac</a> · <a href="#baixar">Linux</a> · <a href="#beta">Android (beta)</a></span>
       </div>
     </div>
   </div>
@@ -225,6 +226,36 @@
     </div>
   </section>
 
+  <section id="beta">
+    <div class="wrap">
+      <h2>📱 <span data-t="beta_title">Beta testers</span> <span class="badge">Android</span></h2>
+      <p class="sub" data-t="beta_sub">O Chaortic está chegando ao celular. Ajude a testar antes de todo mundo.</p>
+      <div class="dl">
+        <div class="card me">
+          <h3>🤖 Android <span class="badge">beta <span id="beta-ver"></span></span></h3>
+          <ol>
+            <li data-t="b1">Baixe o .apk no celular ou tablet com Android 7 ou mais novo. Um arquivo só serve para 64 e 32 bits.</li>
+            <li data-t="b2">Abra o arquivo. Se o Android pedir, permita instalar apps do navegador.</li>
+            <li data-t="b3">Escolha uma versão e toque em Criar. Na primeira vez ele baixa o jogo e o Java, então use Wi-Fi.</li>
+          </ol>
+          <p class="small" style="margin:0">⚠ <span data-t="b_note">Ainda é um teste: pode travar, fechar sozinho ou rodar devagar. Não use em mundos importantes sem uma cópia.</span></p>
+          <div class="btns">
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/android-beta/ChaorticLauncher-android.apk" data-t="b_btn">Baixar o beta (.apk)</a>
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/tag/android-beta" data-t="b_files">Licenças e arquivos</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🧪 <span data-t="b_help_t">O que testar</span></h3>
+          <p data-t="b_help">Conte o modelo do aparelho, a versão do jogo, quantos FPS deu e o que deu errado. Se o jogo fechar, toque em "Mandar registro" no app e anexe o arquivo. Ele pode mostrar o seu nick, e o aviso no GitHub é público.</p>
+          <p data-t="b_up">Para atualizar, instale o .apk novo por cima. Desinstalar o app apaga os mundos dele.</p>
+          <div class="btns">
+            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues/new?title=%5BAndroid%20beta%5D%20" data-t="b_report">Contar como foi</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="duvidas">
     <div class="wrap">
       <h2 data-t="faq_title">Dúvidas</h2>
@@ -249,7 +280,7 @@
   <div class="wrap">
     <img src="img/logo.png" alt="Chaortic Launcher" width="120" height="98">
     <div>
-      <div><span data-t="foot1">Código aberto, licença MIT.</span> <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a></div>
+      <div><span data-t="foot1">Código aberto, licença <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/blob/main/LICENSE">GPLv3</a>.</span> <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a></div>
       <div data-t="foot2">Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang AB.</div>
     </div>
   </div>
@@ -258,6 +289,19 @@
 <script>
 const T = {
   en: {
+    beta_title: "Beta testers",
+    beta_sub: "Chaortic is coming to phones. Help test it before everyone else.",
+    b_note: "This is still a test: it may freeze, close by itself or run slowly. Don't use it with important worlds without a copy.",
+    b1: "Download the .apk on a phone or tablet with Android 7 or newer. One file works for both 64 and 32-bit.",
+    b2: "Open the file. If Android asks, allow installing apps from your browser.",
+    b3: "Pick a version and tap Create. The first time it downloads the game and Java, so use Wi-Fi.",
+    b_btn: "Download the beta (.apk)",
+    b_help_t: "What to test",
+    b_help: "Tell us your device model, the game version, how many FPS you got and what went wrong. If the game closes, tap \"Send log\" in the app and attach the file. It may show your nickname, and GitHub reports are public.",
+    b_report: "Tell us how it went",
+    b_files: "Licenses and files",
+    b_up: "To update, install the new .apk on top. Uninstalling the app deletes its worlds.",
+    dl_android: "Try it on Android (beta)",
     nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
     h1a: "Chaos", h1b: "and", h1c: "light", h1d: "in every block.",
     lead: "A free and open-source Minecraft launcher: separate instances, FPS mods in 1 click, servers with your friends and a full datapack editor.",
@@ -289,9 +333,22 @@ const T = {
     q4: "Are the \"Optimize PC\" tweaks safe?", a4: "Yes: everything is backed up and goes back to normal with \"Restore defaults\". On Mac the launcher only shows tips, because macOS doesn't allow changing this per app.",
     q5: "Which languages does it have?", a5: "Portuguese, English and Spanish. It follows the system language, and you can change it in Settings & optimization → Settings → Language.",
     q6: "I found a bug. Where do I report it?", a6: "Open an \"issue\" on GitHub describing what happened (you can attach the dados/erro.txt file):",
-    foot1: "Open source, MIT license.", foot2: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB."
+    foot1: "Open source, <a href=\"https://github.com/RIP-SpeedOfLife/ChaorticLauncher/blob/main/LICENSE\">GPLv3</a> license.", foot2: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB."
   },
   es: {
+    beta_title: "Beta testers",
+    beta_sub: "Chaortic está llegando al móvil. Ayuda a probarlo antes que nadie.",
+    b_note: "Todavía es una prueba: puede trabarse, cerrarse solo o ir lento. No lo uses con mundos importantes sin una copia.",
+    b1: "Descarga el .apk en un móvil o tablet con Android 7 o más nuevo. Un solo archivo sirve para 64 y 32 bits.",
+    b2: "Abre el archivo. Si Android lo pide, permite instalar apps desde el navegador.",
+    b3: "Elige una versión y toca Crear. La primera vez descarga el juego y Java, así que usa Wi-Fi.",
+    b_btn: "Descargar la beta (.apk)",
+    b_help_t: "Qué probar",
+    b_help: "Cuenta el modelo del aparato, la versión del juego, cuántos FPS tuviste y qué salió mal. Si el juego se cierra, toca \"Enviar registro\" en la app y adjunta el archivo. Puede mostrar tu nick, y los avisos en GitHub son públicos.",
+    b_report: "Contar cómo fue",
+    b_files: "Licencias y archivos",
+    b_up: "Para actualizar, instala el .apk nuevo encima. Desinstalar la app borra sus mundos.",
+    dl_android: "Probar en Android (beta)",
     nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
     h1a: "Caos", h1b: "y", h1c: "luz", h1d: "en cada bloque.",
     lead: "Un launcher de Minecraft gratis y de código abierto: instancias separadas, mods de FPS en 1 clic, servidores con amigos y un editor de datapacks completo.",
@@ -323,10 +380,10 @@ const T = {
     q4: "¿Los ajustes de \"Optimizar PC\" son seguros?", a4: "Sí: todo se guarda en una copia y vuelve a la normalidad con \"Restaurar valores\". En Mac el launcher solo muestra consejos, porque macOS no permite cambiar eso por app.",
     q5: "¿Qué idiomas tiene?", a5: "Portugués, inglés y español. Sigue el idioma del sistema, y se puede cambiar en Ajustes y optimización → Configuración → Idioma.",
     q6: "Encontré un error. ¿Dónde aviso?", a6: "Abre un \"issue\" en GitHub contando lo que pasó (puedes adjuntar el archivo dados/erro.txt):",
-    foot1: "Código abierto, licencia MIT.", foot2: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB."
+    foot1: "C\u00f3digo abierto, licencia <a href=\"https://github.com/RIP-SpeedOfLife/ChaorticLauncher/blob/main/LICENSE\">GPLv3</a>.", foot2: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB."
   }
 };
-T.pt = { dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu",
+T.pt = { dl_android: "Testar no Android (beta)", dl_win: "Baixar para Windows", dl_mac: "Baixar para Mac", dl_linux: "Baixar para Linux", yours: "o seu",
          title: "Chaortic Launcher — launcher de Minecraft" };
 T.en.title = "Chaortic Launcher — Minecraft launcher";
 T.es.title = "Chaortic Launcher — launcher de Minecraft";
@@ -337,7 +394,8 @@ document.querySelectorAll("[data-t]").forEach(el => {          // o HTML já é 
 const os = (() => {
   const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
   const ua = navigator.userAgent;
-  if (/iPhone|iPad|Android/i.test(ua)) return null;
+  if (/Android/i.test(ua)) return "android";
+  if (/iPhone|iPad/i.test(ua)) return null;
   if (/Win/i.test(p) || /Windows/i.test(ua)) return "windows";
   if (/Mac/i.test(p) || /Mac OS X/i.test(ua)) return "mac";
   if (/Linux|X11|CrOS/i.test(p + ua)) return "linux";
@@ -356,7 +414,7 @@ function setLang(l) {
     if (v !== undefined) el.innerHTML = v;
   });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  const key = { windows: "dl_win", mac: "dl_mac", linux: "dl_linux" }[os] || "dl_generic";
+  const key = { windows: "dl_win", mac: "dl_mac", linux: "dl_linux", android: "dl_android" }[os] || "dl_generic";
   document.getElementById("main-dl-text").innerHTML = T[lang][key] || T.pt[key];
   document.getElementById("shot").src = `img/${shotName()}-${lang}.jpg`;
   try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
@@ -369,7 +427,9 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
 }));
 
 // o card do sistema de quem está vendo vai primeiro e fica marcado
-if (os) {
+if (os === "android") {
+  document.getElementById("main-dl").href = "#beta";
+} else if (os) {
   const card = document.querySelector(`.dl .card[data-os="${os}"]`);
   card.classList.add("me");
   card.querySelector(".badge").hidden = false;
@@ -390,6 +450,10 @@ setLang(saved || "en");   // o site abre em inglês; quem escolher PT/ES fica co
 fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/latest")
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && j.tag_name) document.getElementById("ver").textContent = j.tag_name.replace(/^v/, ""); })
+  .catch(() => {});
+fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/tags/android-beta")
+  .then(r => r.ok ? r.json() : null)
+  .then(j => { const v = j && /\d+\.\d+\.\d+/.exec(j.name || ""); if (v) document.getElementById("beta-ver").textContent = v[0]; })
   .catch(() => {});
 </script>
 </body>

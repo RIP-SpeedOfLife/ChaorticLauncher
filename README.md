@@ -140,7 +140,8 @@ Ao Igor, do [Igor's Box](https://igorogamer1873.github.io/igorsbox/), cujo launc
 
 ## Licença
 
-[MIT](LICENSE) — use, modifique e distribua à vontade, mantendo o aviso de copyright.
+Copyright (C) 2026 RIP-SpeedOfLife. Software livre sob a [GNU GPLv3](LICENSE): use, modifique e distribua à vontade;
+quem distribuir uma versão modificada precisa abrir o código dela sob a mesma licença. Sem nenhuma garantia.
 
 A Oficina inclui o [Gradle Wrapper](https://github.com/gradle/gradle) (licença Apache 2.0).
 
