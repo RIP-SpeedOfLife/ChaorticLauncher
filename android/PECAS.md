@@ -11,7 +11,7 @@ Os binários não ficam no repositório: `preparar_pecas.py` monta tudo a partir
 | LWJGL 3.3.3 e 3.4.1 (núcleo `lwjgl.jar` e .so do Amethyst, outros jars do Maven ou do próprio jogo) | Ligar o jogo ao aparelho | BSD-3-Clause | https://github.com/LWJGL/lwjgl3 e https://github.com/AngelAuraMC/lwjgl3 |
 | MobileGlues | OpenGL em cima do OpenGL ES | LGPL-2.1 | https://github.com/MobileGL-Dev/MobileGlues (commit e341beb + `remendos/mobileglues.patch`) |
 | SimpleFPEWrapper | Comandos antigos do OpenGL | LGPL-3.0 | https://github.com/MobileGL-Dev/SimpleFPEWrapper (commit 961f004 + `remendos/sfpew.patch`) |
-| LWJGLX (`lwjglx.jar` e `merged.jar`, do Amethyst) | A LWJGL 2 dos jogos até a 1.12.2 em cima da 3 | BSD-3-Clause (LWJGL) e LGPL-3.0 (Amethyst) | https://github.com/AngelAuraMC/lwjgl3 |
+| LWJGLX (`lwjglx.jar` e `merged.jar`, do Amethyst) | A LWJGL 2 dos jogos até a 1.12.2 em cima da 3 | Base da LWJGL: BSD-3-Clause; a LWJGLX não declara uma licença própria | https://github.com/PojavLauncherTeam/lwjglx |
 | FreeType | Letras do jogo novo | FTL | https://freetype.org |
 | libc++ (NDK) | O Java 25 precisa | Apache-2.0 com exceção LLVM | https://libcxx.llvm.org |
 | SPIRV-Cross | Converter os efeitos de vídeo da 26.3+ | Apache-2.0 | https://github.com/KhronosGroup/SPIRV-Cross |
