@@ -35,14 +35,15 @@ import java.util.Locale;
 import java.util.Set;
 
 public final class MainActivity extends Ui {
-    private static final int HOME = 0, VERSIONS = 1, BOOST = 2, PHONE = 3;
+    private static final int HOME = 0, VERSIONS = 1, STORE = 2, BOOST = 3, PHONE = 4;
 
     private static List<Mojang.Version> versions;       // fica enquanto o app estiver vivo
     private boolean loading, failed, snapshots;
     private String query = "";
     private int tab = HOME;
     private FrameLayout page;
-    private final Button[] tabs = new Button[4];
+    private final Button[] tabs = new Button[5];
+    private final Store store = new Store(this);
     private LinearLayout bar;
     private TextView barText;
     private ProgressBar barProgress;
@@ -60,13 +61,14 @@ public final class MainActivity extends Ui {
         all.addView(downloadBar());
         LinearLayout nav = line();
         nav.setPadding(dp(8), dp(6), dp(8), dp(6));
-        int[] names = {R.string.home, R.string.versions, R.string.boost, R.string.phone};
-        for (int i = 0; i < 4; i++) {
+        int[] names = {R.string.home, R.string.versions, R.string.store, R.string.boost, R.string.phone};
+        for (int i = 0; i < 5; i++) {
             int n = i;
             tabs[i] = button(getString(names[i]), CARD, CREAM, v -> show(n));
-            tabs[i].setPadding(dp(4), 0, dp(4), 0);
+            tabs[i].setPadding(dp(2), 0, dp(2), 0);
             LinearLayout.LayoutParams p = weight();
             p.height = dp(48);
+            p.setMargins(dp(2), dp(4), dp(2), dp(4));
             nav.addView(tabs[i], p);
         }
         all.addView(nav);
@@ -104,10 +106,10 @@ public final class MainActivity extends Ui {
     // ---------- páginas ----------
     private void show(int n) {
         tab = n;
-        for (int i = 0; i < 4; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
+        for (int i = 0; i < 5; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
         page.removeAllViews();
         list = null;
-        page.addView(n == HOME ? home() : n == VERSIONS ? versionsPage() : n == BOOST ? boost() : phone());
+        page.addView(n == HOME ? home() : n == VERSIONS ? versionsPage() : n == STORE ? shop() : n == BOOST ? boost() : phone());
     }
 
     private View home() {
@@ -172,6 +174,39 @@ public final class MainActivity extends Ui {
         d.setPadding(0, dp(24), 0, 0);
         c.addView(d);
         return scroll(c);
+    }
+
+    /** A loja de mods, para a instância escolhida em cima. */
+    private View shop() {
+        LinearLayout c = body();
+        c.addView(title(R.string.store_title));
+        List<Instance> all = Instance.list(DownloadService.base(this));
+        if (all.isEmpty()) {
+            c.addView(text(getString(R.string.none), 15, MUTED, false));
+            c.addView(button(getString(R.string.new_instance), ACCENT, Color.WHITE, v -> show(VERSIONS)));
+            return scroll(c);
+        }
+        String[] n = new String[all.size()];
+        int at = -1;
+        for (int i = 0; i < n.length; i++) {
+            Instance it = all.get(i);
+            n[i] = it.name() + "  (" + it.mc() + (it.modded() ? " " + Loaders.name(it.loader()) : "") + ")";
+            if (it.home.getName().equals(chosen) || at < 0 && chosen == null && it.modded()) at = i;
+        }
+        if (at < 0) at = 0;
+        row(c, getString(R.string.store_into), spinner(n, at, i -> {
+            chosen = all.get(i).home.getName();
+            show(STORE);
+        }));
+        store.use(all.get(at));
+        store.draw(c);
+        return scroll(c);
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent i) {
+        super.onNewIntent(i);
+        if (i.getBooleanExtra("home", false)) show(HOME);
     }
 
     private View versionsPage() {

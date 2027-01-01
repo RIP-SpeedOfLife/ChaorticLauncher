@@ -217,6 +217,24 @@ class Installer {
         }
     }
 
+    static String post(String url, String json) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(20000);
+        c.setRequestProperty("User-Agent", "ChaorticLauncher-Android");
+        c.setRequestProperty("Content-Type", "application/json");
+        c.setDoOutput(true);
+        try (java.io.OutputStream o = c.getOutputStream()) {
+            o.write(json.getBytes(StandardCharsets.UTF_8));
+        }
+        if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+        try (InputStream in = c.getInputStream()) {
+            return text(in);
+        } finally {
+            c.disconnect();
+        }
+    }
+
     static String read(File f) throws IOException {
         try (InputStream in = new FileInputStream(f)) {
             return text(in);

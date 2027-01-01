@@ -8,9 +8,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
-import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Switch;
@@ -23,20 +21,19 @@ import java.io.OutputStream;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Os mods e os mundos de uma instância. */
 public final class InstanceActivity extends Ui {
-    static final int MODS = 0, WORLDS = 1;
+    static final int MODS = 0, WORLDS = 1, STORE = 2;
     private static final int PICK_MOD = 1, PICK_WORLD = 2, SAVE_WORLD = 3;
 
     private Instance it;
     private int tab;
-    private String type = "mod", query = "", saving;
-    private List<Mods.Hit> hits;
+    private String type = "mod", saving;
+    private final Store store = new Store(this);
     private FrameLayout page;
-    private final Button[] tabs = new Button[2];
+    private final Button[] tabs = new Button[3];
 
     @Override
     protected void onCreate(Bundle b) {
@@ -54,8 +51,8 @@ public final class InstanceActivity extends Ui {
         nav.setPadding(dp(8), dp(6), dp(8), 0);
         nav.addView(button("←", CARD_H, CREAM, v -> finish()));
         nav.getChildAt(0).setContentDescription(getString(R.string.back));
-        int[] names = {it.modded() ? R.string.mods : R.string.packs, R.string.worlds};
-        for (int i = 0; i < 2; i++) {
+        int[] names = {it.modded() ? R.string.installed_tab : R.string.packs, R.string.worlds, R.string.store};
+        for (int i : new int[]{MODS, STORE, WORLDS}) {
             int n = i;
             tabs[i] = button(getString(names[i]), CARD, CREAM, v -> show(n));
             nav.addView(tabs[i], weight());
@@ -82,15 +79,22 @@ public final class InstanceActivity extends Ui {
 
     private void show(int n) {
         tab = n;
-        for (int i = 0; i < 2; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
+        for (int i = 0; i < 3; i++) paint(tabs[i], i == n ? ACCENT : CARD, i == n ? Color.WHITE : CREAM);
         page.removeAllViews();
-        page.addView(scroll(n == MODS ? mods() : worlds()));
+        page.addView(scroll(n == MODS ? mods() : n == STORE ? shop() : worlds()));
     }
 
     private LinearLayout head() {
         LinearLayout c = body();
         c.addView(text(it.name(), 22, CREAM, true));
         c.addView(text(it.mc() + (it.modded() ? "  ·  " + Loaders.name(it.loader()) : ""), 14, MUTED, false));
+        return c;
+    }
+
+    private LinearLayout shop() {
+        LinearLayout c = head();
+        store.use(it);
+        store.draw(c);
         return c;
     }
 
@@ -104,43 +108,16 @@ public final class InstanceActivity extends Ui {
                 String t = Mods.TYPES[i];
                 r.addView(button(getString(names[i]), t.equals(type) ? GOLD : CARD, t.equals(type) ? 0xFF2A1500 : CREAM, v -> {
                     type = t;
-                    hits = null;
                     show(MODS);
                 }), weight());
             }
             c.addView(r);
         }
-        EditText q = input(query, false);
-        q.setHint(R.string.search_modrinth);
-        q.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        q.setOnEditorActionListener((v, a, e) -> {
-            find(q.getText().toString().trim());
-            return true;
-        });
         LinearLayout s = line();
-        s.setGravity(Gravity.CENTER_VERTICAL);
-        s.addView(q, weight());
-        s.addView(button(getString(R.string.find), ACCENT, Color.WHITE, v -> find(q.getText().toString().trim())));
+        s.addView(button(getString(R.string.add_modrinth), GOLD, 0xFF2A1500, v -> shop(type)), weight());
+        s.addView(button(getString(R.string.check_updates), CARD_H, CREAM, v -> look()), weight());
         c.addView(s);
         c.addView(button(getString(R.string.from_phone), CARD_H, CREAM, v -> pick(PICK_MOD)));
-        if (hits != null) {
-            c.addView(title(R.string.found));
-            c.addView(button(getString(R.string.close_search), CARD_H, CREAM, v -> {
-                hits = null;
-                query = "";
-                show(MODS);
-            }));
-            if (hits.isEmpty()) c.addView(text(getString(R.string.nothing), 15, MUTED, false));
-            Set<String> have = Mods.have(it.game(), type);
-            for (Mods.Hit h : hits) {
-                LinearLayout k = card(c);
-                k.addView(text(h.title(), 17, CREAM, true));
-                k.addView(text(h.text(), 13, MUTED, false));
-                boolean has = have.contains(h.id());
-                k.addView(button(getString(has ? R.string.update : R.string.install), has ? CARD_H : GOLD, has ? CREAM : 0xFF2A1500, v -> install(h)));
-            }
-            return c;
-        }
         List<Mods.Mod> all = Mods.list(it.game(), type);
         c.addView(title(R.string.here));
         if (all.isEmpty()) c.addView(text(getString(R.string.nothing_here), 15, MUTED, false));
@@ -161,20 +138,32 @@ public final class InstanceActivity extends Ui {
         return c;
     }
 
-    private void find(String s) {
-        query = s;
-        work(() -> Mods.search(s, it.mc(), it.loader(), type, 0), r -> {
-            hits = r;
-            show(MODS);
-        });
+    /** A loja do Modrinth já nesta instância. */
+    private void shop(String what) {
+        store.type(what);
+        show(STORE);
     }
 
-    private void install(Mods.Hit h) {
-        if (!closed()) return;
-        work(() -> Mods.install(new Installer(it.game(), (d, t) -> { }), it.game(), h.id(), it.mc(), it.loader(), type,
-                DownloadService.trash(this)), l -> {
-            toast(l.isEmpty() ? getString(R.string.no_version, h.title()) : getString(R.string.installed_list, String.join(", ", l)));
-            show(MODS);
+    private void look() {
+        String t = type;
+        work(() -> Mods.updates(it.game(), t, it.mc(), it.loader()), l -> {
+            if (l.isEmpty()) {
+                toast(getString(R.string.up_to_date));
+                return;
+            }
+            String n = l.stream().map(u -> "• " + u.mod().name() + "  →  " + u.version().optString("version_number")).collect(Collectors.joining("\n"));
+            new AlertDialog.Builder(this).setTitle(getString(R.string.updates_found, l.size())).setMessage(n)
+                    .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.update, (d, w) -> {
+                        if (!closed()) return;
+                        work(() -> {
+                            Installer job = new Installer(it.game(), (a, b) -> { });
+                            for (Mods.Update u : l) Mods.update(job, u, DownloadService.trash(this));
+                            return null;
+                        }, x -> {
+                            toast(getString(R.string.updated, l.size()));
+                            show(MODS);
+                        });
+                    }).show();
         });
     }
 

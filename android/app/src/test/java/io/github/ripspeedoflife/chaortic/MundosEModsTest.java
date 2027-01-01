@@ -280,4 +280,40 @@ public class MundosEModsTest {
         Launch.loaderFiles("forge", n.home);
         assertEquals("a = 1\nearlyWindowControl = false\n[s]\n", Installer.read(new File(n.home, "config/fml.toml")));
     }
+
+    /** Fala com o Modrinth de verdade: busca, instala com dependência, acha versão nova e troca sem perder o desligado. */
+    @Test public void loja() throws Exception {
+        List<Mods.Hit> l = Mods.search("sodium", "1.21.1", "fabric", "mod", "optimization", "relevance", 0);
+        Mods.Hit h = l.stream().filter(x -> x.title().equals("Sodium")).findFirst().get();
+        assertTrue(h.icon().startsWith("https://cdn.modrinth.com/"));
+        assertFalse(h.author().isEmpty());
+        List<Mods.Hit> um = Mods.search("", "1.21.1", "fabric", "mod", "", "downloads", 0),
+                dois = Mods.search("", "1.21.1", "fabric", "mod", "", "downloads", um.size());
+        assertEquals(Mods.PAGE, um.size());
+        assertTrue(dois.stream().noneMatch(x -> um.stream().anyMatch(y -> y.id().equals(x.id()))));
+        assertFalse(Mods.search("", "1.21.1", "fabric", "datapack", "worldgen", "downloads", 0).isEmpty());
+
+        File g = tmp.newFolder("loja"), bin = tmp.newFolder("lixo"), dir = Mods.dir(g, "mod");
+        Installer job = new Installer(g, (a, b) -> { });
+        Worlds.mkdirs(dir);
+        // uma Lithium antiga, posta à mão e desligada
+        JSONArray v = new JSONArray(Installer.get(Mods.api + "/project/lithium/version?game_versions=%5B%221.21.1%22%5D&loaders=%5B%22fabric%22%5D"));
+        JSONObject f = v.getJSONObject(v.length() - 1).getJSONArray("files").getJSONObject(0);
+        job.at(dir).fetch(new Mojang.Item(f.getString("url"), "velho.jar.disabled", f.getJSONObject("hashes").getString("sha1"), 0));
+        List<Mods.Update> u = Mods.updates(g, "mod", "1.21.1", "fabric");
+        assertEquals(1, u.size());
+        Mods.update(job, u.get(0), bin);
+        List<Mods.Mod> now = Mods.list(g, "mod");
+        assertEquals(1, now.size());
+        assertFalse(now.get(0).on());
+        assertNotEquals("velho.jar.disabled", now.get(0).file().getName());
+        assertEquals(1, Mods.have(g, "mod").size());
+        assertTrue(Mods.updates(g, "mod", "1.21.1", "fabric").isEmpty());
+        assertEquals(1, bin.list().length);
+        // data pack vai para dentro do mundo
+        File w = new File(g, "saves/Mundo");
+        Worlds.mkdirs(w);
+        assertFalse(Mods.install(new Installer(w, (a, b) -> { }), w, "terralith", "1.21.1", "fabric", "datapack", bin).isEmpty());
+        assertTrue(new File(w, "datapacks").list().length >= 1);
+    }
 }

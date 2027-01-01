@@ -25,11 +25,12 @@ import java.util.zip.ZipFile;
 final class Mods {
     static String api = "https://api.modrinth.com/v2";
     static final String OFF = ".disabled";
-    /** Tipos do Modrinth e a pasta de cada um. */
-    static final String[] TYPES = {"mod", "resourcepack", "shader"}, DIRS = {"mods", "resourcepacks", "shaderpacks"};
+    /** Tipos do Modrinth e a pasta de cada um. A de data packs fica dentro do mundo, não da instância. */
+    static final String[] TYPES = {"mod", "resourcepack", "shader", "datapack"}, DIRS = {"mods", "resourcepacks", "shaderpacks", "datapacks"};
+    static final int PAGE = 30;
     private static final String INDEX = ".modrinth.json";
 
-    record Hit(String id, String title, String text, long downloads) {
+    record Hit(String id, String title, String text, long downloads, String author, String icon) {
     }
 
     record Mod(File file, String id, String name, String version, Set<String> needs) {
@@ -145,16 +146,18 @@ final class Mods {
         return loader.equals("quilt") ? "\"quilt\",\"fabric\"" : "\"" + loader + "\"";
     }
 
-    static List<Hit> search(String text, String mc, String loader, String type, int offset) throws IOException, JSONException {
+    static List<Hit> search(String text, String mc, String loader, String type, String category, String sort, int offset)
+            throws IOException, JSONException {
         String f = "[[\"project_type:" + type + "\"],[\"versions:" + mc + "\"]"
                 + (!type.equals("mod") ? "" : loader.equals("quilt") ? ",[\"categories:quilt\",\"categories:fabric\"]"
-                : ",[\"categories:" + loader + "\"]") + "]";
-        JSONArray a = new JSONObject(Installer.get(api + "/search?limit=30&offset=" + offset + "&index="
-                + (text.isEmpty() ? "downloads" : "relevance") + "&query=" + q(text) + "&facets=" + q(f))).getJSONArray("hits");
+                : ",[\"categories:" + loader + "\"]") + (category.isEmpty() ? "" : ",[\"categories:" + category + "\"]") + "]";
+        JSONArray a = new JSONObject(Installer.get(api + "/search?limit=" + PAGE + "&offset=" + offset + "&index=" + sort
+                + "&query=" + q(text) + "&facets=" + q(f))).getJSONArray("hits");
         List<Hit> out = new ArrayList<>();
         for (int i = 0; i < a.length(); i++) {
             JSONObject h = a.getJSONObject(i);
-            out.add(new Hit(h.getString("project_id"), h.optString("title"), h.optString("description"), h.optLong("downloads")));
+            out.add(new Hit(h.getString("project_id"), h.optString("title"), h.optString("description"), h.optLong("downloads"),
+                    h.optString("author"), h.optString("icon_url")));
         }
         return out;
     }
@@ -210,7 +213,7 @@ final class Mods {
                                 Set<String> seen, boolean needed, List<String> out) throws Exception {
         if (!seen.add(project)) return;
         String url = api + "/project/" + q(project) + "/version?game_versions=" + q("[\"" + mc + "\"]")
-                + (type.equals("mod") ? "&loaders=" + q("[" + loaders(loader) + "]") : "");
+                + (type.equals("mod") ? "&loaders=" + q("[" + loaders(loader) + "]") : type.equals("datapack") ? "&loaders=" + q("[\"datapack\"]") : "");
         JSONArray all;
         try {
             all = new JSONArray(Installer.get(url));
@@ -231,10 +234,7 @@ final class Mods {
             File off = new File(dir, old + OFF);
             if (off.isFile() && off.renameTo(new File(dir, old))) return;
         }
-        JSONArray files = v.getJSONArray("files");
-        JSONObject f = null;
-        for (int i = 0; i < files.length(); i++)
-            if (f == null || files.getJSONObject(i).optBoolean("primary") && !f.optBoolean("primary")) f = files.getJSONObject(i);
+        JSONObject f = primary(v);
         if (f == null) return;
         String name = f.getString("filename");
         Mojang.safe(name);
@@ -262,6 +262,53 @@ final class Mods {
                 p = new JSONObject(Installer.get(api + "/version/" + q(d.getString("version_id")))).getString("project_id");
             if (!p.isEmpty()) install(job, game, p, mc, loader, type, bin, seen, true, out);
         }
+    }
+
+    /** Uma versão mais nova no Modrinth para um arquivo que está na pasta. */
+    record Update(Mod mod, JSONObject version) {
+    }
+
+    /** Pergunta pelo código de cada arquivo: acha também os que a pessoa pôs à mão. */
+    static List<Update> updates(File game, String type, String mc, String loader) throws Exception {
+        java.util.Map<String, Mod> by = new java.util.LinkedHashMap<>();
+        for (Mod m : list(game, type)) by.put(Installer.sha1(m.file()), m);
+        List<Update> out = new ArrayList<>();
+        if (by.isEmpty()) return out;
+        JSONObject ask = new JSONObject().put("hashes", new JSONArray(by.keySet())).put("algorithm", "sha1")
+                .put("game_versions", new JSONArray().put(mc));
+        if (type.equals("mod")) ask.put("loaders", new JSONArray("[" + loaders(loader) + "]"));
+        JSONObject got = new JSONObject(Installer.post(api + "/version_files/update", ask.toString()));
+        for (java.util.Map.Entry<String, Mod> e : by.entrySet()) {
+            JSONObject v = got.optJSONObject(e.getKey());
+            if (v != null && v.getJSONArray("files").length() > 0 && !v.getJSONArray("files").toString().contains(e.getKey()))
+                out.add(new Update(e.getValue(), v));
+        }
+        return out;
+    }
+
+    /** Troca o arquivo pela versão nova, ligado ou desligado como estava. O antigo vai para a lixeira. */
+    static void update(Installer job, Update u, File bin) throws Exception {
+        File dir = u.mod().file().getParentFile();
+        JSONObject f = primary(u.version());
+        String name = f.getString("filename"), end = u.mod().on() ? "" : OFF;
+        Mojang.safe(name);
+        if (name.contains("/")) throw new IOException(name);
+        String tmp = name + ".baixando";
+        job.at(dir).fetch(new Mojang.Item(f.getString("url"), tmp, f.getJSONObject("hashes").getString("sha1"), f.optLong("size")));
+        remove(u.mod(), bin);
+        File to = new File(dir, name + end);
+        if (to.exists()) remove(read(to), bin);
+        if (!new File(dir, tmp).renameTo(to)) throw new IOException(name);
+        JSONObject x = index(dir).put(u.version().getString("project_id"), name);
+        Worlds.write(new File(dir, INDEX), x.toString());
+    }
+
+    private static JSONObject primary(JSONObject v) throws JSONException {
+        JSONArray files = v.getJSONArray("files");
+        JSONObject f = null;
+        for (int i = 0; i < files.length(); i++)
+            if (f == null || files.getJSONObject(i).optBoolean("primary") && !f.optBoolean("primary")) f = files.getJSONObject(i);
+        return f;
     }
 
     /** Já existe outro arquivo ligado com o mesmo mod dentro? Dois iguais não deixam o jogo abrir. */

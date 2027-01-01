@@ -85,9 +85,19 @@ public class ScreensTest {
             File base = DownloadService.base(a);
             Instance it = Instance.create(base, "Com mods", "fabric-x", "1.21.1", "fabric");
             Worlds.write(new File(it.game(), "mods/um-mod.jar"), "x");
-            for (int tab = 0; tab < 2; tab++) try (var i = Robolectric.buildActivity(InstanceActivity.class, new android.content.Intent()
+            find(w, a.getString(R.string.store)).performClick();
+            for (int i = 0; i < 150 && find(w, a.getString(R.string.install)) == null; i++) {
+                Thread.sleep(100);
+                Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            }
+            assertNotNull(find(w, a.getString(R.string.install)));
+            Thread.sleep(2500);
+            photo(a, n + "loja");
+            find(w, a.getString(R.string.datapacks)).performClick();
+            photo(a, n + "loja2");
+            for (int tab = 0; tab < 3; tab++) try (var i = Robolectric.buildActivity(InstanceActivity.class, new android.content.Intent()
                     .putExtra("instance", it.home.getName()).putExtra("tab", tab)).setup()) {
-                photo(i.get(), n + (tab == 0 ? "mods" : "mundos"));
+                photo(i.get(), n + (tab == 0 ? "mods" : tab == 1 ? "mundos" : "loja3"));
             }
             find(w, a.getString(R.string.phone)).performClick();
             c.recreate();

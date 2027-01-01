@@ -32,8 +32,13 @@ public final class DownloadService extends Service {
         return state == PREPARING || state == RUNNING;
     }
 
-    /** O que baixar: a versão, com qual carregador de mods, e o nome da instância que será criada. */
-    record Task(Mojang.Version version, String loader, String name) {
+    /** O que baixar: a versão, com qual carregador de mods, e o nome da instância que será criada.
+     *  Com {@code into}, a instância já existe (a pasta dela) e só ganha o carregador. */
+    record Task(Mojang.Version version, String loader, String name, String into) {
+        Task(Mojang.Version version, String loader, String name) {
+            this(version, loader, name, null);
+        }
+
         String title() {
             return loader.equals("vanilla") ? version.id() : version.id() + " " + Loaders.name(loader);
         }
@@ -116,7 +121,12 @@ public final class DownloadService extends Service {
         String mc = t.version().id(), id = mc;
         // primeiro descobre se existe, para não baixar o jogo à toa
         String loader = t.loader().equals("vanilla") ? "" : Loaders.best(t.loader(), mc);
-        j.install(t.version());
+        Mojang.Version v = t.version();
+        if (v.url().isEmpty() && !Installer.installed(root).contains(mc)) {     // veio da loja: só sabe o número
+            for (Mojang.Version o : Mojang.parseVersions(Installer.get(Mojang.manifest))) if (o.id().equals(mc)) v = o;
+            if (v.url().isEmpty()) throw new java.io.IOException(mc);
+        }
+        if (!v.url().isEmpty()) j.install(v);
         org.json.JSONObject meta = new org.json.JSONObject(Installer.read(Mojang.jsonFile(root, mc)));
         if (Launch.playable(meta)) {
             step = "Java " + Jre.need(meta);
@@ -132,7 +142,11 @@ public final class DownloadService extends Service {
                 StepsService.run(this, j, base, jar, to);
             });
         }
-        if (t.name() != null) Instance.create(base(this), t.name(), id, mc, t.loader());
+        if (t.into() != null) {
+            Instance i = Instance.open(base(this), t.into());
+            i.put("loader", t.loader());
+            i.put("version", id);
+        } else if (t.name() != null) Instance.create(base(this), t.name(), id, mc, t.loader());
     }
 
     /** O Android 15 limita o tempo deste tipo de serviço: para limpo e dá para continuar depois. */

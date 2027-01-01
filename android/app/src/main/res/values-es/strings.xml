@@ -97,8 +97,6 @@
     <string name="search_modrinth">Buscar en Modrinth…</string>
     <string name="find">Buscar</string>
     <string name="from_phone">+ Archivo del dispositivo</string>
-    <string name="found">En Modrinth</string>
-    <string name="close_search">← Volver a los instalados</string>
     <string name="nothing">No se encontró nada para esta versión.</string>
     <string name="here">En esta instancia</string>
     <string name="nothing_here">Aún no hay nada.</string>
@@ -172,4 +170,26 @@
     <string-array name="hours"><item>No cambiar</item><item>Mañana</item><item>Mediodía</item><item>Noche</item><item>Medianoche</item></string-array>
     <string-array name="dimensions"><item>Mundo normal</item><item>Nether</item><item>Fin</item></string-array>
     <string-array name="armor"><item>Botas</item><item>Pantalones</item><item>Peto</item><item>Casco</item><item>Otra mano</item></string-array>
+    <string name="store">Tienda</string>
+    <string name="store_title">Tienda de Modrinth</string>
+    <string name="store_into">Instalar en</string>
+    <string name="store_for">Para %1$s: %2$s</string>
+    <string name="store_offline">No se pudo conectar con Modrinth. Revisa tu internet.</string>
+    <string name="more_results">Más resultados</string>
+    <string name="datapacks">Data packs</string>
+    <string name="datapack_world">Los data packs van dentro de un mundo. Crea un mundo en el juego primero.</string>
+    <string name="which_world">¿En qué mundo?</string>
+    <string name="installed_again">✔ Instalado (toca para actualizar)</string>
+    <string name="installed_tab">Instalados</string>
+    <string name="no_mods_here">Esta instancia aún no usa mods.</string>
+    <string name="no_mods_note">Necesita un cargador de mods, como Fabric. Puedes ponerlo ahora: sus mundos se quedan.</string>
+    <string name="no_mods_shared">Viene de una app antigua y comparte carpeta con otras. Crea una instancia nueva con Fabric para usar mods.</string>
+    <string name="enable_mods">Activar mods</string>
+    <string name="add_modrinth">+ Modrinth</string>
+    <string name="check_updates">Actualizaciones</string>
+    <string name="up_to_date">Todo actualizado ✔</string>
+    <string name="updates_found">%1$d con versión nueva</string>
+    <string name="updated">%1$d actualizados.</string>
+    <string-array name="categories"><item>Categorías</item><item>Rendimiento</item><item>Utilidad</item><item>Jugabilidad</item><item>Mundo</item><item>Aventura</item><item>Decoración</item><item>Tecnología</item><item>Magia</item><item>Almacenamiento</item><item>Mobs</item><item>Equipo</item><item>Comida</item><item>Transporte</item><item>Social</item><item>Bibliotecas</item><item>Malditos</item></string-array>
+    <string-array name="sorts"><item>Más descargados</item><item>Relevancia</item><item>Más seguidos</item><item>Actualizados</item><item>Nuevos</item></string-array>
 </resources>

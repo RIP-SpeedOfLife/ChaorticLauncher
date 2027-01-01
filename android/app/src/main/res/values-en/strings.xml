@@ -97,8 +97,6 @@
     <string name="search_modrinth">Search Modrinth…</string>
     <string name="find">Search</string>
     <string name="from_phone">+ File from the device</string>
-    <string name="found">On Modrinth</string>
-    <string name="close_search">← Back to installed</string>
     <string name="nothing">Nothing found for this version.</string>
     <string name="here">In this instance</string>
     <string name="nothing_here">Nothing here yet.</string>
@@ -172,4 +170,26 @@
     <string-array name="hours"><item>Leave as is</item><item>Morning</item><item>Noon</item><item>Night</item><item>Midnight</item></string-array>
     <string-array name="dimensions"><item>Overworld</item><item>Nether</item><item>End</item></string-array>
     <string-array name="armor"><item>Boots</item><item>Leggings</item><item>Chestplate</item><item>Helmet</item><item>Off hand</item></string-array>
+    <string name="store">Store</string>
+    <string name="store_title">Modrinth store</string>
+    <string name="store_into">Install to</string>
+    <string name="store_for">For %1$s: %2$s</string>
+    <string name="store_offline">Could not reach Modrinth. Check your connection.</string>
+    <string name="more_results">More results</string>
+    <string name="datapacks">Data packs</string>
+    <string name="datapack_world">Data packs go inside a world. Create a world in the game first.</string>
+    <string name="which_world">Which world?</string>
+    <string name="installed_again">✔ Installed (tap to update)</string>
+    <string name="installed_tab">Installed</string>
+    <string name="no_mods_here">This instance does not use mods yet.</string>
+    <string name="no_mods_note">It needs a mod loader, such as Fabric. You can add one now: its worlds stay in place.</string>
+    <string name="no_mods_shared">It came from an older app and shares its folder with others. Create a new instance with Fabric to use mods.</string>
+    <string name="enable_mods">Enable mods</string>
+    <string name="add_modrinth">+ Modrinth</string>
+    <string name="check_updates">Updates</string>
+    <string name="up_to_date">Everything is up to date ✔</string>
+    <string name="updates_found">%1$d with a new version</string>
+    <string name="updated">%1$d updated.</string>
+    <string-array name="categories"><item>Categories</item><item>Performance</item><item>Utility</item><item>Gameplay</item><item>World</item><item>Adventure</item><item>Decoration</item><item>Technology</item><item>Magic</item><item>Storage</item><item>Mobs</item><item>Equipment</item><item>Food</item><item>Transport</item><item>Social</item><item>Libraries</item><item>Cursed</item></string-array>
+    <string-array name="sorts"><item>Most downloaded</item><item>Relevance</item><item>Most followed</item><item>Updated</item><item>Newest</item></string-array>
 </resources>
