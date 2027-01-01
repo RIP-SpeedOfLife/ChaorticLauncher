@@ -27,7 +27,7 @@ def progresso(msg, _f=None):
 for alvo in sys.argv[2:]:
     versao, loader, extra = (alvo.split(":") + ["vanilla", ""])[:3] if ":" in alvo else (alvo, "vanilla", "")
     if versao == "latest":
-        versao = next(v["id"] for v in mojang.version_list() if v.get("type", "release") == "release")
+        versao = mojang.version_list()[1]["release"]
     nome, linhas, fim, t0 = f"{versao} {loader}{extra}", [], [], time.time()
     print("==", nome, flush=True)
     try:
