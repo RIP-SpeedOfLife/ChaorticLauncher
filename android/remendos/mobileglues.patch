@@ -249,7 +249,7 @@ index d8fd66d..2708c21 100644
          set_buffer_data_size(find_bound_buffer_by_target(target), size);
      }
 diff --git a/MobileGlues-cpp/gl/drawing.cpp b/MobileGlues-cpp/gl/drawing.cpp
-index d3c9619..12ac42d 100644
+index d3c9619..0e3889a 100644
 --- a/MobileGlues-cpp/gl/drawing.cpp
 +++ b/MobileGlues-cpp/gl/drawing.cpp
 @@ -6,6 +6,7 @@
@@ -327,6 +327,75 @@ index d3c9619..12ac42d 100644
  }
  
  void prepareForDraw() {
+@@ -349,7 +338,23 @@ void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const voi
+         // array state; see the note on the accessor in gl/buffer.cpp.
+         const GLuint prevElementBuffer = mg_driver_bound_buffer(GL_ELEMENT_ARRAY_BUFFER);
+ 
+-        void* tempIndices = basevertex_staging(bytes);
++        // Chaortic: rebased in 32 bits. Index + base vertex in the source type wrapped
++        // past 65535 and drew some other object's vertices.
++        const size_t outBytes = static_cast<size_t>(count) * sizeof(GLuint);
++        GLuint* tempIndices = static_cast<GLuint*>(basevertex_staging(outBytes));
++        const auto rebase = [&](const void* source) {
++            switch (type) {
++            case GL_UNSIGNED_INT:
++                for (GLsizei j = 0; j < count; ++j) tempIndices[j] = ((const GLuint*)source)[j] + basevertex;
++                break;
++            case GL_UNSIGNED_SHORT:
++                for (GLsizei j = 0; j < count; ++j) tempIndices[j] = ((const GLushort*)source)[j] + basevertex;
++                break;
++            default:
++                for (GLsizei j = 0; j < count; ++j) tempIndices[j] = ((const GLubyte*)source)[j] + basevertex;
++                break;
++            }
++        };
+ 
+         if (prevElementBuffer != 0) {
+             // Redundant on paper -- that buffer is already bound -- but it is what
+@@ -370,29 +375,11 @@ void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const voi
+                 // wrong vertices.
+                 return;
+             }
+-            memcpy(tempIndices, srcData, bytes);
++            rebase(srcData);
+             GLES.glUnmapBuffer(GL_ELEMENT_ARRAY_BUFFER);
+         } else {
+             if (!indices) return;
+-            memcpy(tempIndices, indices, bytes);
+-        }
+-
+-        switch (type) {
+-        case GL_UNSIGNED_INT:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLuint*)tempIndices)[j] += basevertex;
+-            }
+-            break;
+-        case GL_UNSIGNED_SHORT:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLushort*)tempIndices)[j] += basevertex;
+-            }
+-            break;
+-        case GL_UNSIGNED_BYTE:
+-            for (GLsizei j = 0; j < count; ++j) {
+-                ((GLubyte*)tempIndices)[j] += basevertex;
+-            }
+-            break;
++            rebase(indices);
+         }
+ 
+         // One persistent scratch buffer instead of a glGenBuffers/glDeleteBuffers
+@@ -400,9 +387,9 @@ void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const voi
+         basevertex_check_context();
+         if (!g_basevertex_ibo) GLES.glGenBuffers(1, &g_basevertex_ibo);
+         GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, g_basevertex_ibo);
+-        GLES.glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(bytes), tempIndices, GL_STREAM_DRAW);
++        GLES.glBufferData(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLsizeiptr>(outBytes), tempIndices, GL_STREAM_DRAW);
+ 
+-        GLES.glDrawElements(mode, count, type, nullptr);
++        GLES.glDrawElements(mode, count, GL_UNSIGNED_INT, nullptr);
+ 
+         GLES.glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, prevElementBuffer);
+ 
 diff --git a/MobileGlues-cpp/gl/getter.cpp b/MobileGlues-cpp/gl/getter.cpp
 index b58e3dd..b0ff313 100644
 --- a/MobileGlues-cpp/gl/getter.cpp

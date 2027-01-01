@@ -167,7 +167,7 @@ public class InstallerTest {
         assertEquals(R.string.r_gl, new Device(true, 1, 1, 7600).verdict(Device.VULKAN));
         assertEquals(R.string.r_gl, new Device(true, 1, 1, 3700).verdict(Device.VULKAN));
         assertEquals(R.string.r_heavy, new Device(true, 1, 1, 3700).verdict(Device.MODERN));
-        assertEquals(R.string.r_ram, new Device(true, 1, 3, 1900).verdict(Device.MODERN));
+        assertEquals(R.string.r_try, new Device(true, 1, 3, 1900).verdict(Device.MODERN));
     }
 
     /** Lista de verdade da Mojang: só lê os textos, não baixa o jogo. */

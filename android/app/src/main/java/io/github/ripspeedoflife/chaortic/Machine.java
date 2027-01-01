@@ -14,7 +14,7 @@ import java.util.zip.ZipInputStream;
 
 /** Prepara o Java que vem no app (ou o baixado) e o liga neste processo: no jogo e no instalador do Forge. */
 final class Machine {
-    private static final String PIECES = "18";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "23";           // muda quando o Java ou o LWJGL do app mudarem
 
     /** "arm64", "arm", "x86_64" ou "x86" */
     static String cpu(Context c) {
@@ -38,6 +38,8 @@ final class Machine {
         try (FileOutputStream lock = new FileOutputStream(new File(files, "pecas.trava"));
              java.nio.channels.FileLock held = lock.getChannel().lock()) {
             if (mark.isFile() && Installer.read(mark).equals(stamp)) return;
+            if (mark.isFile() && !Installer.read(mark).endsWith(" " + cpu(c)))     // trocou o app de 32 pelo de 64 bits
+                for (int n : new int[]{21, 25}) Jre.wipe(Jre.dir(files, n));
             mark.delete();
             for (String d : new String[]{"jre8", "lwjgl", "lwjgl2", "lwjgl34"}) {
                 Jre.wipe(new File(files, d));

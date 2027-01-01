@@ -21,7 +21,13 @@ SHA["jre8-x86.tar.xz"] = "b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e19675
 CPU = {"arm64-v8a": ("arm64", "aarch64-linux-android"), "armeabi-v7a": ("arm", "arm-linux-androideabi"),
        "x86_64": ("x86_64", "x86_64-linux-android"), "x86": ("x86", "i686-linux-android")}
 SKIP = ("bin/", "man/", "lib/fonts/", "lib/images/", "lib/jfr", "lib/applet/", "lib/jexec",
-        "lib/management-agent.jar", "lib/ext/cldrdata.jar", "lib/psfont")
+        "lib/management-agent.jar", "lib/ext/cldrdata.jar", "lib/psfont",
+        "lib/ext/sunpkcs11.jar", "lib/ext/jaccess.jar", "lib/jvm.hprof.txt")
+SKIP_SO = ("libjdwp.so", "libhprof.so", "libj2gss.so", "libj2pkcs11.so")         # depurador e cartões de acesso
+CUT = ("com/sun/corba/", "org/omg/", "sun/corba/", "javax/rmi/CORBA/", "com/sun/xml/internal/ws/",
+       "com/sun/xml/internal/messaging/", "com/sun/tools/",
+       "com/sun/java/swing/plaf/gtk/", "com/sun/java/swing/plaf/windows/", "com/sun/java/swing/plaf/motif/",
+       "javax/swing/plaf/nimbus/", "sun/applet/", "com/sun/rowset/")
 
 
 def put(z, name, data, how=zipfile.ZIP_DEFLATED):
@@ -49,12 +55,24 @@ def flat(jar, skip="*"):
     return new.getvalue()
 
 
+def java(data, name):
+    """Os .jar do Java sem compactar por dentro e sem o que só serve a servidores e janelas de Linux."""
+    if not name.endswith(".jar"):
+        return data
+    with zipfile.ZipFile(io.BytesIO(data)) as a, zipfile.ZipFile(new := io.BytesIO(), "w") as z:
+        for n in a.namelist():
+            if not n.endswith("/") and not n.startswith(CUT):
+                put(z, n, a.read(n), zipfile.ZIP_STORED)
+    return new.getvalue()
+
+
 def solid(path, files):
     """Zip sem compactar dentro de um xz: bem menor que um zip comum."""
     with zipfile.ZipFile(b := io.BytesIO(), "w") as z:
         for name, data in files:
             put(z, name, data, zipfile.ZIP_STORED)
-    open(path, "wb").write(lzma.compress(b.getvalue(), preset=6))
+    open(path, "wb").write(lzma.compress(b.getvalue(), filters=[
+        {"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME, "dict_size": 32 << 20}]))  # o app usa essa memória ao abrir
 
 
 def velho(src, rt):
@@ -101,8 +119,8 @@ def main(src, ndk, abi="arm64-v8a", fast=""):
         rt = t.extractfile(next(m for m in t.getmembers() if m.name.endswith("lib/rt.jar"))).read()
         if not os.path.exists(pecas + "jre8.zip.xz"):
             solid(pecas + "jre8.zip.xz", [
-                (n, t.extractfile(m).read()) for m in sorted(t.getmembers(), key=lambda m: m.name)
-                if m.isfile() and not (n := m.name.removeprefix("./")).startswith(SKIP)])
+                (n, java(t.extractfile(m).read(), n)) for m in sorted(t.getmembers(), key=lambda m: m.name)
+                if m.isfile() and not (n := m.name.removeprefix("./")).startswith(SKIP) and not n.endswith(SKIP_SO)])
     solid(pecas + "lwjgl.zip.xz", [
         (j, flat(open(os.path.join(src, "lwjgl", j), "rb").read()))
         for j in sorted(os.listdir(os.path.join(src, "lwjgl"))) if j.endswith(".jar")])
