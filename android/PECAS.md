@@ -7,7 +7,7 @@ Os binários não ficam no repositório: `preparar_pecas.py` monta tudo a partir
 
 | Peça | Para quê | Licença | Código |
 |---|---|---|---|
-| OpenJDK 8 (no app), 21 e 25 (baixados) para Android | Rodar o jogo | GPL-2.0 com Classpath Exception | https://github.com/AngelAuraMC/angelauramc-openjdk-build |
+| OpenJDK 8, 21 e 25 (baixados) para Android | Rodar o jogo | GPL-2.0 com Classpath Exception | https://github.com/AngelAuraMC/angelauramc-openjdk-build |
 | LWJGL 3.3.3 e 3.4.1 (núcleo `lwjgl.jar` e .so do Amethyst, outros jars do Maven ou do próprio jogo) | Ligar o jogo ao aparelho | BSD-3-Clause | https://github.com/LWJGL/lwjgl3 e https://github.com/AngelAuraMC/lwjgl3 |
 | MobileGlues | OpenGL em cima do OpenGL ES | LGPL-2.1 | https://github.com/MobileGL-Dev/MobileGlues (commit e341beb + `remendos/mobileglues.patch`) |
 | SimpleFPEWrapper | Comandos antigos do OpenGL | LGPL-3.0 | https://github.com/MobileGL-Dev/SimpleFPEWrapper (commit 961f004 + `remendos/sfpew.patch`) |

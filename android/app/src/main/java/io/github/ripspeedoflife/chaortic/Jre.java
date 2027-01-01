@@ -15,7 +15,7 @@ import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.Map;
 
-/** O Java de cada versão do jogo: o 8 vem no app; o 21 e o 25 são baixados na primeira vez que precisar. */
+/** O Java de cada versão do jogo: baixado na primeira vez que precisar. */
 final class Jre {
     static String source = "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/";
     private static final Map<String, String> SHA = new HashMap<>(Map.of(
@@ -27,6 +27,13 @@ final class Jre {
             "21-x86", "9b8c7d10c5f751acb3b33506593da44ece52a0fd03e0b3c283ba08a7f285a40f",
             "25-arm", "9ae13aee9cba7b2d2d8f40965061667e876d7380d866f37a992db3eff296ffb5"));
 
+    static {
+        SHA.put("8-arm64", "9a59124d9791957d55c68be664ab76831f336cf2e1e1cd4414220c6fdbf0e06d");
+        SHA.put("8-arm", "9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fadbb9073d1e7");
+        SHA.put("8-x86_64", "b1fbcef4965c17925894febe8216d089c6dd47b37950b5f945a89616443c1d0e");
+        SHA.put("8-x86", "b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e1967524b28f75af");
+    }
+
     /** 8, 21 (serve da 1.17 à 1.21) ou 25; 0 = versão que pede um Java ainda mais novo. */
     static int need(JSONObject v) {
         JSONObject j = v.optJSONObject("javaVersion");
@@ -35,7 +42,7 @@ final class Jre {
     }
 
     static boolean exists(int major, String cpu) {
-        return major == 8 || SHA.containsKey(major + "-" + cpu);
+        return SHA.containsKey(major + "-" + cpu);
     }
 
     /** Onde ficam as bibliotecas .so: no Java 8 a pasta tem o nome do processador. */
@@ -52,7 +59,7 @@ final class Jre {
     }
 
     static boolean ready(File files, int major) {
-        return major == 8 || new File(dir(files, major), "pronto").isFile();
+        return new File(dir(files, major), "pronto").isFile();
     }
 
     static void install(Installer job, File files, int major, String cpu) throws Exception {
@@ -80,6 +87,7 @@ final class Jre {
                     c.disconnect();
                 }
                 if (!Installer.hex(md.digest()).equals(sha)) throw new IOException("sha256 (Java " + major + ")");
+                if (major == 8) Machine.font(new File(part, "lib/fonts"));
                 if (!new File(part, "pronto").createNewFile() || !part.renameTo(to)) throw new IOException(to.getPath());
                 return;
             } catch (Installer.Canceled e) {

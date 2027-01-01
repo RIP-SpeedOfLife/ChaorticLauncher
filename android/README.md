@@ -1,9 +1,9 @@
 # Chaortic no Android (teste)
 
-App nativo, sem bibliotecas extras (Android 7 ou mais novo). Já lista, baixa, confere e apaga versões do
-Minecraft Java e mostra o que o aparelho deve aguentar. Também abre da 1.13 à 26.2, com OpenGL pelo
-MobileGlues e controles de toque. O Java 8 vem no app; o 21 e o 25 são baixados na primeira vez (com soma conferida).
-Ainda não abrem: 26.3 em diante (janela SDL) e 1.12.2 para baixo (LWJGL 2).
+App nativo, sem bibliotecas extras (Android 7 ou mais novo). Lista, baixa, confere e apaga versões do Minecraft Java,
+mostra o que o aparelho deve aguentar e abre o jogo com controles de toque, com ou sem Fabric, Quilt, Forge e NeoForge.
+Um app só serve para 64 e 32 bits: o Android instala a parte certa. O Java (8, 21 ou 25) é baixado na primeira vez
+que uma versão precisar, com a soma conferida.
 
 As peças de outros projetos e as licenças estão em `PECAS.md`; `preparar_pecas.py` monta a pasta `app/pecas`.
 

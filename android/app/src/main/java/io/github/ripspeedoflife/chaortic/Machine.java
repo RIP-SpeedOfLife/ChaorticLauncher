@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
-/** Prepara o Java que vem no app (ou o baixado) e o liga neste processo: no jogo e no instalador do Forge. */
+/** Prepara as peças do app e liga o Java neste processo: no jogo e no instalador do Forge. */
 final class Machine {
-    private static final String PIECES = "23";           // muda quando o Java ou o LWJGL do app mudarem
+    private static final String PIECES = "24";           // muda quando o LWJGL do app mudarem
 
     /** "arm64", "arm", "x86_64" ou "x86" */
     static String cpu(Context c) {
@@ -38,20 +38,19 @@ final class Machine {
         try (FileOutputStream lock = new FileOutputStream(new File(files, "pecas.trava"));
              java.nio.channels.FileLock held = lock.getChannel().lock()) {
             if (mark.isFile() && Installer.read(mark).equals(stamp)) return;
-            if (mark.isFile() && !Installer.read(mark).endsWith(" " + cpu(c)))     // trocou o app de 32 pelo de 64 bits
-                for (int n : new int[]{21, 25}) Jre.wipe(Jre.dir(files, n));
+            if (mark.isFile() && !Installer.read(mark).endsWith(" " + cpu(c)))     // trocou de 32 para 64 bits
+                for (int n : new int[]{8, 21, 25}) Jre.wipe(Jre.dir(files, n));
             mark.delete();
-            for (String d : new String[]{"jre8", "lwjgl", "lwjgl2", "lwjgl34"}) {
+            for (String d : new String[]{"lwjgl", "lwjgl2", "lwjgl34"}) {
                 Jre.wipe(new File(files, d));
-                unzip(c, "pecas/" + d + ".zip.xz", new File(files, d));
+                unzip(c, "pecas/" + d + (d.equals("lwjgl34") ? "-" + cpu(c) : "") + ".zip.xz", new File(files, d));
             }
-            font(new File(files, "jre8/lib/fonts"));
             Worlds.write(mark, stamp);
         }
     }
 
     /** O Java 8 vem sem letras, e até a 1.5.2 o jogo não abre sem ao menos uma: empresta a do Android. */
-    private static void font(File to) throws IOException {
+    static void font(File to) throws IOException {
         File from = new File("/system/fonts/Roboto-Regular.ttf");
         if (!from.isFile()) {
             File[] l = new File("/system/fonts").listFiles((d, n) -> n.endsWith(".ttf"));

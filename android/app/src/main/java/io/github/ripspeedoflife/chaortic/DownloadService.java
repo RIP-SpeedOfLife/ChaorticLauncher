@@ -119,7 +119,7 @@ public final class DownloadService extends Service {
         j.install(t.version());
         org.json.JSONObject meta = new org.json.JSONObject(Installer.read(Mojang.jsonFile(root, mc)));
         if (Launch.playable(meta)) {
-            if (Jre.need(meta) > 8) step = "Java " + Jre.need(meta);
+            step = "Java " + Jre.need(meta);
             Jre.install(j, getFilesDir(), Jre.need(meta), Machine.cpu(this));
         }
         if (!loader.isEmpty()) {
