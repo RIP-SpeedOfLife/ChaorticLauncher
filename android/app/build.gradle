@@ -21,8 +21,8 @@ android {
         applicationId 'io.github.ripspeedoflife.chaortic'
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName '0.6.0-teste'
+        versionCode 8
+        versionName '0.6.1-teste'
         ndk { abiFilters(*abis) }
     }
     testOptions.unitTests.includeAndroidResources = true

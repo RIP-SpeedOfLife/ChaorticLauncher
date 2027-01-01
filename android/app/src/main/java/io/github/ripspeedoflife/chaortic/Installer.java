@@ -40,7 +40,12 @@ class Installer {
         void at(long done, long total);
     }
 
-    private static final int THREADS = 4;
+    private static final int THREADS = 12;              // são milhares de arquivos pequenos
+
+    static {
+        System.setProperty("http.maxConnections", "" + THREADS);        // conexões guardadas para o próximo arquivo
+    }
+
     private final File root;
     final Progress progress;
     private volatile boolean stop;
@@ -136,7 +141,7 @@ class Installer {
             check();
             long got = 0;
             try {
-                HttpURLConnection c = open(i.url());
+                HttpURLConnection c = open(i.url());        // sem disconnect: lida até o fim, a conexão serve ao próximo
                 MessageDigest md = MessageDigest.getInstance("SHA-1");
                 try (InputStream in = c.getInputStream(); FileOutputStream o = new FileOutputStream(part)) {
                     byte[] b = new byte[32768];
@@ -147,8 +152,6 @@ class Installer {
                         got += r;
                         if (total > 0) progress.at(done.addAndGet(r), total);
                     }
-                } finally {
-                    c.disconnect();
                 }
                 if (!i.sha1().isEmpty() && !hex(md.digest()).equals(i.sha1())) throw new IOException("sha1");
                 if (out.exists() && !out.delete()) throw new IOException(out.getPath());
