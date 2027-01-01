@@ -21,7 +21,7 @@ sobre o cadastro do app: https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.v
 
 Texto para usar no pedido:
 
-> Chaortic Launcher is a free, open source (MIT) launcher for Minecraft: Java Edition.
+> Chaortic Launcher is a free, open source (GPLv3) launcher for Minecraft: Java Edition.
 > Source: https://github.com/RIP-SpeedOfLife/ChaorticLauncher
 > Players sign in with their own Microsoft account using the OAuth 2.0 device code flow, on Microsoft's website. The
 > launcher never sees the password. We only request XboxLive.signin and offline_access, to get the player's Minecraft

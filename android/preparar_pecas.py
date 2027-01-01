@@ -6,6 +6,7 @@ import hashlib
 import io
 import lzma
 import os
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -79,6 +80,19 @@ def velho(src, rt):
         for to, f in (("1-lwjglx.jar", "lwjglx.jar"), ("lwjgl-openal.jar", "openal.jar"))]
 
 
+def licenses(src):
+    """Os textos das licenças e os nossos consertos vão dentro do app, junto das peças."""
+    to = os.path.join(HERE, "app", "pecas", "comum", "assets", "licencas")
+    shutil.rmtree(to, ignore_errors=True)
+    os.makedirs(to)
+    files = [os.path.join(HERE, "PECAS.md"), os.path.join(HERE, "..", "LICENSE"), *glob.glob(os.path.join(HERE, "remendos", "*.patch")),
+             os.path.join(src, "fontes", "sfpew", "COPYING"), os.path.join(src, "fontes", "sfpew", "COPYING.LESSER")]
+    for a in ("lwjgl-3.3.3-natives-release", "openal-soft-release", "MobileGlues-release"):
+        files += glob.glob(os.path.join(src, "out", a, "assets", "licenses", "*"))
+    for f in files:
+        shutil.copyfile(f, os.path.join(to, os.path.basename(f)))
+
+
 def common(src):
     """O que é igual em todo aparelho."""
     data = open(os.path.join(src, "jre", "jre8-arm64.tar.xz"), "rb").read()
@@ -95,6 +109,7 @@ def common(src):
 
 
 def main(src, ndk, abi="arm64-v8a"):
+    licenses(src)
     common(src)
     out = os.path.join(HERE, "app", "pecas", abi)
     os.makedirs(out + "/assets/pecas", exist_ok=True)
