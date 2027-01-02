@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+void chaos_stack_fix(void); // pilha.c, do app
 static int n, out;
 static char **a;
 
@@ -14,6 +15,7 @@ static int start(void) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <argum
     if (fdsan) fdsan(0);
     void *lib = dlopen(a[1], RTLD_NOW | RTLD_GLOBAL);
     if (!lib) { puts(dlerror()); return 1; }
+    chaos_stack_fix();
     jint (*create)(JavaVM **, JNIEnv **, void *) = (void *) dlsym(lib, "JNI_CreateJavaVM");
     JavaVMOption o[16];
     int i = 2, k = 0;

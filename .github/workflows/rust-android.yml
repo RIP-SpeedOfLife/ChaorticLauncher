@@ -23,7 +23,7 @@ jobs:
           cp rust/target/x86_64-linux-android/release/libchaortic_rust.so p/x86_64/
           cp rust/target/i686-linux-android/release/libchaortic_rust.so p/x86/
           for a in x86_64:x86_64 x86:i686; do cp "$B/../sysroot/usr/lib/${a#*:}-linux-android/libc++_shared.so" "p/${a%:*}/"; done
-          "$B/i686-linux-android24-clang" -O1 -o p/x86/abre_java rust/testes/abre_java.c -ldl
+          "$B/i686-linux-android24-clang" -O1 -o p/x86/abre_java rust/testes/abre_java.c android/app/src/main/jni/pilha.c -ldl
           javac -nowarn --release 8 -d p/saida rust/testes/Prova.java && cp rust/testes/android.sh p/
           for j in 8-x86_64 21-x86_64 25-x86_64 8-x86 21-x86; do
             v=${j%-*}; mkdir "p/jre$j"
