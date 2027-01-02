@@ -1,0 +1,24 @@
+// Abre o Java pela biblioteca, como o app faz: o "java" de 32 bits do Java 8 nao roda em Android novo.
+#include <dlfcn.h>
+#include <jni.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(int n, char **a) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <argumento>
+    void *lib = dlopen(a[1], RTLD_NOW | RTLD_GLOBAL);
+    if (!lib) { puts(dlerror()); return 1; }
+    jint (*create)(JavaVM **, JNIEnv **, void *) = (void *) dlsym(lib, "JNI_CreateJavaVM");
+    JavaVMOption o[16];
+    int i = 2, k = 0;
+    for (; i < n && strcmp(a[i], "--"); i++) if (k < 16) o[k++] = (JavaVMOption){a[i], NULL};
+    if (i + 2 >= n) return 2;
+    JavaVM *vm; JNIEnv *e;
+    JavaVMInitArgs args = {JNI_VERSION_1_6, k, o, JNI_FALSE};
+    if (create(&vm, &e, &args)) { puts("o Java nao abriu"); return 3; }
+    jclass c = (*e)->FindClass(e, a[i + 1]);
+    jobjectArray s = (*e)->NewObjectArray(e, 1, (*e)->FindClass(e, "java/lang/String"), (*e)->NewStringUTF(e, a[i + 2]));
+    if (c) (*e)->CallStaticVoidMethod(e, c, (*e)->GetStaticMethodID(e, c, "main", "([Ljava/lang/String;)V"), s);
+    if ((*e)->ExceptionCheck(e)) { (*e)->ExceptionDescribe(e); return 4; }
+    (*vm)->DestroyJavaVM(vm);
+    return 0;
+}
