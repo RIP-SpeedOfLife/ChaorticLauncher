@@ -126,6 +126,7 @@
       <a href="#prints" data-t="nav_shots">Telas</a>
       <a href="#baixar" data-t="nav_download">Baixar</a>
       <a href="#beta">Beta</a>
+      <a href="versions.html" data-t="nav_old">Versões antigas</a>
       <a href="#duvidas" data-t="nav_faq">Dúvidas</a>
       <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher">GitHub</a>
     </nav>
@@ -223,8 +224,8 @@
           </div>
         </div>
       </div>
-      <p class="small" style="margin-top:18px"><span data-t="all_rel">Todas as versões e arquivos:</span>
-        <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases">github.com/RIP-SpeedOfLife/ChaorticLauncher/releases</a></p>
+      <p class="small" style="margin-top:18px">🕘 <span data-t="all_rel">Quer uma versão específica?</span>
+        <a href="versions.html" data-t="nav_old">Versões antigas</a></p>
     </div>
   </section>
 
@@ -260,7 +261,15 @@
           <p class="small" style="margin:0" id="ios-data" hidden>🔄 <span data-t="upd">Última atualização:</span> <b></b></p>
           <div class="btns">
             <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-beta/ChaorticLauncher-ios.ipa" data-t="i_btn">Baixar a mais recente (.ipa)</a>
-            <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/issues/new/choose" data-t="b_report">Contar como foi</a>
+            <a class="btn ghost" href="ios-report.html" data-t="b_report">Contar como foi</a>
+            <a class="btn ghost" href="versions.html#ios" data-t="nav_old">Versões antigas</a>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--gold)">
+          <h3>📱 <span data-t="r_t">Tem iPhone? Precisamos de você</span></h3>
+          <p data-t="r_p">A equipe não tem iPhone. Só quem testa de verdade mostra o que funciona, então conte como foi, mesmo se deu tudo certo. São perguntas rápidas: modelo, versão do iOS, até onde o jogo chegou e o que apareceu. Cada relato é conferido antes da próxima correção.</p>
+          <div class="btns">
+            <a class="btn gold" href="ios-report.html" data-t="r_b">Contar como foi no iPhone</a>
           </div>
         </div>
         <div class="card">
@@ -268,6 +277,7 @@
           <p data-t="b_help">Conte o modelo do aparelho, a versão do jogo, quantos FPS deu e o que deu errado. Se o jogo fechar, toque em "Mandar registro" no app e anexe o arquivo. Ele pode mostrar o seu nick, e o aviso no GitHub é público.</p>
           <p data-t="b_up">Para atualizar, instale o .apk novo por cima. Desinstalar o app apaga os mundos dele.</p>
           <div class="btns">
+            <a class="btn ghost" href="versions.html#android" data-t="nav_old">Versões antigas</a>
             <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues/new?title=%5BAndroid%20beta%5D%20" data-t="b_report_a">Contar como foi no Android</a>
           </div>
         </div>
@@ -329,8 +339,11 @@ const T = {
     i3: "Before playing, turn on JIT with <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> or SideStore. Without it Apple doesn't let Java run.",
     i_note: "Nobody on the team owns an iPhone: we only tested in Apple's simulator. There, Minecraft 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1 and 1.21.4 entered a world. 1.21.11 and 26.x still show a black screen or close: use 1.21.4 or older. It may not work on iOS 26 and later. Tell us what happens. The Microsoft sign-in comes from Amethyst and uses the official launcher's ID; it may stop working.",
     i_btn: "Download the latest (.ipa)",
+    r_t: "Got an iPhone? We need you",
+    r_p: "Nobody on the team owns an iPhone. Only real testers can show what works, so tell us how it went, even if everything was fine. Quick questions: model, iOS version, how far the game got and what showed up. Every report is checked before the next fix.",
+    r_b: "Tell us how it ran on iPhone",
     dl_android: "Try it on Android (beta)", dl_ios: "Try it on iPhone (beta)",
-    nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
+    nav_old: "Old versions", nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
     h1a: "Chaos", h1b: "and", h1c: "light", h1d: "in every block.",
     lead: "A free and open-source Minecraft launcher: separate instances, FPS mods in 1 click, servers with your friends and a full datapack editor.",
     dl_generic: "Download", dl_win: "Download for Windows", dl_mac: "Download for Mac", dl_linux: "Download for Linux",
@@ -353,7 +366,7 @@ const T = {
     m1: "Download the .dmg for your Mac (Apple chip M1/M2/M3/M4 or Intel) and drag the app to Applications.", m2: "The first time, right-click the app → Open → Open (the app isn't signed by Apple).",
     m_arm: "Apple chip (.dmg)", m_zip: "Script installer (.zip)",
     l1: "Download and extract the .tar.gz.", l2: "In the folder, run <code>bash instalar.sh</code>. Works on any distro, even SteamOS, Silverblue and Alpine.", l3: "Open it from the app menu.",
-    l_btn: "Download (.tar.gz)", all_rel: "All versions and files:",
+    l_btn: "Download (.tar.gz)", all_rel: "Looking for a specific version?",
     faq_title: "FAQ",
     q1: "Do I need to own Minecraft?", a1: "To play with your original account (skin, premium servers, Realms), yes: you sign in on Microsoft's website and the launcher never sees your password. Without an account you can play offline in singleplayer and LAN.",
     q2: "Why does Windows/Mac warn that the app is unknown?", a2: "Code signing is expensive and Chaortic is a free project. The code is open on GitHub for anyone to check. Only download it from this site or from GitHub.",
@@ -385,8 +398,11 @@ const T = {
     i3: "Antes de jugar, activa el JIT con <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> o SideStore. Sin eso Apple no deja que Java funcione.",
     i_note: "Nadie del equipo tiene iPhone: solo probamos en el simulador de Apple. Ahí, Minecraft 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1 y 1.21.4 entró en un mundo. La 1.21.11 y las 26.x todavía se quedan en negro o se cierran: usa la 1.21.4 o una anterior. Puede no funcionar en iOS 26 o más nuevo. Cuéntanos qué pasa. El inicio de sesión de Microsoft viene de Amethyst y usa la identificación del launcher oficial; puede dejar de funcionar.",
     i_btn: "Descargar la más reciente (.ipa)",
+    r_t: "¿Tienes un iPhone? Te necesitamos",
+    r_p: "Nadie del equipo tiene iPhone. Solo quien prueba de verdad muestra lo que funciona, así que cuenta cómo fue, aunque todo haya salido bien. Son preguntas rápidas: modelo, versión de iOS, hasta dónde llegó el juego y qué apareció. Cada informe se revisa antes de la próxima corrección.",
+    r_b: "Contar cómo fue en iPhone",
     dl_android: "Probar en Android (beta)", dl_ios: "Probar en iPhone (beta)",
-    nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
+    nav_old: "Versiones antiguas", nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
     h1a: "Caos", h1b: "y", h1c: "luz", h1d: "en cada bloque.",
     lead: "Un launcher de Minecraft gratis y de código abierto: instancias separadas, mods de FPS en 1 clic, servidores con amigos y un editor de datapacks completo.",
     dl_generic: "Descargar", dl_win: "Descargar para Windows", dl_mac: "Descargar para Mac", dl_linux: "Descargar para Linux",
@@ -409,7 +425,7 @@ const T = {
     m1: "Descarga el .dmg de tu Mac (chip Apple M1/M2/M3/M4 o Intel) y arrastra la app a Aplicaciones.", m2: "La primera vez, clic derecho en la app → Abrir → Abrir (la app no está firmada por Apple).",
     m_arm: "Chip Apple (.dmg)", m_zip: "Instalador por script (.zip)",
     l1: "Descarga y extrae el .tar.gz.", l2: "En la carpeta, ejecuta <code>bash instalar.sh</code>. Funciona en cualquier distro, incluso SteamOS, Silverblue y Alpine.", l3: "Ábrelo desde el menú de aplicaciones.",
-    l_btn: "Descargar (.tar.gz)", all_rel: "Todas las versiones y archivos:",
+    l_btn: "Descargar (.tar.gz)", all_rel: "¿Quieres una versión específica?",
     faq_title: "Dudas",
     q1: "¿Necesito tener Minecraft comprado?", a1: "Para jugar con tu cuenta original (skin, servidores premium, Realms), sí: el inicio de sesión es en la web de Microsoft y el launcher nunca ve tu contraseña. Sin cuenta puedes jugar offline en un jugador y LAN.",
     q2: "¿Por qué Windows/Mac avisa que la app es desconocida?", a2: "La firma digital es cara y Chaortic es un proyecto gratis. El código está abierto en GitHub para que cualquiera lo revise. Descárgalo solo de este sitio o de GitHub.",

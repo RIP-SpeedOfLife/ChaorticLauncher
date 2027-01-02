@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Old versions — Chaortic Launcher</title>
+<meta name="description" content="Every public version of the Chaortic Launcher, for Windows, Mac, Linux, Android and iPhone.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #0d0809; --panel: #160d0e; --card: #241618; --card-h: #2e1c1f;
+    --red: #c8141e; --red-h: #a00f17; --gold: #f5be14; --gold-h: #d9a40c;
+    --cream: #fff4c8; --muted: #b9a79c; --line: #3a2326;
+    --radius: 14px; --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+  /* topo */
+  header.top {
+    position: sticky; top: 0; z-index: 10; background: rgba(13, 8, 9, .92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--cream);
+           text-decoration: none; font-weight: 700; letter-spacing: .3px; }
+  .brand img { width: 30px; height: 30px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav.links a:hover { color: var(--cream); }
+  .lang { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 3px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 12px; padding: 14px 26px; font-weight: 700; font-size: 18px;
+    text-decoration: none; cursor: pointer; border: 0; transition: background .15s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: #1a0f05; }
+  .btn.gold:hover { background: var(--gold-h); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.red:hover { background: var(--red-h); }
+  .btn.ghost { background: transparent; color: var(--cream); font-size: 15px; padding: 10px 16px; font-weight: 600; border: 1px solid #5a3a3e; }
+  .btn.ghost:hover { background: var(--card-h); border-color: var(--gold); }
+  .small { color: var(--muted); font-size: 14px; }
+  .small { color: var(--muted); font-size: 14px; }
+  main { padding: 40px 0 56px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 0 0 8px; }
+  .aviso { border: 2px solid var(--gold); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; background: rgba(245,190,20,.1); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tabs button { background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit; padding: 10px 16px; border-radius: 10px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+  .rel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .rel h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 20px; margin: 0; }
+  .rel p { margin: 6px 0 14px; color: var(--muted); }
+  .badge { font-size: 12px; background: var(--gold); color: #1a0f05; border-radius: 6px; padding: 1px 7px; font-weight: 700; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  footer img { width: 120px; }
+
+  @media (max-width: 720px) { nav.links { display: none; } .lang { margin-left: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Chaortic Launcher</a>
+    <nav class="links">
+      <a href="./#baixar" data-t="nav_download"></a>
+      <a href="./#beta">Beta</a>
+      <a href="versions.html" data-t="title"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>🕘 <span data-t="title"></span></h1>
+    <p class="small" data-t="sub"></p>
+    <div class="aviso" data-t="warn"></div>
+    <div class="tabs" id="apps" role="group"></div>
+    <div id="list"></div>
+    <p class="small"><span data-t="gh"></span>
+      <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases">Windows, Mac, Linux, Android</a> ·
+      <a href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases">iPhone</a></p>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <img src="img/logo.png" alt="Chaortic Launcher" width="120" height="98">
+    <div data-t="foot"></div>
+  </div>
+</footer>
+<script>
+const T = {
+  pt: { title: "Versões antigas", nav_download: "Baixar", sub: "Todas as versões públicas do launcher, para quando você quiser uma específica.",
+    warn: "⚠ Versões antigas não recebem mais correções e podem ter erros já resolvidos. Antes de voltar para uma, guarde uma cópia dos seus mundos. No celular, o sistema pode recusar instalar uma versão mais antiga por cima, e desinstalar o app apaga os mundos dele.",
+    latest: "mais recente", fail: "Não deu para carregar a lista. Use os links do GitHub abaixo.", gh: "No GitHub:", foot: "Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang AB." },
+  en: { title: "Old versions", nav_download: "Download", sub: "Every public version of the launcher, for when you want a specific one.",
+    warn: "⚠ Old versions no longer get fixes and may have bugs that were already solved. Before going back to one, keep a copy of your worlds. On phones, the system may refuse to install an older version on top, and uninstalling the app deletes its worlds.",
+    latest: "latest", fail: "The list could not be loaded. Use the GitHub links below.", gh: "On GitHub:", foot: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB." },
+  es: { title: "Versiones antiguas", nav_download: "Descargar", sub: "Todas las versiones públicas del launcher, para cuando quieras una específica.",
+    warn: "⚠ Las versiones antiguas ya no reciben correcciones y pueden tener errores ya resueltos. Antes de volver a una, guarda una copia de tus mundos. En el móvil, el sistema puede negarse a instalar una versión más antigua encima, y desinstalar la app borra sus mundos.",
+    latest: "más reciente", fail: "No se pudo cargar la lista. Usa los enlaces de GitHub de abajo.", gh: "En GitHub:", foot: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB." }
+};
+const APPS = { windows: "🪟 Windows", mac: "🍎 Mac", linux: "🐧 Linux", android: "🤖 Android", ios: "📱 iPhone / iPad" };
+const ua = navigator.userAgent;
+let lang = "en", data = null, failed = false;
+let app = /android/i.test(ua) ? "android" : /iphone|ipad/i.test(ua) || (/mac/i.test(ua) && navigator.maxTouchPoints > 1) ? "ios"
+  : /mac/i.test(ua) ? "mac" : /linux|x11/i.test(ua) ? "linux" : "windows";
+if (APPS[location.hash.slice(1)]) app = location.hash.slice(1);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+function draw() {
+  const t = T[lang], list = document.getElementById("list"), apps = document.getElementById("apps");
+  document.title = t.title + " — Chaortic Launcher";
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  apps.replaceChildren(...Object.entries(APPS).map(([id, name]) => {
+    const b = el("button", "", name);
+    b.setAttribute("aria-pressed", id === app);
+    b.onclick = () => { app = id; history.replaceState(null, "", "#" + id); draw(); };
+    return b;
+  }));
+  if (!data) return list.replaceChildren(el("p", "small", failed ? t.fail : "…"));
+  list.replaceChildren(...data.releases.filter(r => r.app === app).map((r, i) => {
+    const box = el("div", "rel"), h = el("h2", "", r.version), b = el("div", "btns");
+    if (i === 0) h.append(el("span", "badge", t.latest));
+    h.append(el("span", "small", new Date(r.date + "T12:00").toLocaleDateString(lang === "pt" ? "pt-BR" : lang)));
+    for (const f of r.files) {
+      const a = el("a", "btn ghost", `${f.name} · ${Math.max(1, Math.round(f.size / 1048576))} MB`);
+      a.href = f.url;
+      b.append(a);
+    }
+    box.append(h, el("p", "", r.notes[lang]), b);
+    return box;
+  }));
+}
+function setLang(l) { lang = T[l] ? l : "en"; draw(); }
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  setLang(b.dataset.lang);
+  try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
+});
+let saved = null;
+try { saved = localStorage.getItem("chaortic_lang"); } catch (e) {}
+setLang(saved || "en");
+fetch("versions.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw r.status; return r.json(); })
+  .then(j => { data = j; }).catch(() => { failed = true; }).finally(draw);
+</script>
+</body>
+</html>

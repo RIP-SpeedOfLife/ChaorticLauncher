@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPhone test report — Chaortic Launcher</title>
+<meta name="description" content="Tell us how the Chaortic Launcher ran on your iPhone or iPad.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #0d0809; --panel: #160d0e; --card: #241618; --card-h: #2e1c1f;
+    --red: #c8141e; --red-h: #a00f17; --gold: #f5be14; --gold-h: #d9a40c;
+    --cream: #fff4c8; --muted: #b9a79c; --line: #3a2326;
+    --radius: 14px; --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+  /* topo */
+  header.top {
+    position: sticky; top: 0; z-index: 10; background: rgba(13, 8, 9, .92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--cream);
+           text-decoration: none; font-weight: 700; letter-spacing: .3px; }
+  .brand img { width: 30px; height: 30px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav.links a:hover { color: var(--cream); }
+  .lang { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 3px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 12px; padding: 14px 26px; font-weight: 700; font-size: 18px;
+    text-decoration: none; cursor: pointer; border: 0; font-family: inherit; transition: background .15s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: #1a0f05; }
+  .btn.gold:hover { background: var(--gold-h); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.red:hover { background: var(--red-h); }
+  .btn.ghost { background: transparent; color: var(--cream); font-size: 15px; padding: 10px 16px; font-weight: 600; border: 1px solid #5a3a3e; }
+  .btn.ghost:hover { background: var(--card-h); border-color: var(--gold); }
+  .small { color: var(--muted); font-size: 14px; }
+  .small { color: var(--muted); font-size: 14px; }
+  main { padding: 40px 0 56px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 0 0 8px; }
+  .aviso { border: 2px solid var(--gold); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; background: rgba(245,190,20,.1); }
+  form { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: grid; gap: 18px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  label, legend { font-weight: 600; } label small { display: block; font-weight: 400; color: var(--muted); }
+  input, select, textarea { width: 100%; margin-top: 6px; background: #120a0b; color: var(--cream); border: 1px solid #5a3a3e; border-radius: 10px; padding: 11px 12px; font: inherit; }
+  :is(input, select, textarea):focus-visible, .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  textarea { min-height: 110px; resize: vertical; }
+  .done { color: var(--gold); min-height: 1.6em; margin: 0; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tabs button { background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit; padding: 10px 16px; border-radius: 10px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+  .rel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .rel h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 20px; margin: 0; }
+  .rel p { margin: 6px 0 14px; color: var(--muted); }
+  .badge { font-size: 12px; background: var(--gold); color: #1a0f05; border-radius: 6px; padding: 1px 7px; font-weight: 700; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  footer img { width: 120px; }
+
+  @media (max-width: 720px) { nav.links { display: none; } .lang { margin-left: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Chaortic Launcher</a>
+    <nav class="links">
+      <a href="./#baixar" data-t="nav_download"></a>
+      <a href="./#beta">Beta</a>
+      <a href="versions.html" data-t="nav_old"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap" style="max-width:820px">
+    <h1>📱 <span data-t="title"></span></h1>
+    <p class="small" data-t="sub"></p>
+    <form id="f">
+      <div class="two">
+        <label><span data-t="device"></span><input name="device" required maxlength="60" placeholder="iPhone 15 / iPad Air 5"></label>
+        <label><span data-t="ios"></span><input name="ios" required maxlength="20" placeholder="18.1"></label>
+        <label><span data-t="app"></span><input name="app" required maxlength="20" placeholder="0.2.0"></label>
+        <label><span data-t="mc"></span><input name="mc" required maxlength="40" placeholder="1.20.1 + Fabric"></label>
+        <label><span data-t="install"></span><select name="install" required></select></label>
+        <label><span data-t="jit"></span><select name="jit" required></select></label>
+      </div>
+      <label><span data-t="reached"></span><select name="reached" required></select></label>
+      <div class="two">
+        <label><span data-t="fps"></span><input name="fps" maxlength="30" placeholder="30"></label>
+        <label><span data-t="again"></span><select name="again" required></select></label>
+      </div>
+      <label><span data-t="what"></span><textarea name="what" required maxlength="3000"></textarea></label>
+      <p class="small" data-t="log" style="margin:0"></p>
+      <div class="btns">
+        <button class="btn gold" value="github" data-t="send"></button>
+        <button class="btn ghost" value="copy" data-t="copy"></button>
+      </div>
+      <p class="done" id="done" role="status"></p>
+      <p class="small" data-t="public" style="margin:0"></p>
+    </form>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <img src="img/logo.png" alt="Chaortic Launcher" width="120" height="98">
+    <div data-t="foot"></div>
+  </div>
+</footer>
+<script>
+const T = {
+  pt: { title: "Conte como foi no iPhone", nav_download: "Baixar", nav_old: "Versões antigas",
+    sub: "A equipe não tem iPhone, então é o seu relato que mostra o que funciona de verdade. Conte também se deu tudo certo. Leva 1 minuto.",
+    device: "Modelo do aparelho", ios: "Versão do iOS", app: "Versão do Chaortic", mc: "Versão do Minecraft (e mods)", install: "Como instalou", jit: "Como ligou o JIT",
+    reached: "Até onde chegou", fps: "FPS (se souber)", again: "Acontece sempre?", what: "O que aconteceu? Conte o que tocou antes e o aviso que apareceu.",
+    log: "Ajuda muito: se o jogo fechou, abra o app, vá em Ajustes, toque em enviar o registro e anexe o arquivo junto do relato.",
+    send: "Enviar pelo GitHub", copy: "Copiar o texto", copied: "Copiado! Cole para quem te passou o app.", opened: "Abri o GitHub em outra aba. Anexe o registro e confirme lá.", nocopy: "Não deu para copiar. Use o botão do GitHub.",
+    public: "O GitHub pede uma conta grátis e o relato fica público: não escreva senha, e-mail nem nome completo. Nada é enviado antes de você confirmar.",
+    installs: ["", "SideStore", "AltStore", "TrollStore", "LiveContainer", "Outro"], jits: ["", "Embutido no Chaortic", "StikDebug", "TrollStore", "Outro", "Não consegui ligar"],
+    steps: ["", "Não instalou", "Instalou, mas o app fecha ao abrir", "O app abriu, mas não baixou o jogo", "Baixou, mas o JIT não ligou", "O jogo fechou antes do menu", "Ficou com a tela preta", "Chegou ao menu do jogo", "Entrou em um mundo e deu para jogar"],
+    agains: ["", "Sempre", "Às vezes", "Só uma vez", "Deu tudo certo"], foot: "Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang AB." },
+  en: { title: "Tell us how it ran on your iPhone", nav_download: "Download", nav_old: "Old versions",
+    sub: "Nobody on the team owns an iPhone, so your report is what shows what really works. Tell us if everything went fine, too. It takes 1 minute.",
+    device: "Device model", ios: "iOS version", app: "Chaortic version", mc: "Minecraft version (and mods)", install: "How you installed it", jit: "How you turned JIT on",
+    reached: "How far it got", fps: "FPS (if you know)", again: "Does it always happen?", what: "What happened? Tell us what you tapped before and the message that showed up.",
+    log: "This helps a lot: if the game closed, open the app, go to Settings, tap send log and attach the file to your report.",
+    send: "Send on GitHub", copy: "Copy the text", copied: "Copied! Paste it to whoever gave you the app.", opened: "GitHub opened in another tab. Attach the log and confirm there.", nocopy: "Could not copy. Use the GitHub button.",
+    public: "GitHub needs a free account and the report is public: don't write passwords, e-mails or your full name. Nothing is sent before you confirm.",
+    installs: ["", "SideStore", "AltStore", "TrollStore", "LiveContainer", "Other"], jits: ["", "Built into Chaortic", "StikDebug", "TrollStore", "Other", "Could not turn it on"],
+    steps: ["", "Did not install", "Installed, but the app closes when opened", "The app opened, but the game did not download", "Downloaded, but JIT did not turn on", "The game closed before the menu", "Stuck on a black screen", "Reached the game menu", "Entered a world and could play"],
+    agains: ["", "Always", "Sometimes", "Only once", "Everything worked"], foot: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB." },
+  es: { title: "Cuenta cómo fue en tu iPhone", nav_download: "Descargar", nav_old: "Versiones antiguas",
+    sub: "Nadie del equipo tiene iPhone, así que tu informe muestra lo que funciona de verdad. Cuenta también si todo salió bien. Tarda 1 minuto.",
+    device: "Modelo del aparato", ios: "Versión de iOS", app: "Versión de Chaortic", mc: "Versión de Minecraft (y mods)", install: "Cómo la instalaste", jit: "Cómo activaste el JIT",
+    reached: "Hasta dónde llegó", fps: "FPS (si lo sabes)", again: "¿Pasa siempre?", what: "¿Qué pasó? Cuenta qué tocaste antes y el aviso que apareció.",
+    log: "Ayuda mucho: si el juego se cerró, abre la app, ve a Ajustes, toca enviar el registro y adjunta el archivo al informe.",
+    send: "Enviar por GitHub", copy: "Copiar el texto", copied: "¡Copiado! Pégaselo a quien te pasó la app.", opened: "Abrí GitHub en otra pestaña. Adjunta el registro y confirma allí.", nocopy: "No se pudo copiar. Usa el botón de GitHub.",
+    public: "GitHub pide una cuenta gratis y el informe es público: no escribas contraseñas, correos ni tu nombre completo. No se envía nada antes de que confirmes.",
+    installs: ["", "SideStore", "AltStore", "TrollStore", "LiveContainer", "Otro"], jits: ["", "Integrado en Chaortic", "StikDebug", "TrollStore", "Otro", "No pude activarlo"],
+    steps: ["", "No se instaló", "Se instaló, pero la app se cierra al abrir", "La app abrió, pero no descargó el juego", "Descargó, pero el JIT no se activó", "El juego se cerró antes del menú", "Se quedó en negro", "Llegó al menú del juego", "Entró en un mundo y se pudo jugar"],
+    agains: ["", "Siempre", "A veces", "Solo una vez", "Todo salió bien"], foot: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB." }
+};
+const f = document.getElementById("f"), lists = { install: "installs", jit: "jits", reached: "steps", again: "agains" };
+let lang = "en";
+function setLang(l) {
+  lang = T[l] ? l : "en";
+  const t = T[lang];
+  document.title = t.title + " — Chaortic Launcher";
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  for (const [name, key] of Object.entries(lists)) {
+    const s = f.elements[name], at = s.value;
+    s.replaceChildren(...t[key].map((x, i) => new Option(x, i || "")));
+    s.value = at;
+  }
+}
+// o relato sai sempre igual, em ingles, para dar para comparar e procurar
+function report() {
+  const v = n => lists[n] ? T.en[lists[n]][f.elements[n].value] : f.elements[n].value.trim();
+  const step = Number(f.elements.reached.value);
+  const rows = [["Device", "device"], ["iOS", "ios"], ["Chaortic", "app"], ["Minecraft", "mc"], ["Installed with", "install"], ["JIT", "jit"], ["Reached", "reached"], ["FPS", "fps"], ["Happens", "again"]];
+  return { title: `[iPhone] ${v("mc")} on ${v("device")}, iOS ${v("ios")}: ${v("reached")}`,
+    body: rows.map(([k, n]) => `- **${k}:** ${v(n) || "-"}${n === "reached" ? ` (${step}/8)` : ""}`).join("\n") + "\n\n" + v("what") };
+}
+f.addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = T[lang], r = report(), done = document.getElementById("done");
+  if (e.submitter && e.submitter.value === "copy") {
+    try { await navigator.clipboard.writeText(r.title + "\n\n" + r.body); done.textContent = t.copied; } catch (x) { done.textContent = t.nocopy; }
+    return;
+  }
+  done.textContent = t.opened;
+  window.open("https://github.com/RIP-SpeedOfLife/ChaorticLauncher/issues/new?title=" + encodeURIComponent(r.title) + "&body=" + encodeURIComponent(r.body + "\n\n**Log:** "), "_blank", "noopener");
+});
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  setLang(b.dataset.lang);
+  try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
+});
+// o app abre esta pagina com modelo e versoes ja preenchidos; o que vem depois do # nao sai do aparelho
+const given = new URLSearchParams(location.hash.slice(1));
+let saved = null;
+try { saved = localStorage.getItem("chaortic_lang"); } catch (e) {}
+setLang(given.get("lang") || saved || "en");
+for (const n of ["device", "ios", "app", "mc", "jit"]) if (given.get(n)) f.elements[n].value = given.get(n).slice(0, 60);
+</script>
+</body>
+</html>

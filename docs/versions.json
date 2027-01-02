@@ -1,0 +1,172 @@
+{
+ "latest": {
+  "windows": "2.2.5",
+  "mac": "2.1.0",
+  "linux": "2.1.0",
+  "android": "0.7.0",
+  "ios": "0.1.0"
+ },
+ "releases": [
+  {
+   "app": "windows",
+   "version": "2.2.5",
+   "date": "2026-12-31",
+   "notes": {
+    "pt": "Abre instâncias do TLauncher, acompanha a mudança do Horizon e corrige downloads em alguns PCs.",
+    "en": "Opens TLauncher instances, follows the Horizon change and fixes downloads on some PCs.",
+    "es": "Abre instancias de TLauncher, acompaña el cambio de Horizon y corrige descargas en algunas PC."
+   },
+   "files": [
+    {
+     "name": "Setup (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.2.5/ChaorticLauncher-Setup-Windows.exe",
+     "size": 45199738
+    },
+    {
+     "name": "Portable (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.2.5/ChaorticLauncher-Portable-Windows.exe",
+     "size": 23764999
+    }
+   ]
+  },
+  {
+   "app": "windows",
+   "version": "2.2.0",
+   "date": "2026-12-31",
+   "notes": {
+    "pt": "Chegaram Mundos (mapa e vista 3D), Laboratório, Oficina de mods e Otimizar Minecraft. O login pelo Horizon novo não funciona nesta.",
+    "en": "Added Worlds (map and 3D view), Lab, Mod workshop and Optimize Minecraft. Sign-in through the new Horizon does not work in this one.",
+    "es": "Llegaron Mundos (mapa y vista 3D), Laboratorio, Taller de mods y Optimizar Minecraft. El inicio de sesión con el Horizon nuevo no funciona en esta."
+   },
+   "files": [
+    {
+     "name": "Setup (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.2.0/ChaorticLauncher-Setup-Windows.exe",
+     "size": 44909846
+    },
+    {
+     "name": "Portable (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.2.0/ChaorticLauncher-Portable-Windows.exe",
+     "size": 23607231
+    }
+   ]
+  },
+  {
+   "app": "windows",
+   "version": "2.1.0",
+   "date": "2026-12-14",
+   "notes": {
+    "pt": "Primeira versão pública: três idiomas e editor de datapacks. Mais simples, sem Mundos nem Oficina de mods.",
+    "en": "First public version: three languages and the datapack editor. Simpler, without Worlds or the Mod workshop.",
+    "es": "Primera versión pública: tres idiomas y editor de datapacks. Más simple, sin Mundos ni Taller de mods."
+   },
+   "files": [
+    {
+     "name": "Setup (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-Setup-Windows.exe",
+     "size": 43292630
+    },
+    {
+     "name": "Portable (.exe)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-Portable-Windows.exe",
+     "size": 22084315
+    }
+   ]
+  },
+  {
+   "app": "mac",
+   "version": "2.1.0",
+   "date": "2026-12-14",
+   "notes": {
+    "pt": "Primeira versão para Mac. Ainda é a mais recente.",
+    "en": "First Mac version. Still the latest.",
+    "es": "Primera versión para Mac. Sigue siendo la más reciente."
+   },
+   "files": [
+    {
+     "name": "Apple Silicon (.dmg)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-mac-apple-silicon.dmg",
+     "size": 20910105
+    },
+    {
+     "name": "Intel (.dmg)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-mac-intel.dmg",
+     "size": 21798368
+    },
+    {
+     "name": "Script (.zip)",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-mac.zip",
+     "size": 1343317
+    }
+   ]
+  },
+  {
+   "app": "linux",
+   "version": "2.1.0",
+   "date": "2026-12-14",
+   "notes": {
+    "pt": "Primeira versão para Linux. Ainda é a mais recente.",
+    "en": "First Linux version. Still the latest.",
+    "es": "Primera versión para Linux. Sigue siendo la más reciente."
+   },
+   "files": [
+    {
+     "name": ".tar.gz",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/v2.1.0/ChaorticLauncher-linux.tar.gz",
+     "size": 1055280
+    }
+   ]
+  },
+  {
+   "app": "android",
+   "version": "0.7.0",
+   "date": "2027-01-01",
+   "notes": {
+    "pt": "Primeiro beta público: 64 e 32 bits, com loja de mods do Modrinth.",
+    "en": "First public beta: 64 and 32-bit, with the Modrinth mod store.",
+    "es": "Primera beta pública: 64 y 32 bits, con la tienda de mods de Modrinth."
+   },
+   "files": [
+    {
+     "name": ".apk",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/android-v0.7.0/ChaorticLauncher-android.apk",
+     "size": 23240957
+    }
+   ]
+  },
+  {
+   "app": "ios",
+   "version": "0.1.0",
+   "date": "2027-01-02",
+   "notes": {
+    "pt": "Corrige o travamento da 1.21.6 em diante. Precisa do StikDebug para ligar o JIT.",
+    "en": "Fixes the freeze on 1.21.6 and newer. Needs StikDebug to turn JIT on.",
+    "es": "Corrige el bloqueo desde la 1.21.6. Necesita StikDebug para activar el JIT."
+   },
+   "files": [
+    {
+     "name": ".ipa",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-v0.1.0-2/ChaorticLauncher-ios.ipa",
+     "size": 203574161
+    }
+   ]
+  },
+  {
+   "app": "ios",
+   "version": "0.1.0",
+   "date": "2027-01-01",
+   "notes": {
+    "pt": "Primeiro beta do iPhone e iPad. Trava no Minecraft 1.21.6 em diante.",
+    "en": "First iPhone and iPad beta. Freezes on Minecraft 1.21.6 and newer.",
+    "es": "Primera beta de iPhone y iPad. Se bloquea en Minecraft 1.21.6 y posteriores."
+   },
+   "files": [
+    {
+     "name": ".ipa",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-v0.1.0/ChaorticLauncher-ios.ipa",
+     "size": 187376978
+    }
+   ]
+  }
+ ]
+}
