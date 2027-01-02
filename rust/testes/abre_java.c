@@ -1,10 +1,14 @@
 // Abre o Java pela biblioteca, como o app faz: o "java" de 32 bits do Java 8 nao roda em Android novo.
 #include <dlfcn.h>
 #include <jni.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <string.h>
 
-int main(int n, char **a) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <argumento>
+static int n, out;
+static char **a;
+
+static int start(void) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <argumento>
     // o Java 8 fecha um arquivo de um jeito que o Android novo proibe; o app tambem desliga essa checagem
     void (*fdsan)(int) = (void (*)(int)) dlsym(RTLD_DEFAULT, "android_fdsan_set_error_level");
     if (fdsan) fdsan(0);
@@ -24,4 +28,14 @@ int main(int n, char **a) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <ar
     if ((*e)->ExceptionCheck(e)) { (*e)->ExceptionDescribe(e); return 4; }
     (*vm)->DestroyJavaVM(vm);
     return 0;
+}
+
+static void *run(void *unused) { out = start(); return NULL; }
+
+int main(int argc, char **argv) { // na thread principal esse Java cai; o app tambem usa uma so para ele
+    n = argc; a = argv;
+    pthread_attr_t at; pthread_t th;
+    pthread_attr_init(&at); pthread_attr_setstacksize(&at, 8 << 20);
+    pthread_create(&th, &at, run, NULL); pthread_join(th, NULL);
+    return out;
 }
