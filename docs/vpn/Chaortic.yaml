@@ -1,0 +1,12 @@
+# Chaortic Launcher: rede que liga o aparelho a ele mesmo, para o JIT. O resto da internet segue direto.
+# Loopback network for JIT. Everything else goes out directly, through no server.
+mode: rule
+tun:
+  enable: true
+  loopback-address:
+    - 10.7.0.1
+proxies:
+  - name: Local Direct
+    type: direct
+rules:
+  - MATCH,DIRECT

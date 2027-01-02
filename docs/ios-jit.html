@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIT on iPhone and iPad — Chaortic Launcher</title>
+<meta name="description" content="How to turn on JIT in Chaortic Launcher on iPhone and iPad, step by step.">
+<link rel="icon" href="img/icon.png">
+<style>
+  :root {
+    --bg: #0d0809; --panel: #160d0e; --card: #241618; --card-h: #2e1c1f;
+    --red: #c8141e; --red-h: #a00f17; --gold: #f5be14; --gold-h: #d9a40c;
+    --cream: #fff4c8; --muted: #b9a79c; --line: #3a2326;
+    --radius: 14px; --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 40px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  a { color: var(--gold); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 20px; }
+
+  /* topo */
+  header.top {
+    position: sticky; top: 0; z-index: 10; background: rgba(13, 8, 9, .92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; gap: 18px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--cream);
+           text-decoration: none; font-weight: 700; letter-spacing: .3px; }
+  .brand img { width: 30px; height: 30px; }
+  nav.links { display: flex; gap: 18px; margin-left: auto; }
+  nav.links a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav.links a:hover { color: var(--cream); }
+  .lang { display: flex; gap: 4px; background: var(--card); border-radius: 10px; padding: 3px; }
+  .lang button {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 12px; padding: 14px 26px; font-weight: 700; font-size: 18px;
+    text-decoration: none; cursor: pointer; border: 0; transition: background .15s, transform .15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.gold { background: var(--gold); color: #1a0f05; }
+  .btn.gold:hover { background: var(--gold-h); }
+  .btn.red { background: var(--red); color: #fff; }
+  .btn.red:hover { background: var(--red-h); }
+  .btn.ghost { background: transparent; color: var(--cream); font-size: 15px; padding: 10px 16px; font-weight: 600; border: 1px solid #5a3a3e; }
+  .btn.ghost:hover { background: var(--card-h); border-color: var(--gold); }
+  .small { color: var(--muted); font-size: 14px; }
+  .small { color: var(--muted); font-size: 14px; }
+  main { padding: 40px 0 56px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 0 0 8px; }
+  .aviso { border: 2px solid var(--gold); border-radius: var(--radius); padding: 14px 18px; margin: 20px 0; background: rgba(245,190,20,.1); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .tabs button { background: var(--card); color: var(--muted); border: 1px solid var(--line); font: inherit; padding: 10px 16px; border-radius: 10px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+  .rel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 12px; }
+  .rel h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 20px; margin: 0; }
+  .rel p { margin: 6px 0 14px; color: var(--muted); }
+  .badge { font-size: 12px; background: var(--gold); color: #1a0f05; border-radius: 6px; padding: 1px 7px; font-weight: 700; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rel h2 { margin-bottom: 8px; }
+  .rel ol { margin: 0 0 12px; padding-left: 22px; }
+  .rel li { margin: 6px 0; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  footer img { width: 120px; }
+
+  @media (max-width: 720px) { nav.links { display: none; } .lang { margin-left: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="img/icon.png" alt="">Chaortic Launcher</a>
+    <nav class="links">
+      <a href="./#baixar" data-t="nav_download"></a>
+      <a href="./#beta">Beta</a>
+      <a href="versions.html" data-t="nav_old"></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button data-lang="pt">PT</button><button data-lang="en">EN</button><button data-lang="es">ES</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <h1>⚡ <span data-t="title"></span></h1>
+    <p class="small" data-t="sub"></p>
+    <div class="aviso" data-t="warn"></div>
+    <div class="rel"><h2>1. <span data-t="dev_h"></span></h2><p data-t="dev_p"></p></div>
+    <div class="rel"><h2>2. <span data-t="pair_h"></span></h2>
+      <p><b data-t="p27_h"></b> <span data-t="p27"></span></p>
+      <p><b data-t="p17_h"></b> <span data-t="p17"></span></p>
+      <ol><li data-t="p1"></li><li data-t="p2"></li><li data-t="p3"></li><li data-t="p4"></li></ol>
+      <div class="btns"><a class="btn ghost" href="https://iloader.app">iloader</a></div>
+    </div>
+    <div class="rel"><h2>3. <span data-t="vpn_h"></span></h2><p data-t="vpn_p"></p>
+      <ol><li data-t="v1"></li><li data-t="v2"></li><li data-t="v3"></li></ol>
+      <div class="btns"><a class="btn ghost" href="https://apps.apple.com/app/clash-mi/id6744321968">Clash Mi</a><a class="btn ghost" href="clashmi://install-config?url=https%3A%2F%2Frip-speedoflife.github.io%2FChaorticLauncher%2Fvpn%2FChaortic.yaml&name=Chaortic.yaml" data-t="v_btn"></a></div>
+    </div>
+    <div class="rel"><h2>4. <span data-t="play_h"></span></h2><p data-t="play_p"></p></div>
+    <div class="rel"><h2><span data-t="old_h"></span></h2><p data-t="old_p"></p></div>
+    <div class="btns"><a class="btn gold" href="ios-report.html" data-t="report"></a></div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <img src="img/logo.png" alt="Chaortic Launcher" width="120" height="98">
+    <div data-t="foot"></div>
+  </div>
+</footer>
+<script>
+const T = {
+  pt: { title: "JIT no iPhone e iPad", nav_download: "Baixar", nav_old: "Versões antigas",
+    sub: "O Java precisa do JIT para rodar. O Chaortic liga ele sozinho; este preparo é só na primeira vez.",
+    warn: "⚠ Precisa do iOS ou iPadOS 17.4 ou mais novo e do Chaortic 0.2.1 ou mais novo. Ainda não testamos em um aparelho de verdade: conte como foi.",
+    dev_h: "Modo de Desenvolvedor", dev_p: "No aparelho, abra Ajustes > Privacidade e Segurança > Modo de Desenvolvedor e ligue. Ele reinicia. A opção só aparece depois de instalar um app pelo SideStore, AltStore ou iloader.",
+    pair_h: "Pareamento", p27_h: "iOS 27 ou mais novo:", p27: "toque em Jogar e em “Parear neste aparelho”. Não precisa de computador.",
+    p17_h: "Do iOS 17.4 ao 26:", p17: "precisa de um computador uma vez.",
+    p1: "Instale o iloader no computador e ligue o aparelho no cabo. No Windows, instale também o iTunes.",
+    p2: "Abra “Manage Pairing File” e escolha “Export”. O iloader avisa que isso é avançado; pode continuar.",
+    p3: "Passe o arquivo pairingFile.plist para o aparelho, pelo app Arquivos ou pelo iCloud Drive. Não mande esse arquivo para ninguém: ele dá acesso ao seu aparelho.",
+    p4: "No Chaortic, toque em Jogar e em “Escolher o arquivo de pareamento”.",
+    vpn_h: "VPN do próprio aparelho", vpn_p: "Ela só liga o aparelho a ele mesmo. O nosso perfil não usa servidor nenhum. Se você já tem a LocalDevVPN, pule esta parte: a Apple tirou ela da App Store, mas a instalada continua servindo.",
+    v1: "Instale o Clash Mi, grátis na App Store.", v2: "Toque em “Adicionar o perfil” e confirme no Clash Mi.", v3: "No Clash Mi, escolha Chaortic.yaml e ligue. Permita a VPN quando o aparelho perguntar.", v_btn: "Adicionar o perfil",
+    play_h: "Jogar", play_p: "Com a VPN ligada, toque em Jogar. Na primeira vez ele baixa um arquivo da Apple e pode demorar até 3 minutos. Se trocar a senha do aparelho, faça o pareamento de novo.",
+    old_h: "iOS 14 ao 17.3", old_p: "O JIT embutido não funciona nessas versões. Use o SideStore ou o TrollStore para ligar.",
+    report: "Contar como foi", foot: "Não é afiliado à Mojang nem à Microsoft. Minecraft é marca da Mojang AB." },
+  en: { title: "JIT on iPhone and iPad", nav_download: "Download", nav_old: "Old versions",
+    sub: "Java needs JIT to run. Chaortic turns it on by itself; this setup is only for the first time.",
+    warn: "⚠ Needs iOS or iPadOS 17.4 or newer and Chaortic 0.2.1 or newer. We haven't tested it on a real device yet: tell us how it went.",
+    dev_h: "Developer Mode", dev_p: "On the device, open Settings > Privacy & Security > Developer Mode and turn it on. It restarts. The option only shows up after installing an app with SideStore, AltStore or iloader.",
+    pair_h: "Pairing", p27_h: "iOS 27 or newer:", p27: "tap Play, then “Pair on this device”. No computer needed.",
+    p17_h: "iOS 17.4 to 26:", p17: "you need a computer once.",
+    p1: "Install iloader on the computer and plug the device in with a cable. On Windows, also install iTunes.",
+    p2: "Open “Manage Pairing File” and choose “Export”. iloader warns that this is advanced; you can go on.",
+    p3: "Move the pairingFile.plist file to the device, with the Files app or iCloud Drive. Don't send this file to anyone: it gives access to your device.",
+    p4: "In Chaortic, tap Play, then “Choose the pairing file”.",
+    vpn_h: "On-device VPN", vpn_p: "It only connects the device to itself. Our profile uses no server at all. If you already have LocalDevVPN, skip this part: Apple removed it from the App Store, but an installed copy still works.",
+    v1: "Install Clash Mi, free on the App Store.", v2: "Tap “Add the profile” and confirm in Clash Mi.", v3: "In Clash Mi, select Chaortic.yaml and turn it on. Allow the VPN when the device asks.", v_btn: "Add the profile",
+    play_h: "Play", play_p: "With the VPN on, tap Play. The first time it downloads a file from Apple and may take up to 3 minutes. If you change the device passcode, pair again.",
+    old_h: "iOS 14 to 17.3", old_p: "Built-in JIT does not work on these versions. Use SideStore or TrollStore to turn it on.",
+    report: "Tell us how it went", foot: "Not affiliated with Mojang or Microsoft. Minecraft is a trademark of Mojang AB." },
+  es: { title: "JIT en iPhone y iPad", nav_download: "Descargar", nav_old: "Versiones antiguas",
+    sub: "Java necesita el JIT para funcionar. Chaortic lo activa solo; esta preparación es solo la primera vez.",
+    warn: "⚠ Necesita iOS o iPadOS 17.4 o más nuevo y Chaortic 0.2.1 o más nuevo. Todavía no lo probamos en un dispositivo real: cuéntanos cómo te fue.",
+    dev_h: "Modo de desarrollador", dev_p: "En el dispositivo, abre Ajustes > Privacidad y seguridad > Modo de desarrollador y actívalo. Se reinicia. La opción solo aparece después de instalar una app con SideStore, AltStore o iloader.",
+    pair_h: "Vinculación", p27_h: "iOS 27 o más nuevo:", p27: "toca Jugar y luego “Vincular en este dispositivo”. No hace falta ordenador.",
+    p17_h: "De iOS 17.4 a 26:", p17: "necesitas un ordenador una vez.",
+    p1: "Instala iloader en el ordenador y conecta el dispositivo con el cable. En Windows, instala también iTunes.",
+    p2: "Abre “Manage Pairing File” y elige “Export”. iloader avisa que es avanzado; puedes continuar.",
+    p3: "Pasa el archivo pairingFile.plist al dispositivo, con la app Archivos o iCloud Drive. No envíes ese archivo a nadie: da acceso a tu dispositivo.",
+    p4: "En Chaortic, toca Jugar y luego “Elegir el archivo de vinculación”.",
+    vpn_h: "VPN del propio dispositivo", vpn_p: "Solo conecta el dispositivo consigo mismo. Nuestro perfil no usa ningún servidor. Si ya tienes LocalDevVPN, salta esta parte: Apple la quitó de la App Store, pero la instalada sigue sirviendo.",
+    v1: "Instala Clash Mi, gratis en la App Store.", v2: "Toca “Agregar el perfil” y confirma en Clash Mi.", v3: "En Clash Mi, elige Chaortic.yaml y actívala. Permite la VPN cuando el dispositivo pregunte.", v_btn: "Agregar el perfil",
+    play_h: "Jugar", play_p: "Con la VPN activada, toca Jugar. La primera vez descarga un archivo de Apple y puede tardar hasta 3 minutos. Si cambias el código del dispositivo, vincúlalo de nuevo.",
+    old_h: "iOS 14 a 17.3", old_p: "El JIT integrado no funciona en estas versiones. Usa SideStore o TrollStore para activarlo.",
+    report: "Contar cómo fue", foot: "No está afiliado a Mojang ni a Microsoft. Minecraft es una marca de Mojang AB." }
+};
+let lang = "en";
+function setLang(l) {
+  lang = T[l] ? l : "en";
+  document.title = T[lang].title + " — Chaortic Launcher";
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = T[lang][e.dataset.t]);
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+  setLang(b.dataset.lang);
+  try { localStorage.setItem("chaortic_lang", lang); } catch (e) {}
+});
+let saved = null;
+try { saved = localStorage.getItem("chaortic_lang"); } catch (e) {}
+setLang(saved || "en");
+</script>
+</body>
+</html>
