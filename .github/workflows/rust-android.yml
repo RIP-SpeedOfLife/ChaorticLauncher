@@ -4,7 +4,7 @@ name: Rust no Android
 on:
   push:
     branches: [rust]
-    paths: ["rust/src/**", "rust/Cargo.*", "rust/testes/android.sh", ".github/workflows/rust-android.yml"]
+    paths: ["rust/src/**", "rust/Cargo.*", "rust/testes/android.sh", "rust/testes/abre_java.c", ".github/workflows/rust-android.yml"]
   workflow_dispatch:
 
 jobs:
@@ -41,4 +41,5 @@ jobs:
             adb root || true
             adb push p /data/local/tmp/ > /dev/null
             adb shell "chmod -R 755 /data/local/tmp/p; sh /data/local/tmp/p/android.sh" | tee android.txt
+            adb shell "cat /data/local/tmp/p/hs_err*" | head -60 || true
             grep -q ANDROID-CERTO android.txt

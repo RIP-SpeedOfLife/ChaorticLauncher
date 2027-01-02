@@ -5,6 +5,9 @@
 #include <string.h>
 
 int main(int n, char **a) { // abre_java <libjvm.so> <opcoes...> -- <Classe> <argumento>
+    // o Java 8 fecha um arquivo de um jeito que o Android novo proibe; o app tambem desliga essa checagem
+    void (*fdsan)(int) = (void (*)(int)) dlsym(RTLD_DEFAULT, "android_fdsan_set_error_level");
+    if (fdsan) fdsan(0);
     void *lib = dlopen(a[1], RTLD_NOW | RTLD_GLOBAL);
     if (!lib) { puts(dlerror()); return 1; }
     jint (*create)(JavaVM **, JNIEnv **, void *) = (void *) dlsym(lib, "JNI_CreateJavaVM");
