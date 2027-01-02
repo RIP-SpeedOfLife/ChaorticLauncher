@@ -29,8 +29,8 @@ jobs:
         run: |
           rustup toolchain install stable --profile minimal && rustup default stable
           if [ "$RUNNER_OS" = Linux ]; then    # numa distro antiga, para abrir tambem nas antigas (glibc 2.17)
-            docker run --rm -v "$PWD:/w" -v "$(rustc --print sysroot):/rust" -v "$HOME/.cargo:/c" -e CARGO_HOME=/c -e PATH=/rust/bin:/opt/rh/devtoolset-10/root/usr/bin:/usr/bin:/bin \
-              -w /w "quay.io/pypa/manylinux2014_$(uname -m)" cargo build --release --locked
+            docker run --rm --entrypoint cargo -v "$PWD:/w" -v "$(rustc --print sysroot):/rust" -v "$HOME/.cargo:/c" -e CARGO_HOME=/c -e PATH=/rust/bin:/opt/rh/devtoolset-10/root/usr/bin:/usr/bin:/bin \
+              -w /w "quay.io/pypa/manylinux2014_$(uname -m)" build --release --locked
           else
             cargo build --release --locked
           fi
