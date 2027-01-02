@@ -94,6 +94,8 @@
   .dl .card { display: flex; flex-direction: column; gap: 10px; }
   .dl .card.me { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
   .dl .card h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; }
+  .aviso { border: 2px solid var(--gold); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 20px; background: rgba(245,190,20,.1); }
+  .aviso strong { color: var(--gold); font-size: 20px; } .aviso p { margin: 8px 0 0; }
   .badge { font-size: 12px; background: var(--gold); color: #1a0f05; border-radius: 6px; padding: 1px 7px; font-weight: 700; }
   .dl ol { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
   .dl .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
@@ -230,6 +232,8 @@
     <div class="wrap">
       <h2>📱 <span data-t="beta_title">Beta testers</span> <span class="badge">Android · iOS</span></h2>
       <p class="sub" data-t="beta_sub">O Chaortic está chegando ao celular. Ajude a testar antes de todo mundo.</p>
+      <div class="aviso"><strong>🚧 <span data-t="wip_t">Em construção: o app pode mudar todo dia</span></strong>
+        <p data-t="wip">As versões de celular ainda são instáveis e podem receber uma atualização nova a cada dia. O botão de baixar sempre traz a mais recente. Se algo deu errado, baixe de novo antes de contar o problema e guarde uma cópia dos seus mundos.</p></div>
       <div class="dl">
         <div class="card me">
           <h3>🤖 Android <span class="badge">beta <span id="beta-ver"></span></span></h3>
@@ -239,6 +243,7 @@
             <li data-t="b3">Escolha uma versão e toque em Criar. Na primeira vez ele baixa o jogo e o Java, então use Wi-Fi.</li>
           </ol>
           <p class="small" style="margin:0">⚠ <span data-t="b_note">Ainda é um teste: pode travar, fechar sozinho ou rodar devagar. Não use em mundos importantes sem uma cópia.</span></p>
+          <p class="small" style="margin:0" id="beta-data" hidden>🔄 <span data-t="upd">Última atualização:</span> <b></b></p>
           <div class="btns">
             <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/android-beta/ChaorticLauncher-android.apk" data-t="b_btn">Baixar o beta (.apk)</a>
             <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/tag/android-beta" data-t="b_files">Licenças e arquivos</a>
@@ -251,9 +256,10 @@
             <li data-t="i2">Baixe o .ipa e abra com ele. Com conta Apple grátis, é preciso renovar a cada 7 dias.</li>
             <li data-t="i3">Antes de jogar, ligue o JIT com o <a href="https://github.com/StikDebug/StikDebug">StikDebug</a> ou o SideStore. Sem isso a Apple não deixa o Java rodar.</li>
           </ol>
-          <p class="small" style="margin:0">⚠ <span data-t="i_note">Ninguém da equipe tem iPhone: só testamos no simulador da Apple. Lá, o Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 e 1.21.4 chegou ao menu; entrar num mundo ainda não foi testado. As versões 26.x ainda não abrem: use a 1.21.11 ou mais antiga. Do iOS 26 em diante pode não funcionar. Conte o que acontecer. O login da Microsoft é o que veio do Amethyst e usa a identificação do launcher oficial; pode parar de funcionar.</span></p>
+          <p class="small" style="margin:0">⚠ <span data-t="i_note">Ninguém da equipe tem iPhone: só testamos no simulador da Apple. Lá, o Minecraft 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1 e 1.21.4 entrou em um mundo. A 1.21.11 e as 26.x ainda ficam com a tela preta ou fecham: use a 1.21.4 ou mais antiga. Do iOS 26 em diante pode não funcionar. Conte o que acontecer. O login da Microsoft é o que veio do Amethyst e usa a identificação do launcher oficial; pode parar de funcionar.</span></p>
+          <p class="small" style="margin:0" id="ios-data" hidden>🔄 <span data-t="upd">Última atualização:</span> <b></b></p>
           <div class="btns">
-            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-beta/ChaorticLauncher-ios.ipa" data-t="i_btn">Baixar o beta (.ipa)</a>
+            <a class="btn gold" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-beta/ChaorticLauncher-ios.ipa" data-t="i_btn">Baixar a mais recente (.ipa)</a>
             <a class="btn ghost" href="https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/issues/new/choose" data-t="b_report">Contar como foi</a>
           </div>
         </div>
@@ -304,6 +310,9 @@ const T = {
   en: {
     beta_title: "Beta testers",
     beta_sub: "Chaortic is coming to phones. Help test it before everyone else.",
+    wip_t: "Under construction: the app can change every day",
+    wip: "The phone versions are still unstable and may get a new update every day. The download button always gives you the latest one. If something goes wrong, download it again before reporting, and keep a copy of your worlds.",
+    upd: "Last updated:",
     b_note: "This is still a test: it may freeze, close by itself or run slowly. Don't use it with important worlds without a copy.",
     b1: "Download the .apk on a phone or tablet with Android 7 or newer. One file works for both 64 and 32-bit.",
     b2: "Open the file. If Android asks, allow installing apps from your browser.",
@@ -318,8 +327,8 @@ const T = {
     i1: "It needs iOS 14 or newer, and 17.4 to 18 is the best case. Install <a href=\"https://sidestore.io\">SideStore</a> or <a href=\"https://altstore.io\">AltStore</a>. Both need a computer the first time.",
     i2: "Download the .ipa and open it with that app. With a free Apple ID it must be refreshed every 7 days.",
     i3: "Before playing, turn on JIT with <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> or SideStore. Without it Apple doesn't let Java run.",
-    i_note: "Nobody on the team owns an iPhone: we only tested in Apple's simulator. There, Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 and 1.21.4 reached the menu; entering a world has not been tested yet. Versions 26.x do not open yet: use 1.21.11 or older. It may not work on iOS 26 and later. Tell us what happens. The Microsoft sign-in comes from Amethyst and uses the official launcher's ID; it may stop working.",
-    i_btn: "Download the beta (.ipa)",
+    i_note: "Nobody on the team owns an iPhone: we only tested in Apple's simulator. There, Minecraft 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1 and 1.21.4 entered a world. 1.21.11 and 26.x still show a black screen or close: use 1.21.4 or older. It may not work on iOS 26 and later. Tell us what happens. The Microsoft sign-in comes from Amethyst and uses the official launcher's ID; it may stop working.",
+    i_btn: "Download the latest (.ipa)",
     dl_android: "Try it on Android (beta)", dl_ios: "Try it on iPhone (beta)",
     nav_features: "Features", nav_shots: "Screens", nav_download: "Download", nav_faq: "FAQ",
     h1a: "Chaos", h1b: "and", h1c: "light", h1d: "in every block.",
@@ -357,6 +366,9 @@ const T = {
   es: {
     beta_title: "Beta testers",
     beta_sub: "Chaortic está llegando al móvil. Ayuda a probarlo antes que nadie.",
+    wip_t: "En construcción: la app puede cambiar todos los días",
+    wip: "Las versiones para móvil todavía son inestables y pueden recibir una actualización nueva cada día. El botón de descarga siempre trae la más reciente. Si algo sale mal, descárgala otra vez antes de avisar y guarda una copia de tus mundos.",
+    upd: "Última actualización:",
     b_note: "Todavía es una prueba: puede trabarse, cerrarse solo o ir lento. No lo uses con mundos importantes sin una copia.",
     b1: "Descarga el .apk en un móvil o tablet con Android 7 o más nuevo. Un solo archivo sirve para 64 y 32 bits.",
     b2: "Abre el archivo. Si Android lo pide, permite instalar apps desde el navegador.",
@@ -371,8 +383,8 @@ const T = {
     i1: "Necesita iOS 14 o más nuevo; lo ideal es del 17.4 al 18. Instala <a href=\"https://sidestore.io\">SideStore</a> o <a href=\"https://altstore.io\">AltStore</a>. Los dos piden un ordenador la primera vez.",
     i2: "Descarga el .ipa y ábrelo con esa app. Con una cuenta de Apple gratis hay que renovarlo cada 7 días.",
     i3: "Antes de jugar, activa el JIT con <a href=\"https://github.com/StikDebug/StikDebug\">StikDebug</a> o SideStore. Sin eso Apple no deja que Java funcione.",
-    i_note: "Nadie del equipo tiene iPhone: solo probamos en el simulador de Apple. Ahí, Minecraft 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.16.5 y 1.21.4 llegó al menú; entrar en un mundo aún no se ha probado. Las versiones 26.x todavía no abren: usa la 1.21.11 o una anterior. Puede no funcionar en iOS 26 o más nuevo. Cuéntanos qué pasa. El inicio de sesión de Microsoft viene de Amethyst y usa la identificación del launcher oficial; puede dejar de funcionar.",
-    i_btn: "Descargar la beta (.ipa)",
+    i_note: "Nadie del equipo tiene iPhone: solo probamos en el simulador de Apple. Ahí, Minecraft 1.8.9, 1.12.2, 1.16.5, 1.17.1, 1.18.2, 1.19.4, 1.20.1 y 1.21.4 entró en un mundo. La 1.21.11 y las 26.x todavía se quedan en negro o se cierran: usa la 1.21.4 o una anterior. Puede no funcionar en iOS 26 o más nuevo. Cuéntanos qué pasa. El inicio de sesión de Microsoft viene de Amethyst y usa la identificación del launcher oficial; puede dejar de funcionar.",
+    i_btn: "Descargar la más reciente (.ipa)",
     dl_android: "Probar en Android (beta)", dl_ios: "Probar en iPhone (beta)",
     nav_features: "Funciones", nav_shots: "Pantallas", nav_download: "Descargar", nav_faq: "Dudas",
     h1a: "Caos", h1b: "y", h1c: "luz", h1d: "en cada bloque.",
@@ -476,10 +488,12 @@ fetch("https://api.github.com/repos/RIP-SpeedOfLife/ChaorticLauncher/releases/la
   .then(r => r.ok ? r.json() : null)
   .then(j => { if (j && j.tag_name) document.getElementById("ver").textContent = j.tag_name.replace(/^v/, ""); })
   .catch(() => {});
-for (const [repo, tag, id] of [["ChaorticLauncher", "android-beta", "beta-ver"], ["ChaorticLauncher-iOS", "ios-beta", "ios-ver"]])
+for (const [repo, tag, id] of [["ChaorticLauncher", "android-beta", "beta"], ["ChaorticLauncher-iOS", "ios-beta", "ios"]])
   fetch(`https://api.github.com/repos/RIP-SpeedOfLife/${repo}/releases/tags/${tag}`)
     .then(r => r.ok ? r.json() : null)
-    .then(j => { const v = j && /\d+\.\d+\.\d+/.exec(j.name || ""); if (v) document.getElementById(id).textContent = v[0]; })
+    .then(j => { const v = j && /\d+\.\d+\.\d+/.exec(j.name || ""); if (v) document.getElementById(id + "-ver").textContent = v[0];
+      const d = j && j.assets.map(a => a.updated_at).sort().pop(), e = document.getElementById(id + "-data");
+      if (d) { e.querySelector("b").textContent = new Date(d).toLocaleString([], { dateStyle: "short", timeStyle: "short" }); e.hidden = false; } })
     .catch(() => {});
 </script>
 </body>
