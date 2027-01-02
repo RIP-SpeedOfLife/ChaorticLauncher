@@ -1,0 +1,43 @@
+# Prova a peca em Rust dentro do Android, com os mesmos Javas que o app baixa.
+name: Rust no Android
+
+on:
+  push:
+    branches: [rust]
+    paths: ["rust/src/**", "rust/Cargo.*", "rust/testes/android.sh", ".github/workflows/rust-android.yml"]
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compilar para o simulador (64 e 32 bits)
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add x86_64-linux-android i686-linux-android
+          B="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$B/x86_64-linux-android24-clang" CARGO_TARGET_I686_LINUX_ANDROID_LINKER="$B/i686-linux-android24-clang"
+          mkdir -p p/x86_64 p/x86 p/saida
+          (cd rust && cargo build --release --locked --target x86_64-linux-android --target i686-linux-android)
+          cp rust/target/x86_64-linux-android/release/libchaortic_rust.so p/x86_64/
+          cp rust/target/i686-linux-android/release/libchaortic_rust.so p/x86/
+          for a in x86_64:x86_64 x86:i686; do cp "$B/../sysroot/usr/lib/${a#*:}-linux-android/libc++_shared.so" "p/${a%:*}/"; done
+          javac -nowarn --release 8 -d p/saida rust/testes/Prova.java && cp rust/testes/android.sh p/
+          for j in 8-x86_64 21-x86_64 25-x86_64 8-x86 21-x86; do
+            v=${j%-*}; mkdir "p/jre$j"
+            curl -sSfL "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre$v/jre$v-android-${j#*-}.tar.xz" | tar xJ -C "p/jre$j"
+          done
+      - name: Ligar o KVM
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          disk-size: 4G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb root || true
+            adb push p /data/local/tmp/ > /dev/null
+            adb shell "chmod -R 755 /data/local/tmp/p; sh /data/local/tmp/p/android.sh" | tee android.txt
+            grep -q ANDROID-CERTO android.txt

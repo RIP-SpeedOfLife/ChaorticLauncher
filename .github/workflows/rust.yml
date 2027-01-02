@@ -4,7 +4,7 @@ name: Rust
 on:
   push:
     branches: [rust]
-    paths: ["rust/**", ".github/workflows/rust.yml"]
+    paths: ["rust/src/**", "rust/Cargo.*", "rust/testes/Prova.java", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 jobs:
