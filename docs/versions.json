@@ -139,9 +139,9 @@
    "version": "0.2.2",
    "date": "2027-01-02",
    "notes": {
-    "pt": "Minecraft 26.1 a 26.4 liberados. A 26.4 não fecha mais ao abrir e a 26.2 usa o OpenGL. Na 26.2 e na 26.4.1 ainda falta parte da interface. Instância nova começa na 1.21.4.",
-    "en": "Minecraft 26.1 to 26.4 unlocked. 26.4 no longer closes on start and 26.2 uses OpenGL. Part of the interface is still missing on 26.2 and 26.4.1. New installs start on 1.21.4.",
-    "es": "Minecraft 26.1 a 26.4 disponibles. La 26.4 ya no se cierra al abrir y la 26.2 usa OpenGL. En la 26.2 y la 26.4.1 todavía falta parte de la interfaz. Las instalaciones nuevas empiezan en la 1.21.4."
+    "pt": "Minecraft 26.1 a 26.4 liberados. A 26.4 não fecha mais ao abrir e a 26.2 usa o OpenGL. Da 26.2 em diante, parte da interface às vezes some. Instância nova começa na 1.21.4.",
+    "en": "Minecraft 26.1 to 26.4 unlocked. 26.4 no longer closes on start and 26.2 uses OpenGL. From 26.2 on, part of the interface sometimes disappears. New installs start on 1.21.4.",
+    "es": "Minecraft 26.1 a 26.4 disponibles. La 26.4 ya no se cierra al abrir y la 26.2 usa OpenGL. Desde la 26.2, parte de la interfaz a veces desaparece. Las instalaciones nuevas empiezan en la 1.21.4."
    },
    "files": [
     {
