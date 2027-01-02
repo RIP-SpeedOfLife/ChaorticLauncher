@@ -156,9 +156,9 @@
    "version": "0.1.0",
    "date": "2027-01-02",
    "notes": {
-    "pt": "Corrige o travamento da 1.21.6 em diante. Precisa do StikDebug para ligar o JIT.",
-    "en": "Fixes the freeze on 1.21.6 and newer. Needs StikDebug to turn JIT on.",
-    "es": "Corrige el bloqueo desde la 1.21.6. Necesita StikDebug para activar el JIT."
+    "pt": "Tentativa de corrigir a 1.21.6 em diante (a 1.21.11 ainda fecha). Precisa do StikDebug para ligar o JIT.",
+    "en": "First try at fixing 1.21.6 and newer (1.21.11 still closes). Needs StikDebug to turn JIT on.",
+    "es": "Primer intento de arreglar la 1.21.6 y posteriores (la 1.21.11 todavía se cierra). Necesita StikDebug para activar el JIT."
    },
    "files": [
     {
