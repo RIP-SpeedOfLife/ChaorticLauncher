@@ -96,6 +96,7 @@
     <h1>⚡ <span data-t="title"></span></h1>
     <p class="small" data-t="sub"></p>
     <div class="aviso" data-t="warn"></div>
+    <div class="rel"><h2><span data-t="err_h"></span></h2><p data-t="err_p"></p><ol><li data-t="e1"></li><li data-t="e2"></li><li data-t="e3"></li></ol></div>
     <div class="rel"><h2>1. <span data-t="dev_h"></span></h2><p data-t="dev_p"></p></div>
     <div class="rel"><h2>2. <span data-t="pair_h"></span></h2>
       <p><b data-t="p27_h"></b> <span data-t="p27"></span></p>
@@ -123,6 +124,8 @@ const T = {
   pt: { title: "JIT no iPhone e iPad", nav_download: "Baixar", nav_old: "Versões antigas",
     sub: "O Java precisa do JIT para rodar. O Chaortic liga ele sozinho; este preparo é só na primeira vez.",
     warn: "⚠ Precisa do iOS ou iPadOS 17.4 ou mais novo e do Chaortic 0.2.1 ou mais novo. Ainda não testamos em um aparelho de verdade: conte como foi.",
+    err_h: "Apareceu “JIT could not be enabled on your device”?", err_p: "O certificado usado para instalar o app não permite o JIT. É comum em certificados comprados, compartilhados ou de empresa. Nenhum ajuste resolve: precisa instalar de outro jeito.",
+    e1: "Apague o Chaortic do aparelho. Se já tiver mundos nele, copie a pasta antes pelo app Arquivos.", e2: "Instale o iloader no computador, ligue o aparelho no cabo e entre com o seu próprio Apple ID. O grátis serve.", e3: "Instale o mesmo arquivo .ipa por ele, ou pelo SideStore ou AltStore, e siga os passos abaixo. Com Apple ID grátis, precisa renovar a cada 7 dias.",
     dev_h: "Modo de Desenvolvedor", dev_p: "No aparelho, abra Ajustes > Privacidade e Segurança > Modo de Desenvolvedor e ligue. Ele reinicia. A opção só aparece depois de instalar um app pelo SideStore, AltStore ou iloader.",
     pair_h: "Pareamento", p27_h: "iOS 27 ou mais novo:", p27: "toque em Jogar e em “Parear neste aparelho”. Não precisa de computador.",
     p17_h: "Do iOS 17.4 ao 26:", p17: "precisa de um computador uma vez.",
@@ -138,6 +141,8 @@ const T = {
   en: { title: "JIT on iPhone and iPad", nav_download: "Download", nav_old: "Old versions",
     sub: "Java needs JIT to run. Chaortic turns it on by itself; this setup is only for the first time.",
     warn: "⚠ Needs iOS or iPadOS 17.4 or newer and Chaortic 0.2.1 or newer. We haven't tested it on a real device yet: tell us how it went.",
+    err_h: "Did you get “JIT could not be enabled on your device”?", err_p: "The certificate used to install the app does not allow JIT. This is common with bought, shared or company certificates. No setting fixes it: the app has to be installed another way.",
+    e1: "Delete Chaortic from the device. If you already have worlds in it, copy the folder first with the Files app.", e2: "Install iloader on a computer, plug the device in and sign in with your own Apple ID. A free one works.", e3: "Install the same .ipa file with it, or with SideStore or AltStore, then follow the steps below. With a free Apple ID you need to refresh it every 7 days.",
     dev_h: "Developer Mode", dev_p: "On the device, open Settings > Privacy & Security > Developer Mode and turn it on. It restarts. The option only shows up after installing an app with SideStore, AltStore or iloader.",
     pair_h: "Pairing", p27_h: "iOS 27 or newer:", p27: "tap Play, then “Pair on this device”. No computer needed.",
     p17_h: "iOS 17.4 to 26:", p17: "you need a computer once.",
@@ -153,6 +158,8 @@ const T = {
   es: { title: "JIT en iPhone y iPad", nav_download: "Descargar", nav_old: "Versiones antiguas",
     sub: "Java necesita el JIT para funcionar. Chaortic lo activa solo; esta preparación es solo la primera vez.",
     warn: "⚠ Necesita iOS o iPadOS 17.4 o más nuevo y Chaortic 0.2.1 o más nuevo. Todavía no lo probamos en un dispositivo real: cuéntanos cómo te fue.",
+    err_h: "¿Apareció “JIT could not be enabled on your device”?", err_p: "El certificado usado para instalar la app no permite el JIT. Es común en certificados comprados, compartidos o de empresa. Ningún ajuste lo resuelve: hay que instalarla de otra forma.",
+    e1: "Borra Chaortic del dispositivo. Si ya tienes mundos, copia antes la carpeta con la app Archivos.", e2: "Instala iloader en un ordenador, conecta el dispositivo e inicia sesión con tu propio Apple ID. El gratis sirve.", e3: "Instala el mismo archivo .ipa con él, o con SideStore o AltStore, y sigue los pasos de abajo. Con un Apple ID gratis hay que renovarla cada 7 días.",
     dev_h: "Modo de desarrollador", dev_p: "En el dispositivo, abre Ajustes > Privacidad y seguridad > Modo de desarrollador y actívalo. Se reinicia. La opción solo aparece después de instalar una app con SideStore, AltStore o iloader.",
     pair_h: "Vinculación", p27_h: "iOS 27 o más nuevo:", p27: "toca Jugar y luego “Vincular en este dispositivo”. No hace falta ordenador.",
     p17_h: "De iOS 17.4 a 26:", p17: "necesitas un ordenador una vez.",
