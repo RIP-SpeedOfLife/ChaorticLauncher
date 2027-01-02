@@ -6,3 +6,6 @@
 *.command text eol=lf
 gradlew text eol=lf
 *.jar binary
+*.dll binary
+*.so binary
+*.dylib binary

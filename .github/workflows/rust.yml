@@ -1,0 +1,59 @@
+# Compila a peca opcional em Rust (rust/) e prova em cada sistema, com Java 8, 17, 21 e 25.
+name: Rust
+
+on:
+  push:
+    branches: [rust]
+    paths: ["rust/**", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+jobs:
+  peca:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: linux-x64, runner: ubuntu-24.04, lib: libchaortic_rust.so, ext: so }
+          - { nome: linux-arm64, runner: ubuntu-24.04-arm, lib: libchaortic_rust.so, ext: so }
+          - { nome: windows-x64, runner: windows-2025, lib: chaortic_rust.dll, ext: dll }
+          - { nome: macos-arm64, runner: macos-15, lib: libchaortic_rust.dylib, ext: dylib }
+          - { nome: macos-x64, runner: macos-15-intel, lib: libchaortic_rust.dylib, ext: dylib }
+    runs-on: ${{ matrix.runner }}
+    defaults: { run: { shell: bash } }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compilar
+        working-directory: rust
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          cargo build --release --locked
+          cp "target/release/${{ matrix.lib }}" "$GITHUB_WORKSPACE/chaortic_rust-${{ matrix.nome }}.${{ matrix.ext }}"
+          if [ "$RUNNER_OS" = Linux ]; then
+            echo "glibc mais nova que ela pede: $(objdump -T target/release/${{ matrix.lib }} | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"
+          fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: |
+            8
+            17
+            21
+            25
+      - name: Provar
+        run: |
+          mkdir -p saida && javac -nowarn --release 8 -d saida rust/testes/Prova.java
+          PECA="$PWD/chaortic_rust-${{ matrix.nome }}.${{ matrix.ext }}"
+          [ "$RUNNER_OS" = Windows ] && PECA="$(cygpath -m "$PECA")"
+          for v in $(env | grep -o '^JAVA_HOME_[0-9]*_[A-Za-z0-9]*' | sort -V); do
+            J="${!v}/bin/java"; echo "== $v"; "$J" -version 2>&1 | head -1
+            "$J" "-agentpath:$PECA" -cp saida Prova confere
+            rm -rf g && mkdir g
+            "$J" "-agentpath:$PECA" -cp saida Prova grava g && "$J" -cp saida Prova le g
+            "$J" -cp saida Prova rapido; "$J" "-agentpath:$PECA" -cp saida Prova rapido
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: rust-${{ matrix.nome }}
+          path: chaortic_rust-*

@@ -1,0 +1,19 @@
+[package]
+name = "chaortic-rust"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Troca o compactador (zlib) do Java pelo zlib-rs, em qualquer versao do Minecraft"
+
+[lib]
+name = "chaortic_rust"
+crate-type = ["cdylib"]
+
+[dependencies]
+libz-rs-sys = "0.6.10"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
