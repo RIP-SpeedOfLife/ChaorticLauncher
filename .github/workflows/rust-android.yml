@@ -41,5 +41,5 @@ jobs:
             adb root || true
             adb push p /data/local/tmp/ > /dev/null
             adb shell "chmod -R 755 /data/local/tmp/p; sh /data/local/tmp/p/android.sh" | tee android.txt
-            adb shell "cat /data/local/tmp/p/hs_err*" | head -60 || true
+            adb shell "cat /data/local/tmp/p/hs_err*" | grep -A4 "fatal error\|siginfo\|Registers\|Instructions\|  \[lib" || true
             grep -q ANDROID-CERTO android.txt
