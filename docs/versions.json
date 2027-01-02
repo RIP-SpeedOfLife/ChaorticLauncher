@@ -4,7 +4,7 @@
   "mac": "2.1.0",
   "linux": "2.1.0",
   "android": "0.7.0",
-  "ios": "0.1.0"
+  "ios": "0.2.0"
  },
  "releases": [
   {
@@ -131,6 +131,23 @@
      "name": ".apk",
      "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher/releases/download/android-v0.7.0/ChaorticLauncher-android.apk",
      "size": 23240957
+    }
+   ]
+  },
+  {
+   "app": "ios",
+   "version": "0.2.0",
+   "date": "2027-01-02",
+   "notes": {
+    "pt": "JIT embutido (iOS 17.4+), jogar offline só com o nick, aviso opcional de versão nova e Rust opcional.",
+    "en": "Built-in JIT (iOS 17.4+), offline play with just a nickname, optional notice of new versions and optional Rust.",
+    "es": "JIT integrado (iOS 17.4+), jugar offline solo con el nick, aviso opcional de versiones nuevas y Rust opcional."
+   },
+   "files": [
+    {
+     "name": ".ipa",
+     "url": "https://github.com/RIP-SpeedOfLife/ChaorticLauncher-iOS/releases/download/ios-v0.2.0/ChaorticLauncher-ios.ipa",
+     "size": 205583580
     }
    ]
   },
