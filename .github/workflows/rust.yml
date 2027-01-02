@@ -28,7 +28,12 @@ jobs:
         working-directory: rust
         run: |
           rustup toolchain install stable --profile minimal && rustup default stable
-          cargo build --release --locked
+          if [ "$RUNNER_OS" = Linux ]; then    # numa distro antiga, para abrir tambem nas antigas (glibc 2.17)
+            docker run --rm -v "$PWD:/w" -v "$(rustc --print sysroot):/rust" -v "$HOME/.cargo:/c" -e CARGO_HOME=/c -e PATH=/rust/bin:/opt/rh/devtoolset-10/root/usr/bin:/usr/bin:/bin \
+              -w /w "quay.io/pypa/manylinux2014_$(uname -m)" cargo build --release --locked
+          else
+            cargo build --release --locked
+          fi
           cp "target/release/${{ matrix.lib }}" "$GITHUB_WORKSPACE/chaortic_rust-${{ matrix.nome }}.${{ matrix.ext }}"
           if [ "$RUNNER_OS" = Linux ]; then
             echo "glibc mais nova que ela pede: $(objdump -T target/release/${{ matrix.lib }} | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -1)"

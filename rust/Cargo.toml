@@ -2,7 +2,7 @@
 name = "chaortic-rust"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
+license = "GPL-3.0-only"
 description = "Troca o compactador (zlib) do Java pelo zlib-rs, em qualquer versao do Minecraft"
 
 [lib]
